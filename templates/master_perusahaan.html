@@ -1,0 +1,2106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arthayando — Master Data Perusahaan</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: #f3f5f9; margin: 0; padding: 0; color: #1f2937; }
+
+    /* =========================================================
+       TOP ENTERPRISE NAVBAR
+       ========================================================= */
+    .enterprise-navbar {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .navbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .navbar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 12px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .brand-logo-img {
+      height: 30px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+    }
+    .brand-divider {
+      width: 1px;
+      height: 26px;
+      background: #cbd5e1;
+    }
+    .brand-portal-badge {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+    .brand-portal-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #3F64D3;
+    }
+    .brand-portal-title span {
+      color: #04A548;
+    }
+    .brand-portal-sub {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    /* Global Search Bar (Ctrl + K) */
+    .global-search-wrapper {
+      position: relative;
+      flex: 1;
+      max-width: 440px;
+    }
+    .global-search-box {
+      display: flex;
+      align-items: center;
+      background: #f1f5f9;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 0 12px;
+      height: 40px;
+      transition: all 0.15s ease;
+    }
+    .global-search-box:focus-within {
+      background: #ffffff;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+    }
+    .global-search-box svg {
+      color: #64748b;
+      flex-shrink: 0;
+    }
+    .global-search-input {
+      border: none;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      padding: 0 10px;
+      font-size: 13.5px;
+      color: #0f172a;
+    }
+    .global-search-input::placeholder {
+      color: #64748b;
+    }
+    .kbd-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .kbd-key {
+      background: #e2e8f0;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      line-height: 1.2;
+    }
+
+    .quick-search-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+      padding: 8px;
+      z-index: 60;
+      max-height: 340px;
+      overflow-y: auto;
+    }
+    .qs-section-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      padding: 6px 10px 4px;
+      letter-spacing: 0.4px;
+    }
+    .qs-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: #1e293b;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .qs-item:hover {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .qs-item-sub {
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    /* Right Utilities */
+    .navbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .notif-dropdown-wrap {
+      position: relative;
+    }
+    .nav-icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s;
+    }
+    .nav-icon-btn:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      color: #0f172a;
+    }
+    .notif-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 99px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffffff;
+    }
+
+    .notif-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: 360px;
+      max-width: 92vw;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
+      z-index: 65;
+      overflow: hidden;
+    }
+    .notif-menu-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+    }
+    .notif-menu-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .btn-mark-read {
+      background: none;
+      border: none;
+      color: #2563eb;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .btn-mark-read:hover {
+      background: #eff6ff;
+    }
+    .notif-list {
+      max-height: 340px;
+      overflow-y: auto;
+    }
+    .notif-item {
+      padding: 12px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: background 0.15s;
+    }
+    .notif-item:hover { background: #f8fafc; }
+    .notif-item.unread { background: #eff6ff; }
+    .notif-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+      background: transparent;
+    }
+    .notif-item.unread .notif-status-dot { background: #2563eb; }
+    .notif-msg {
+      font-size: 13px;
+      color: #1e293b;
+      line-height: 1.4;
+      font-weight: 500;
+    }
+    .notif-time {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+    .notif-empty {
+      padding: 28px 16px;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    .user-profile-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 5px 10px 5px 8px;
+      text-align: left;
+    }
+    .user-hex-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .user-meta-text {
+      display: flex;
+      flex-direction: column;
+      max-width: 175px;
+    }
+    .user-role-line {
+      font-size: 10.5px;
+      color: #64748b;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .user-name-line {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f172a;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .btn-quick-logout {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      color: #ef4444;
+      text-decoration: none;
+      transition: background 0.15s;
+      flex-shrink: 0;
+    }
+    .btn-quick-logout:hover { background: #fef2f2; }
+
+    /* Tier 2: Horizontal Menu Bar */
+    .navbar-menu-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .navbar-menu-bar::-webkit-scrollbar { display: none; }
+    .menu-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 14px;
+      text-decoration: none;
+      color: #475569;
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      border-bottom: 3px solid transparent;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .menu-link:hover {
+      color: #2563eb;
+      background: #f8fafc;
+    }
+    .menu-link.active {
+      color: #2563eb;
+      font-weight: 700;
+      border-bottom-color: #2563eb;
+    }
+    .menu-icon-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .ic-blue { background: #eff6ff; color: #2563eb; }
+    .ic-emerald { background: #dcfce7; color: #16a34a; }
+    .ic-indigo { background: #eef2ff; color: #4f46e5; }
+    .ic-sky { background: #e0f2fe; color: #0284c7; }
+    .ic-teal { background: #ccfbf1; color: #0d9488; }
+
+    .nav-admin-pill {
+      font-size: 10px;
+      font-weight: 700;
+      color: #16a34a;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      padding: 1px 7px;
+      border-radius: 999px;
+      line-height: 1.3;
+    }
+
+    /* Master Data Floating Dropdown */
+    .master-data-popover {
+      display: none;
+      position: fixed;
+      width: 245px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
+      padding: 6px;
+      z-index: 80;
+    }
+    .md-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: #1e293b;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+    .md-item:hover, .md-item.current {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .md-item-desc {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: #64748b;
+    }
+
+    /* =========================================================
+       MAIN WORKSPACE WINDOW
+       ========================================================= */
+    .container { max-width: 1240px; margin: 0 auto; padding: 22px 24px 44px; }
+
+    .board-window {
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      padding: 20px;
+    }
+
+    .board-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .btn-nav, .btn-secondary {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn-nav:hover:not(:disabled), .btn-secondary:hover:not(:disabled) {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .address-bar {
+      flex: 1;
+      min-width: 220px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 13.5px;
+      color: #2563eb;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      overflow: hidden;
+    }
+    .address-bar-muted {
+      color: #94a3b8;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .address-bar-link {
+      color: #2563eb;
+      text-decoration: none;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .address-bar-link:hover {
+      text-decoration: underline;
+    }
+    .address-bar-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-primary {
+      background: #3b61d1;
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .btn-primary:hover:not(:disabled) { background: #294bb8; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* =========================================================
+       FILTER PILLS & SEARCH BAR
+       ========================================================= */
+    .filter-bar {
+      padding-bottom: 16px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+    .status-check-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .status-check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      background: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      color: #1e293b;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s;
+    }
+    .status-check-pill:hover {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+    }
+    .status-check-pill input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: #3b61d1;
+      cursor: pointer;
+      margin: 0;
+    }
+    .count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 20px;
+      padding: 0 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .cnt-green { background: #f0fdf4; color: #16a34a; border: 1px solid #86efac; }
+    .cnt-red { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+
+    .search-box-wrap {
+      position: relative;
+      width: 260px;
+      max-width: 100%;
+    }
+    .search-box-wrap svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #64748b;
+      pointer-events: none;
+    }
+    .search-box {
+      width: 100%;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 12px 8px 34px;
+      font-size: 13px;
+      background: #f3f4f6;
+      color: #0f172a;
+    }
+    .search-box:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: #3b61d1;
+    }
+
+    /* =========================================================
+       ENTERPRISE DATA TABLE
+       ========================================================= */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table.company-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 880px;
+      text-align: left;
+    }
+    .company-table thead th {
+      padding: 12px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .company-table tbody tr {
+      border-bottom: 1px solid #f1f5f9;
+      transition: background 0.12s;
+    }
+    .company-table tbody tr:hover {
+      background: #f8fafc;
+    }
+    .company-table tbody td {
+      padding: 12px 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #334155;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .action-cluster {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .row-cb {
+      width: 15px;
+      height: 15px;
+      accent-color: #3b61d1;
+      cursor: pointer;
+      margin: 0;
+      border-radius: 4px;
+    }
+    .tbl-icon-btn {
+      background: none;
+      border: none;
+      padding: 3px;
+      border-radius: 5px;
+      color: #64748b;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .tbl-icon-btn:hover {
+      background: #eff6ff;
+      color: #2563eb;
+    }
+    .tbl-icon-btn.danger {
+      color: #ef4444;
+    }
+    .tbl-icon-btn.danger:hover {
+      background: #fef2f2;
+      color: #dc2626;
+    }
+
+    .col-ellipsis {
+      max-width: 230px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .col-pj-ellipsis {
+      max-width: 195px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .status-dot-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .status-dot-label .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .st-aktif { color: #16a34a; }
+    .st-aktif .dot { background: #16a34a; }
+    .st-nonaktif { color: #ef4444; }
+    .st-nonaktif .dot { background: #ef4444; }
+
+    /* =========================================================
+       PAGINATION FOOTER
+       ========================================================= */
+    .table-footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-top: 18px;
+      margin-top: 4px;
+    }
+    .showing-info {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #64748b;
+    }
+    .pagination-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .page-btn {
+      min-width: 32px;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #475569;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .page-btn:hover:not(:disabled):not(.active) {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      color: #0f172a;
+    }
+    .page-btn.active {
+      background: #3b61d1;
+      border-color: #3b61d1;
+      color: #ffffff;
+    }
+    .page-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .page-dots {
+      padding: 0 4px;
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    /* =========================================================
+       VIEW / EDIT / TAMBAH SUB-VIEW
+       ========================================================= */
+    .company-detail-view {
+      display: none;
+      padding-top: 6px;
+    }
+
+    .form-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 960px) {
+      .form-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .form-grid-4 { grid-template-columns: 1fr; }
+    }
+
+    .form-grid-2-half {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+    @media (max-width: 960px) {
+      .form-grid-2-half { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .form-grid-2-half { grid-template-columns: 1fr; }
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: 7px;
+    }
+    .field-group label .req {
+      color: #ef4444;
+      margin-left: 2px;
+    }
+
+    .clean-input {
+      width: 100%;
+      padding: 10px 13px;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #1e293b;
+      background: #ffffff;
+      transition: all 0.15s;
+    }
+    .clean-input:focus:not(:disabled):not([readonly]) {
+      outline: none;
+      border-color: #3b61d1;
+      box-shadow: 0 0 0 3px rgba(59, 97, 209, 0.1);
+    }
+    .clean-input:disabled,
+    .clean-input[readonly] {
+      background: #f1f5f9;
+      border-color: #e2e8f0;
+      color: #64748b;
+      cursor: default;
+    }
+
+    .active-checkbox-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e293b;
+      cursor: pointer;
+      user-select: none;
+    }
+    .active-checkbox-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #3b61d1;
+      cursor: pointer;
+      margin: 0;
+    }
+    .active-checkbox-row input[type="checkbox"]:disabled {
+      cursor: default;
+    }
+
+    .detail-action-footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    @media (max-width: 820px) {
+      .global-search-wrapper { display: none; }
+    }
+
+    /* =========================================================
+       CENTER BRAND LOADING OVERLAY
+       ========================================================= */
+    .brand-loader-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .brand-loader-backdrop.active { display: flex; }
+    .brand-loader-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 28px 36px;
+      min-width: 290px;
+      max-width: 380px;
+      text-align: center;
+      box-shadow: 0 22px 50px rgba(15, 23, 42, 0.24);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-loader-logo-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      animation: arthaLogoPulse 1.5s ease-in-out infinite;
+    }
+    .brand-loader-logo-wrap img {
+      height: 40px;
+      width: auto;
+      object-fit: contain;
+    }
+    @keyframes arthaLogoPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.06); opacity: 0.85; }
+    }
+    .brand-loader-bar-track {
+      width: 100%;
+      height: 5px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+    .brand-loader-bar-fill {
+      position: absolute;
+      top: 0;
+      left: -45%;
+      width: 45%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3F64D3 0%, #04A548 100%);
+      animation: arthaSlideBar 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @keyframes arthaSlideBar {
+      0% { left: -45%; }
+      100% { left: 100%; }
+    }
+    .brand-loader-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0;
+    }
+    .brand-loader-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: #64748b;
+      margin: -6px 0 0 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       ENTERPRISE TWO-TIER NAVBAR
+       ========================================================= -->
+  <header class="enterprise-navbar">
+    <div class="navbar-inner">
+      <div class="navbar-top">
+        <a href="/dashboard" class="brand-group" title="Kembali ke Board Utama">
+          <img
+            src="{{ url_for('static', filename='img/arthayando-logo.png') }}"
+            alt="Arthayando"
+            class="brand-logo-img"
+            onerror="this.style.display='none'; document.getElementById('arthayandoSvgFallback').style.display='inline-flex';"
+          />
+          <span id="arthayandoSvgFallback" style="display:none; align-items:center; gap:4px;">
+            <svg width="168" height="32" viewBox="0 0 280 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="arthaGrad" x1="2" y1="46" x2="26" y2="20" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#6EE7B7"/>
+                  <stop offset="100%" stop-color="#3B61D1"/>
+                </linearGradient>
+              </defs>
+              <path d="M2 46L9 31H17L10 46H2Z" fill="#6EE7B7"/>
+              <path d="M12 22H20L32 46H24L12 22Z" fill="url(#arthaGrad)"/>
+              <path d="M21 8H29L48 46H40L21 8Z" fill="#3B61D1"/>
+              <text x="53" y="42" fill="#3B61D1" font-family="'Segoe UI', Arial, sans-serif" font-weight="800" font-size="35" letter-spacing="-0.8">rthayando</text>
+            </svg>
+          </span>
+
+          <span class="brand-divider"></span>
+
+          <div class="brand-portal-badge">
+            <span class="brand-portal-title">TAX &amp; <span>WORKSPACE</span></span>
+            <span class="brand-portal-sub">Portal Internal Terintegrasi</span>
+          </div>
+        </a>
+
+        <!-- Global Search Bar (Ctrl + K) -->
+        <div class="global-search-wrapper" id="globalSearchWrapper">
+          <div class="global-search-box">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="text"
+              id="globalQuickSearch"
+              class="global-search-input"
+              placeholder="cari layanan atau lainnya.."
+              autocomplete="off"
+              oninput="handleGlobalSearch(this.value)"
+              onfocus="handleGlobalSearch(this.value)"
+            />
+            <span class="kbd-group">
+              <span class="kbd-key">Ctrl</span>
+              <span class="kbd-key">K</span>
+            </span>
+          </div>
+          <div class="quick-search-dropdown" id="quickSearchDropdown"></div>
+        </div>
+
+        <!-- Right Utilities -->
+        <div class="navbar-right">
+          <div class="notif-dropdown-wrap" id="notifDropdownWrap">
+            <button type="button" class="nav-icon-btn" id="notifBellBtn" title="Notifikasi Tugas Anda" onclick="toggleNotifMenu()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <span class="notif-badge" id="notifUnreadBadge">0</span>
+            </button>
+
+            <div class="notif-menu" id="notifMenu">
+              <div class="notif-menu-header">
+                <span class="notif-menu-title">🔔 Notifikasi Pekerjaan</span>
+                <button type="button" class="btn-mark-read" onclick="markAllNotificationsRead()">Tandai semua dibaca</button>
+              </div>
+              <div class="notif-list" id="notifList">
+                <div class="notif-empty">Belum ada notifikasi pekerjaan.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="user-profile-pill">
+            <div class="user-hex-icon">
+              {{ (user.nama[0] if user and user.nama else 'U') | upper }}
+            </div>
+            <div class="user-meta-text">
+              <span class="user-role-line">{{ user.role if user else 'Admin' }} • {{ user.email if user else '' }}</span>
+              <span class="user-name-line">{{ user.nama if user else 'User' }}</span>
+            </div>
+            <a href="/logout" class="btn-quick-logout" title="Logout / Keluar">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- TIER 2: NAVIGATION MENU BAR -->
+      <nav class="navbar-menu-bar" aria-label="Menu Utama">
+        <a href="/dashboard" class="menu-link">
+          <span class="menu-icon-badge ic-blue">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            </svg>
+          </span>
+          <span>Board Pekerjaan</span>
+        </a>
+
+        <a href="/buku-bank" class="menu-link">
+          <span class="menu-icon-badge ic-emerald">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </span>
+          <span>Konverter Buku Bank</span>
+        </a>
+
+        <a href="/kalkulator-pph21" class="menu-link">
+          <span class="menu-icon-badge ic-indigo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+              <line x1="8" y1="6" x2="16" y2="6"></line>
+              <line x1="8" y1="12" x2="10" y2="12"></line>
+              <line x1="14" y1="12" x2="16" y2="12"></line>
+              <line x1="8" y1="16" x2="10" y2="16"></line>
+              <line x1="14" y1="16" x2="16" y2="16"></line>
+            </svg>
+          </span>
+          <span>Kalkulator PPh 21</span>
+        </a>
+
+        <a href="/jfs-transaksi" class="menu-link">
+          <span class="menu-icon-badge ic-sky">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="1" y="3" width="15" height="13" rx="1"></rect>
+              <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+              <circle cx="5.5" cy="18.5" r="2.5"></circle>
+              <circle cx="18.5" cy="18.5" r="2.5"></circle>
+            </svg>
+          </span>
+          <span>Operasional J&amp;T</span>
+        </a>
+
+        <button type="button" class="menu-link active" id="masterDataMenuBtn" onclick="toggleMasterDataMenu(event)">
+          <span class="menu-icon-badge ic-teal">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+              <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+            </svg>
+          </span>
+          <span>Master Data</span>
+          <span class="nav-admin-pill">{{ user.role if user else 'Admin' }}</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Dropdown Master Data -->
+  <div class="master-data-popover" id="masterDataPopover">
+    <a href="/master-data/perusahaan" class="md-item current">
+      <span class="menu-icon-badge" style="background:#eff6ff; color:#2563eb;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
+          <path d="M9 22v-4h6v4"></path>
+          <path d="M8 6h.01"></path><path d="M16 6h.01"></path><path d="M12 6h.01"></path>
+          <path d="M12 10h.01"></path><path d="M12 14h.01"></path>
+          <path d="M16 10h.01"></path><path d="M16 14h.01"></path>
+          <path d="M8 10h.01"></path><path d="M8 14h.01"></path>
+        </svg>
+      </span>
+      <div>
+        <span>Perusahaan</span>
+        <span class="md-item-desc">Database klien &amp; masa kontrak</span>
+      </div>
+    </a>
+
+    {% if user and (user.role | lower) == 'admin' %}
+    <a href="/master-data/pengguna" class="md-item">
+      <span class="menu-icon-badge" style="background:#dcfce7; color:#16a34a;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+      </span>
+      <div>
+        <span>Pengguna</span>
+        <span class="md-item-desc">Akun tim &amp; hak akses menu</span>
+      </div>
+    </a>
+    {% endif %}
+  </div>
+
+  <!-- =========================================================
+       MAIN CONTENT WINDOW
+       ========================================================= -->
+  <div class="container">
+    <div class="board-window">
+      <!-- Top Breadcrumb & Primary Action Bar -->
+      <div class="board-toolbar">
+        <button id="btnBackList" class="btn-nav" style="display:none;" onclick="backToCompanyList()">← Kembali</button>
+
+        <div class="address-bar" id="addressBar">
+          <span class="address-bar-muted">Master Data</span>
+          <span class="address-bar-muted">›</span>
+          <span class="address-bar-text">Perusahaan</span>
+        </div>
+
+        <button id="btnTopAction" class="btn-primary" onclick="handleTopPrimaryButton()">
+          <span id="btnTopActionIcon">+</span>
+          <span id="btnTopActionText">Tambah Perusahaan</span>
+        </button>
+      </div>
+
+      <!-- =========================================================
+           MODE 1: LIST TABLE PERUSAHAAN
+           ========================================================= -->
+      <div id="companyListView">
+        <!-- Filter Pills & Search -->
+        <div class="filter-bar">
+          <div class="status-check-group">
+            <label class="status-check-pill">
+              <input type="checkbox" class="status-cb" value="AKTIF" checked onchange="onFilterChange()" />
+              <span>Aktif</span>
+              <span class="count-pill cnt-green" id="cntAktif">0</span>
+            </label>
+
+            <label class="status-check-pill">
+              <input type="checkbox" class="status-cb" value="NONAKTIF" checked onchange="onFilterChange()" />
+              <span>Nonaktif</span>
+              <span class="count-pill cnt-red" id="cntNonaktif">0</span>
+            </label>
+          </div>
+
+          <div class="search-box-wrap">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="text"
+              id="searchInput"
+              class="search-box"
+              placeholder="Cari Perusahaan atau lainnya"
+              oninput="onFilterChange()"
+            />
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-responsive">
+          <table class="company-table">
+            <thead>
+              <tr>
+                <th style="width:128px;">
+                  <div class="action-cluster">
+                    <input type="checkbox" id="cbSelectAll" class="row-cb" title="Pilih semua di halaman ini" onchange="toggleSelectAll(this.checked)" />
+                    <button type="button" class="tbl-icon-btn" title="Refresh Data" onclick="loadPerusahaanData(true)">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="23 4 23 10 17 10"></polyline>
+                        <polyline points="1 20 1 14 7 14"></polyline>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                      </svg>
+                    </button>
+                    <button type="button" class="tbl-icon-btn" title="Export CSV" onclick="exportCompaniesCsv()">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                      </svg>
+                    </button>
+                    <button type="button" class="tbl-icon-btn danger" title="Hapus Terpilih" onclick="bulkDeleteSelected()">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </th>
+                <th style="width:54px;">NO</th>
+                <th>NAMA PERUSAHAAN</th>
+                <th>NPWP</th>
+                <th>PENANGGUNG JAWAB</th>
+                <th>NO TELP PENANGGUNG JAWAB</th>
+                <th>STATUS KLIEN</th>
+              </tr>
+            </thead>
+            <tbody id="companyTableBody">
+              <tr>
+                <td colspan="7" style="text-align:center; padding:38px; color:#94a3b8;">Memuat data perusahaan...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Footer -->
+        <div class="table-footer-bar">
+          <div class="showing-info" id="showingInfoText">Menampilkan 0 Dari 0 Perusahaan</div>
+          <div class="pagination-group" id="paginationControls"></div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           MODE 2: VIEW / EDIT / TAMBAH PERUSAHAAN
+           ========================================================= -->
+      <div id="companyDetailView" class="company-detail-view">
+        <input type="hidden" id="formCompanyId" value="" />
+
+        <!-- Row 1: 4 Kolom Input -->
+        <div class="form-grid-4">
+          <div class="field-group">
+            <label for="inpNamaPerusahaan">Nama Perusahaan <span class="req">*</span></label>
+            <input type="text" id="inpNamaPerusahaan" class="clean-input" placeholder="PT SINAR ABADI" />
+          </div>
+
+          <div class="field-group">
+            <label for="inpNpwp">NPWP <span class="req">*</span></label>
+            <input type="text" id="inpNpwp" class="clean-input" placeholder="12.345.678.9-636.000" />
+          </div>
+
+          <div class="field-group">
+            <label for="inpPenanggungJawab">Penanggung Jawab <span class="req">*</span></label>
+            <input type="text" id="inpPenanggungJawab" class="clean-input" placeholder="RIDWAN ALARDI HANIFAH" />
+          </div>
+
+          <div class="field-group">
+            <label for="inpNoTelpPj">Nomor Telepon Penanggung Jawab <span class="req">*</span></label>
+            <input type="text" id="inpNoTelpPj" class="clean-input" placeholder="0812 3456 7890" />
+          </div>
+        </div>
+
+        <!-- Row 2: Checkbox Klien Aktif -->
+        <div>
+          <label class="active-checkbox-row">
+            <input type="checkbox" id="inpKlienAktif" checked />
+            <span>Klien Aktif</span>
+          </label>
+        </div>
+
+        <!-- Row 3: Kontrak Dimulai & Kontrak Berakhir -->
+        <div class="form-grid-2-half">
+          <div class="field-group">
+            <label for="inpKontrakMulai">Kontrak Dimulai</label>
+            <input type="date" id="inpKontrakMulai" class="clean-input" />
+          </div>
+
+          <div class="field-group">
+            <label for="inpKontrakBerakhir">Kontrak Berakhir</label>
+            <input type="date" id="inpKontrakBerakhir" class="clean-input" />
+          </div>
+        </div>
+
+        <!-- Footer Save / Cancel (Muncul saat Mode Edit atau Tambah) -->
+        <div class="detail-action-footer" id="detailFormFooter" style="display:none;">
+          <button type="button" class="btn-secondary" onclick="cancelCompanyForm()">Batal</button>
+          <button type="button" class="btn-primary" id="btnSaveCompany" onclick="submitCompanyForm()">Simpan Perubahan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Center Brand Loading Overlay -->
+  <div class="brand-loader-backdrop" id="brandLoaderOverlay" role="status" aria-live="polite">
+    <div class="brand-loader-card">
+      <div class="brand-loader-logo-wrap">
+        <img
+          src="{{ url_for('static', filename='img/arthayando-logo.png') }}"
+          alt="Arthayando"
+          onerror="this.style.display='none'; document.getElementById('loaderLogoSvgFallback').style.display='inline-flex';"
+        />
+        <span id="loaderLogoSvgFallback" style="display:none; align-items:center; gap:4px;">
+          <svg width="180" height="36" viewBox="0 0 280 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2 46L9 31H17L10 46H2Z" fill="#6EE7B7"/>
+            <path d="M12 22H20L32 46H24L12 22Z" fill="#3B61D1"/>
+            <path d="M21 8H29L48 46H40L21 8Z" fill="#04A548"/>
+            <text x="53" y="42" fill="#3B61D1" font-family="'Segoe UI', Arial, sans-serif" font-weight="800" font-size="35" letter-spacing="-0.8">rthayando</text>
+          </svg>
+        </span>
+      </div>
+      <div class="brand-loader-bar-track">
+        <div class="brand-loader-bar-fill"></div>
+      </div>
+      <p class="brand-loader-title" id="brandLoaderTitle">Memproses Data...</p>
+      <p class="brand-loader-sub" id="brandLoaderSub">Mohon tunggu sebentar</p>
+    </div>
+  </div>
+
+<script>
+  const IS_ADMIN = {{ 'true' if (user and (user.role | lower) == 'admin') else 'false' }};
+  const API_BASE = "/api/master/perusahaan";
+
+  let allCompanies = [];
+  let userNotifications = [];
+
+  // State tabel & pagination
+  const PAGE_SIZE = 10;
+  let currentPage = 1;
+  let selectedIds = new Set();
+
+  // State sub-view: 'LIST' | 'VIEW' | 'EDIT' | 'CREATE'
+  let currentMode = "LIST";
+  let activeCompanyId = null;
+
+  const NAV_SERVICES = [
+    { label: "Board Pekerjaan", desc: "Daftar card & progres klien", href: "/dashboard" },
+    { label: "Konverter Buku Bank", desc: "Olah mutasi rekening koran ke Excel", href: "/buku-bank" },
+    { label: "Kalkulator PPh 21 (TER & Pasal 17)", desc: "Simulasi perhitungan pajak karyawan", href: "/kalkulator-pph21" },
+    { label: "Operasional J&T", desc: "Transaksi JFS, resi & setoran logistik", href: "/jfs-transaksi" },
+    { label: "Master Data — Perusahaan", desc: "Database klien & masa kontrak", href: "/master-data/perusahaan" },
+    ...(IS_ADMIN ? [{ label: "Master Data — Pengguna", desc: "Akun tim & hak akses menu", href: "/master-data/pengguna" }] : []),
+  ];
+
+  // Normalisasi field agar cocok 100% dengan response /api/master/perusahaan di app.py
+  function normalizeCompany(item) {
+    const id = item.perusahaan_id ?? item.id;
+    const isAktif = typeof item.is_aktif === "boolean"
+      ? item.is_aktif
+      : String(item.status ?? "AKTIF").toUpperCase() !== "NONAKTIF";
+    return {
+      id: Number(id),
+      nama_perusahaan: item.nama_perusahaan || "",
+      npwp: item.npwp || "",
+      penanggung_jawab: item.penanggung_jawab || "",
+      no_telp_pj: item.no_telp_pj || "",
+      is_aktif: isAktif,
+      status: isAktif ? "AKTIF" : "NONAKTIF",
+      kontrak_dimulai: item.kontrak_dimulai || "",
+      kontrak_berakhir: item.kontrak_berakhir || "",
+    };
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function showBrandLoader(title = "Menyimpan Data...", sub = "Mohon tunggu sebentar") {
+    document.getElementById("brandLoaderTitle").innerText = title;
+    document.getElementById("brandLoaderSub").innerText = sub;
+    document.getElementById("brandLoaderOverlay").classList.add("active");
+  }
+
+  function hideBrandLoader() {
+    document.getElementById("brandLoaderOverlay").classList.remove("active");
+  }
+
+  async function parseApiResponse(res) {
+    const rawText = await res.text();
+    try {
+      return JSON.parse(rawText);
+    } catch (_) {
+      throw new Error(`Server mengembalikan HTTP ${res.status} (bukan JSON).`);
+    }
+  }
+
+  // --- Keyboard & Outside Clicks ---
+  document.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      const inp = document.getElementById("globalQuickSearch");
+      if (inp) { inp.focus(); inp.select(); }
+    } else if (e.key === "Escape") {
+      document.getElementById("quickSearchDropdown").style.display = "none";
+      document.getElementById("notifMenu").style.display = "none";
+      document.getElementById("masterDataPopover").style.display = "none";
+    }
+  });
+
+  document.addEventListener("click", function (e) {
+    const searchWrap = document.getElementById("globalSearchWrapper");
+    if (searchWrap && !searchWrap.contains(e.target)) {
+      document.getElementById("quickSearchDropdown").style.display = "none";
+    }
+    const notifWrap = document.getElementById("notifDropdownWrap");
+    if (notifWrap && !notifWrap.contains(e.target)) {
+      document.getElementById("notifMenu").style.display = "none";
+    }
+    const mdBtn = document.getElementById("masterDataMenuBtn");
+    const mdPop = document.getElementById("masterDataPopover");
+    if (mdPop && mdBtn && !mdBtn.contains(e.target) && !mdPop.contains(e.target)) {
+      mdPop.style.display = "none";
+    }
+  });
+
+  function toggleMasterDataMenu(event) {
+    event.stopPropagation();
+    document.getElementById("notifMenu").style.display = "none";
+    const pop = document.getElementById("masterDataPopover");
+    if (pop.style.display === "block") {
+      pop.style.display = "none";
+      return;
+    }
+    const rect = event.currentTarget.getBoundingClientRect();
+    pop.style.top = `${rect.bottom + 6}px`;
+    pop.style.left = `${Math.min(rect.left, window.innerWidth - 260)}px`;
+    pop.style.display = "block";
+  }
+
+  function toggleNotifMenu() {
+    document.getElementById("masterDataPopover").style.display = "none";
+    const menu = document.getElementById("notifMenu");
+    const willOpen = menu.style.display !== "block";
+    menu.style.display = willOpen ? "block" : "none";
+  }
+
+  function markAllNotificationsRead() {
+    document.getElementById("notifUnreadBadge").style.display = "none";
+  }
+
+  function handleGlobalSearch(rawQuery) {
+    const q = (rawQuery || "").trim().toLowerCase();
+    const dd = document.getElementById("quickSearchDropdown");
+
+    const matchedMenus = NAV_SERVICES.filter(m =>
+      !q || m.label.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q)
+    );
+    const matchedCompanies = allCompanies.filter(c =>
+      q && (c.nama_perusahaan.toLowerCase().includes(q) || c.npwp.toLowerCase().includes(q))
+    ).slice(0, 5);
+
+    let html = "";
+    if (matchedMenus.length) {
+      html += `<div class="qs-section-label">Menu Layanan</div>`;
+      html += matchedMenus.map(m => `
+        <a href="${m.href}" class="qs-item">
+          <span>${escapeHtml(m.label)}</span>
+          <span class="qs-item-sub">${escapeHtml(m.desc)}</span>
+        </a>
+      `).join("");
+    }
+    if (matchedCompanies.length) {
+      html += `<div class="qs-section-label">Perusahaan / Klien</div>`;
+      html += matchedCompanies.map(c => `
+        <div class="qs-item" onclick="jumpToCompany(${c.id})">
+          <span>🏢 ${escapeHtml(c.nama_perusahaan)}</span>
+          <span class="qs-item-sub">${escapeHtml(c.npwp || c.status)}</span>
+        </div>
+      `).join("");
+    }
+    if (!html) {
+      html = `<div style="padding:14px; text-align:center; color:#94a3b8; font-size:13px;">Tidak ada hasil untuk "${escapeHtml(rawQuery)}"</div>`;
+    }
+    dd.innerHTML = html;
+    dd.style.display = "block";
+  }
+
+  function jumpToCompany(id) {
+    document.getElementById("quickSearchDropdown").style.display = "none";
+    document.getElementById("globalQuickSearch").value = "";
+    openCompanyDetail(id, "VIEW");
+  }
+
+  // =========================================================
+  // FILTER, RENDER TABEL & PAGINATION
+  // =========================================================
+  function updateStatusCounters() {
+    let aktif = 0;
+    let nonaktif = 0;
+    allCompanies.forEach(c => {
+      if (c.status === "AKTIF") aktif++;
+      else nonaktif++;
+    });
+    document.getElementById("cntAktif").innerText = aktif;
+    document.getElementById("cntNonaktif").innerText = nonaktif;
+  }
+
+  function getFilteredCompanies() {
+    const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+    const checkedStatuses = new Set(
+      Array.from(document.querySelectorAll(".status-cb:checked")).map(cb => cb.value)
+    );
+
+    return allCompanies.filter(c => {
+      const matchStatus = checkedStatuses.has(c.status);
+      const matchQuery =
+        !q ||
+        c.nama_perusahaan.toLowerCase().includes(q) ||
+        c.npwp.toLowerCase().includes(q) ||
+        c.penanggung_jawab.toLowerCase().includes(q) ||
+        c.no_telp_pj.toLowerCase().includes(q);
+      return matchStatus && matchQuery;
+    });
+  }
+
+  function onFilterChange() {
+    currentPage = 1;
+    renderTableAndPagination();
+  }
+
+  function renderTableAndPagination() {
+    const filtered = getFilteredCompanies();
+    const totalItems = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    const startIdx = (currentPage - 1) * PAGE_SIZE;
+    const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+    const tbody = document.getElementById("companyTableBody");
+    const cbAll = document.getElementById("cbSelectAll");
+
+    if (!pageItems.length) {
+      if (cbAll) cbAll.checked = false;
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="7" style="text-align:center; padding:42px; color:#94a3b8;">
+            Tidak ada data perusahaan yang sesuai filter.
+          </td>
+        </tr>
+      `;
+      document.getElementById("showingInfoText").innerText = `Menampilkan 0 Dari ${totalItems} Perusahaan`;
+      document.getElementById("paginationControls").innerHTML = "";
+      return;
+    }
+
+    if (cbAll) {
+      cbAll.checked = pageItems.every(c => selectedIds.has(c.id));
+    }
+
+    tbody.innerHTML = pageItems.map((c, idx) => {
+      const rowNum = startIdx + idx + 1;
+      const isChecked = selectedIds.has(c.id);
+      const isAktif = c.status === "AKTIF";
+
+      return `
+        <tr>
+          <td>
+            <div class="action-cluster">
+              <input type="checkbox" class="row-cb" ${isChecked ? "checked" : ""} onchange="toggleRowSelection(${c.id}, this.checked)" />
+              <button type="button" class="tbl-icon-btn" title="Edit Perusahaan" onclick="openCompanyDetail(${c.id}, 'EDIT')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+                </svg>
+              </button>
+              <button type="button" class="tbl-icon-btn" title="Lihat Detail Perusahaan" onclick="openCompanyDetail(${c.id}, 'VIEW')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+              <button type="button" class="tbl-icon-btn danger" title="Hapus Perusahaan" onclick="deleteSingleCompany(${c.id})">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+              </button>
+            </div>
+          </td>
+          <td>${rowNum}</td>
+          <td>
+            <div class="col-ellipsis" title="${escapeHtml(c.nama_perusahaan)}">
+              ${escapeHtml(c.nama_perusahaan)}
+            </div>
+          </td>
+          <td>${escapeHtml(c.npwp || "-")}</td>
+          <td>
+            <div class="col-pj-ellipsis" title="${escapeHtml(c.penanggung_jawab)}">
+              ${escapeHtml(c.penanggung_jawab || "-")}
+            </div>
+          </td>
+          <td>${escapeHtml(c.no_telp_pj || "-")}</td>
+          <td>
+            <span class="status-dot-label ${isAktif ? "st-aktif" : "st-nonaktif"}">
+              <span class="dot"></span>
+              <span>${isAktif ? "Aktif" : "Nonaktif"}</span>
+            </span>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    document.getElementById("showingInfoText").innerText =
+      `Menampilkan ${pageItems.length} Dari ${totalItems} Perusahaan`;
+
+    renderPaginationButtons(currentPage, totalPages);
+  }
+
+  function renderPaginationButtons(page, totalPages) {
+    const container = document.getElementById("paginationControls");
+    if (totalPages <= 1) {
+      container.innerHTML = `
+        <button type="button" class="page-btn" disabled>&lsaquo;</button>
+        <button type="button" class="page-btn active">1</button>
+        <button type="button" class="page-btn" disabled>&rsaquo;</button>
+      `;
+      return;
+    }
+
+    const pages = [];
+    if (totalPages <= 5) {
+      for (let i = 1; i <= totalPages; i++) pages.push(i);
+    } else {
+      if (page <= 3) {
+        pages.push(1, 2, 3, "...", totalPages);
+      } else if (page >= totalPages - 2) {
+        pages.push(1, "...", totalPages - 2, totalPages - 1, totalPages);
+      } else {
+        pages.push(1, "...", page, "...", totalPages);
+      }
+    }
+
+    let html = `<button type="button" class="page-btn" ${page === 1 ? "disabled" : ""} onclick="goToPage(${page - 1})">&lsaquo;</button>`;
+    pages.forEach(p => {
+      if (p === "...") {
+        html += `<span class="page-dots">...</span>`;
+      } else {
+        html += `<button type="button" class="page-btn ${p === page ? "active" : ""}" onclick="goToPage(${p})">${p}</button>`;
+      }
+    });
+    html += `<button type="button" class="page-btn" ${page === totalPages ? "disabled" : ""} onclick="goToPage(${page + 1})">&rsaquo;</button>`;
+    container.innerHTML = html;
+  }
+
+  function goToPage(page) {
+    currentPage = page;
+    renderTableAndPagination();
+  }
+
+  function toggleRowSelection(id, checked) {
+    if (checked) selectedIds.add(id);
+    else selectedIds.delete(id);
+
+    const filtered = getFilteredCompanies();
+    const startIdx = (currentPage - 1) * PAGE_SIZE;
+    const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+    const cbAll = document.getElementById("cbSelectAll");
+    if (cbAll) {
+      cbAll.checked = pageItems.length > 0 && pageItems.every(c => selectedIds.has(c.id));
+    }
+  }
+
+  function toggleSelectAll(checked) {
+    const filtered = getFilteredCompanies();
+    const startIdx = (currentPage - 1) * PAGE_SIZE;
+    const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+    pageItems.forEach(c => {
+      if (checked) selectedIds.add(c.id);
+      else selectedIds.delete(c.id);
+    });
+    renderTableAndPagination();
+  }
+
+  function exportCompaniesCsv() {
+    const listToExport = selectedIds.size > 0
+      ? allCompanies.filter(c => selectedIds.has(c.id))
+      : getFilteredCompanies();
+
+    if (!listToExport.length) {
+      alert("Tidak ada data perusahaan untuk diexport.");
+      return;
+    }
+
+    const headers = ["No", "Nama Perusahaan", "NPWP", "Penanggung Jawab", "No Telp Penanggung Jawab", "Status Klien", "Kontrak Dimulai", "Kontrak Berakhir"];
+    const rows = listToExport.map((c, idx) => [
+      idx + 1,
+      `"${(c.nama_perusahaan || "").replace(/"/g, '""')}"`,
+      `"${(c.npwp || "").replace(/"/g, '""')}"`,
+      `"${(c.penanggung_jawab || "").replace(/"/g, '""')}"`,
+      `"${(c.no_telp_pj || "").replace(/"/g, '""')}"`,
+      c.status === "AKTIF" ? "Aktif" : "Nonaktif",
+      c.kontrak_dimulai || "",
+      c.kontrak_berakhir || ""
+    ]);
+
+    const csvContent = "\uFEFF" + [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Master_Perusahaan_Arthayando_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // =========================================================
+  // VIEW / EDIT / TAMBAH PERUSAHAAN
+  // =========================================================
+  function setFormReadOnly(isReadOnly) {
+    const inputIds = [
+      "inpNamaPerusahaan",
+      "inpNpwp",
+      "inpPenanggungJawab",
+      "inpNoTelpPj",
+      "inpKontrakMulai",
+      "inpKontrakBerakhir"
+    ];
+    inputIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.disabled = isReadOnly;
+    });
+    document.getElementById("inpKlienAktif").disabled = isReadOnly;
+    document.getElementById("detailFormFooter").style.display = isReadOnly ? "none" : "flex";
+  }
+
+  function updateToolbarForMode(mode, companyName = "") {
+    const addr = document.getElementById("addressBar");
+    const btnBack = document.getElementById("btnBackList");
+    const btnTop = document.getElementById("btnTopAction");
+    const btnTopIcon = document.getElementById("btnTopActionIcon");
+    const btnTopText = document.getElementById("btnTopActionText");
+
+    if (mode === "LIST") {
+      btnBack.style.display = "none";
+      addr.innerHTML = `
+        <span class="address-bar-muted">Master Data</span>
+        <span class="address-bar-muted">›</span>
+        <span class="address-bar-text">Perusahaan</span>
+      `;
+      btnTop.style.display = "inline-flex";
+      btnTopIcon.innerHTML = "+";
+      btnTopText.innerText = "Tambah Perusahaan";
+    } else if (mode === "VIEW") {
+      btnBack.style.display = "inline-flex";
+      addr.innerHTML = `
+        <span class="address-bar-muted">Master Data</span>
+        <span class="address-bar-muted">›</span>
+        <a href="javascript:void(0)" class="address-bar-link" onclick="backToCompanyList()">Perusahaan</a>
+        <span class="address-bar-muted">›</span>
+        <span class="address-bar-text">${escapeHtml(companyName || "Detail Perusahaan")}</span>
+      `;
+      btnTop.style.display = "inline-flex";
+      btnTopIcon.innerHTML = `
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+        </svg>
+      `;
+      btnTopText.innerText = "Edit Perusahaan";
+    } else if (mode === "EDIT") {
+      btnBack.style.display = "inline-flex";
+      addr.innerHTML = `
+        <span class="address-bar-muted">Master Data</span>
+        <span class="address-bar-muted">›</span>
+        <a href="javascript:void(0)" class="address-bar-link" onclick="backToCompanyList()">Perusahaan</a>
+        <span class="address-bar-muted">›</span>
+        <span class="address-bar-text">Edit Perusahaan</span>
+      `;
+      btnTop.style.display = "none";
+      document.getElementById("btnSaveCompany").innerText = "Simpan Perubahan";
+    } else if (mode === "CREATE") {
+      btnBack.style.display = "inline-flex";
+      addr.innerHTML = `
+        <span class="address-bar-muted">Master Data</span>
+        <span class="address-bar-muted">›</span>
+        <a href="javascript:void(0)" class="address-bar-link" onclick="backToCompanyList()">Perusahaan</a>
+        <span class="address-bar-muted">›</span>
+        <span class="address-bar-text">Tambah Perusahaan</span>
+      `;
+      btnTop.style.display = "none";
+      document.getElementById("btnSaveCompany").innerText = "Simpan Perusahaan";
+    }
+  }
+
+  function handleTopPrimaryButton() {
+    if (currentMode === "LIST") {
+      openCreateCompanyView();
+    } else if (currentMode === "VIEW" && activeCompanyId) {
+      openCompanyDetail(activeCompanyId, "EDIT");
+    }
+  }
+
+  function openCreateCompanyView() {
+    currentMode = "CREATE";
+    activeCompanyId = null;
+    document.getElementById("formCompanyId").value = "";
+    document.getElementById("inpNamaPerusahaan").value = "";
+    document.getElementById("inpNpwp").value = "";
+    document.getElementById("inpPenanggungJawab").value = "";
+    document.getElementById("inpNoTelpPj").value = "";
+    document.getElementById("inpKlienAktif").checked = true;
+    document.getElementById("inpKontrakMulai").value = "";
+    document.getElementById("inpKontrakBerakhir").value = "";
+
+    document.getElementById("companyListView").style.display = "none";
+    document.getElementById("companyDetailView").style.display = "block";
+    setFormReadOnly(false);
+    updateToolbarForMode("CREATE");
+    setTimeout(() => document.getElementById("inpNamaPerusahaan").focus(), 40);
+  }
+
+  function openCompanyDetail(id, mode = "VIEW") {
+    const company = allCompanies.find(c => Number(c.id) === Number(id));
+    if (!company) return;
+
+    currentMode = mode;
+    activeCompanyId = company.id;
+
+    document.getElementById("formCompanyId").value = company.id;
+    document.getElementById("inpNamaPerusahaan").value = company.nama_perusahaan;
+    document.getElementById("inpNpwp").value = company.npwp;
+    document.getElementById("inpPenanggungJawab").value = company.penanggung_jawab;
+    document.getElementById("inpNoTelpPj").value = company.no_telp_pj;
+    document.getElementById("inpKlienAktif").checked = company.is_aktif;
+    document.getElementById("inpKontrakMulai").value = company.kontrak_dimulai || "";
+    document.getElementById("inpKontrakBerakhir").value = company.kontrak_berakhir || "";
+
+    document.getElementById("companyListView").style.display = "none";
+    document.getElementById("companyDetailView").style.display = "block";
+
+    setFormReadOnly(mode === "VIEW");
+    updateToolbarForMode(mode, company.nama_perusahaan);
+  }
+
+  function cancelCompanyForm() {
+    if (currentMode === "EDIT" && activeCompanyId) {
+      openCompanyDetail(activeCompanyId, "VIEW");
+    } else {
+      backToCompanyList();
+    }
+  }
+
+  function backToCompanyList() {
+    currentMode = "LIST";
+    activeCompanyId = null;
+    document.getElementById("companyDetailView").style.display = "none";
+    document.getElementById("companyListView").style.display = "block";
+    updateToolbarForMode("LIST");
+    renderTableAndPagination();
+  }
+
+  // =========================================================
+  // API CRUD OPERATIONS (TERHUBUNG KE /api/master/perusahaan)
+  // =========================================================
+  async function loadPerusahaanData(showSpinner = false) {
+    if (showSpinner) showBrandLoader("Memuat Data Perusahaan...", "Sinkronisasi database klien");
+    try {
+      const res = await fetch(API_BASE, { cache: "no-store" });
+      if (res.status === 401) {
+        window.location.href = "/";
+        return;
+      }
+      const data = await parseApiResponse(res);
+      if (res.ok && data.status === "ok") {
+        const list = data.items || [];
+        allCompanies = list.map(normalizeCompany);
+        updateStatusCounters();
+        renderTableAndPagination();
+      } else {
+        document.getElementById("companyTableBody").innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align:center; padding:38px; color:#dc2626;">
+              Gagal memuat data: ${escapeHtml(data.message || `HTTP ${res.status}`)}
+            </td>
+          </tr>
+        `;
+      }
+    } catch (e) {
+      document.getElementById("companyTableBody").innerHTML = `
+        <tr>
+          <td colspan="7" style="text-align:center; padding:38px; color:#dc2626;">
+            ${escapeHtml(e.message || "Gagal memuat data perusahaan.")}
+          </td>
+        </tr>
+      `;
+    } finally {
+      if (showSpinner) hideBrandLoader();
+    }
+  }
+
+  async function submitCompanyForm() {
+    const nama = document.getElementById("inpNamaPerusahaan").value.trim();
+    const npwp = document.getElementById("inpNpwp").value.trim();
+    const pj = document.getElementById("inpPenanggungJawab").value.trim();
+    const telp = document.getElementById("inpNoTelpPj").value.trim();
+    const isAktif = document.getElementById("inpKlienAktif").checked;
+    const kontrakDimulai = document.getElementById("inpKontrakMulai").value;
+    const kontrakBerakhir = document.getElementById("inpKontrakBerakhir").value;
+
+    if (!nama) {
+      alert("Nama Perusahaan wajib diisi!");
+      document.getElementById("inpNamaPerusahaan").focus();
+      return;
+    }
+    if (!npwp) {
+      alert("NPWP wajib diisi!");
+      document.getElementById("inpNpwp").focus();
+      return;
+    }
+    if (!pj) {
+      alert("Penanggung Jawab wajib diisi!");
+      document.getElementById("inpPenanggungJawab").focus();
+      return;
+    }
+    if (!telp) {
+      alert("Nomor Telepon Penanggung Jawab wajib diisi!");
+      document.getElementById("inpNoTelpPj").focus();
+      return;
+    }
+
+    const editId = document.getElementById("formCompanyId").value;
+
+    // Payload sesuai persis dengan kolom di app.py
+    const payload = {
+      nama_perusahaan: nama,
+      npwp: npwp,
+      penanggung_jawab: pj,
+      no_telp_pj: telp,
+      is_aktif: isAktif,
+      kontrak_dimulai: kontrakDimulai,
+      kontrak_berakhir: kontrakBerakhir,
+    };
+
+    const btnSave = document.getElementById("btnSaveCompany");
+    btnSave.disabled = true;
+    showBrandLoader(
+      editId ? "Menyimpan Perubahan..." : "Menambahkan Perusahaan...",
+      nama
+    );
+
+    try {
+      const url = editId ? `${API_BASE}/${editId}` : API_BASE;
+      const method = editId ? "PUT" : "POST";
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      if (res.status === 401) {
+        window.location.href = "/";
+        return;
+      }
+
+      const data = await parseApiResponse(res);
+      if (res.ok && data.status === "ok") {
+        await loadPerusahaanData(false);
+        if (editId) {
+          openCompanyDetail(Number(editId), "VIEW");
+        } else {
+          backToCompanyList();
+        }
+      } else {
+        alert("Gagal menyimpan: " + (data.message || `HTTP ${res.status}`));
+      }
+    } catch (err) {
+      alert(err.message || "Gagal menghubungi server.");
+    } finally {
+      btnSave.disabled = false;
+      hideBrandLoader();
+    }
+  }
+
+  async function deleteSingleCompany(id) {
+    const target = allCompanies.find(c => Number(c.id) === Number(id));
+    const title = target ? target.nama_perusahaan : "perusahaan ini";
+    if (!confirm(`Yakin ingin menghapus "${title}"?`)) return;
+
+    showBrandLoader("Menghapus Perusahaan...", title);
+    try {
+      const res = await fetch(`${API_BASE}/${id}`, { method: "DELETE" });
+      const data = await parseApiResponse(res);
+      if (res.ok && data.status === "ok") {
+        selectedIds.delete(Number(id));
+        await loadPerusahaanData(false);
+      } else {
+        alert("Gagal menghapus: " + (data.message || `HTTP ${res.status}`));
+      }
+    } catch (err) {
+      alert(err.message || "Gagal menghubungi server.");
+    } finally {
+      hideBrandLoader();
+    }
+  }
+
+  async function bulkDeleteSelected() {
+    if (selectedIds.size === 0) {
+      alert("Centang minimal satu perusahaan terlebih dahulu untuk dihapus.");
+      return;
+    }
+    if (!confirm(`Yakin ingin menghapus ${selectedIds.size} perusahaan terpilih?`)) return;
+
+    showBrandLoader("Menghapus Perusahaan Terpilih...", `Memproses ${selectedIds.size} data`);
+    try {
+      const ids = Array.from(selectedIds);
+      for (const id of ids) {
+        const res = await fetch(`${API_BASE}/${id}`, { method: "DELETE" });
+        const data = await parseApiResponse(res);
+        if (!res.ok || data.status !== "ok") {
+          throw new Error(data.message || `Gagal menghapus ID ${id}`);
+        }
+      }
+      selectedIds.clear();
+      await loadPerusahaanData(false);
+    } catch (err) {
+      alert(err.message || "Terjadi gangguan saat menghapus beberapa data.");
+    } finally {
+      hideBrandLoader();
+    }
+  }
+
+  // Init halaman
+  loadPerusahaanData(false);
+</script>
+</body>
+</html>

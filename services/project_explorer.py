@@ -1,6 +1,7 @@
 import io
 import os
 import psycopg2
+import threading
 from psycopg2.extras import RealDictCursor
 from flask import Blueprint, request, jsonify, session
 from googleapiclient.http import MediaIoBaseUpload
@@ -8,9 +9,47 @@ from drive_service import get_drive_service
 
 project_bp = Blueprint("project_bp", __name__)
 
+_PROJECTS_SCHEMA_INITIALIZED = False
+_NOTIF_TABLE_INITIALIZED = False
+
+
+@project_bp.record_once
+def _init_project_schema_once(state):
+    conn = _get_db()
+    try:
+        with conn.cursor() as cur:
+            _ensure_projects_schema(cur)
+            _ensure_notif_table(cur)
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_project_assignees_pid ON project_assignees (project_id)")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_project_tasks_pid ON project_tasks (project_id)")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_project_files_pid ON project_files (project_id)")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_user_notif_uid ON user_notifications (user_id, is_read)")
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        print(f"[WARN] Init schema warning: {e}")
+    finally:
+        conn.close()
+
 
 def _get_db():
     return psycopg2.connect(os.getenv("DATABASE_URL"), cursor_factory=RealDictCursor)
+
+
+def _ensure_projects_schema(cur):
+    """Pastikan kolom deadline & updated_by_id tersedia di tabel projects."""
+    global _PROJECTS_SCHEMA_INITIALIZED
+    if _PROJECTS_SCHEMA_INITIALIZED:
+        return
+    cur.execute("""
+        ALTER TABLE projects
+        ADD COLUMN IF NOT EXISTS deadline VARCHAR(20) DEFAULT ''
+    """)
+    cur.execute("""
+        ALTER TABLE projects
+        ADD COLUMN IF NOT EXISTS updated_by_id INTEGER
+    """)
+    _PROJECTS_SCHEMA_INITIALIZED = True
 
 
 def _create_gdrive_subfolder(folder_name):
@@ -31,7 +70,20 @@ def _create_gdrive_subfolder(folder_name):
         return parent_id
 
 
-def _recalculate_progress(cur, project_id):
+def _rename_drive_folder_async(folder_id, new_folder_name):
+    """Rename folder Google Drive di background agar tidak menahan respon simpan."""
+    try:
+        drive_svc = get_drive_service()
+        drive_svc.files().update(
+            fileId=folder_id,
+            body={"name": new_folder_name},
+            fields="id",
+        ).execute()
+    except Exception as e:
+        print(f"[WARN] Gagal rename folder Drive: {e}")
+
+
+def _recalculate_progress(cur, project_id, actor_id=None):
     """Hitung ulang persentase & status otomatis berdasarkan checklist."""
     cur.execute(
         "SELECT COUNT(*) AS total, SUM(CASE WHEN is_done THEN 1 ELSE 0 END) AS done_cnt "
@@ -52,8 +104,12 @@ def _recalculate_progress(cur, project_id):
             status = "IDLE"
 
         cur.execute(
-            "UPDATE projects SET progress_pct = %s, status = %s, updated_at = NOW() WHERE project_id = %s",
-            (pct, status, project_id),
+            """
+            UPDATE projects
+            SET progress_pct = %s, status = %s, updated_by_id = %s, updated_at = NOW()
+            WHERE project_id = %s
+            """,
+            (pct, status, actor_id, project_id),
         )
 
 
@@ -85,6 +141,7 @@ def api_list_projects():
     conn = _get_db()
     try:
         with conn.cursor() as cur:
+            _ensure_projects_schema(cur)
             cur.execute("""
                 SELECT p.*,
                        (SELECT COUNT(*) FROM project_files f WHERE f.project_id = p.project_id) AS file_count,
@@ -109,6 +166,7 @@ def api_list_projects():
             for r in rows:
                 if r.get("updated_at"):
                     r["updated_at"] = r["updated_at"].strftime("%d/%m/%Y %H:%M")
+        conn.commit()
         return jsonify({"status": "ok", "projects": rows})
     finally:
         conn.close()
@@ -122,6 +180,7 @@ def api_create_project():
     data = request.get_json() or {}
     nama = (data.get("nama_project") or "").strip()
     kategori = (data.get("kategori") or "Pajak Klien").strip()
+    deadline = (data.get("deadline") or "").strip()
     catatan = (data.get("catatan_terakhir") or "").strip()
     initial_tasks = data.get("tasks") or []
     assignee_ids = data.get("assignee_ids") or []
@@ -130,18 +189,19 @@ def api_create_project():
         return jsonify({"status": "error", "message": "Nama pekerjaan / project wajib diisi!"}), 400
 
     gdrive_folder_id = _create_gdrive_subfolder(nama)
-    creator = (session.get("user") or {}).get("nama", "Admin")
 
     conn = _get_db()
     try:
         with conn.cursor() as cur:
+            _ensure_projects_schema(cur)
+            actor_id, creator = _get_current_user_info(cur)
             cur.execute(
                 """
-                INSERT INTO projects (nama_project, kategori, status, progress_pct, catatan_terakhir, gdrive_folder_id, created_by)
-                VALUES (%s, %s, 'IDLE', 0, %s, %s, %s)
+                INSERT INTO projects (nama_project, kategori, deadline, status, progress_pct, catatan_terakhir, gdrive_folder_id, created_by, updated_by_id)
+                VALUES (%s, %s, %s, 'IDLE', 0, %s, %s, %s, %s)
                 RETURNING project_id
                 """,
-                (nama, kategori, catatan, gdrive_folder_id, creator),
+                (nama, kategori, deadline, catatan, gdrive_folder_id, creator, actor_id),
             )
             project_id = cur.fetchone()["project_id"]
 
@@ -184,6 +244,7 @@ def api_project_detail(project_id):
     conn = _get_db()
     try:
         with conn.cursor() as cur:
+            _ensure_projects_schema(cur)
             cur.execute("SELECT * FROM projects WHERE project_id = %s", (project_id,))
             project = cur.fetchone()
             if not project:
@@ -210,6 +271,7 @@ def api_project_detail(project_id):
                 if f.get("uploaded_at"):
                     f["uploaded_at"] = f["uploaded_at"].strftime("%d/%m/%Y %H:%M")
 
+        conn.commit()
         return jsonify({
             "status": "ok",
             "project": project,
@@ -234,6 +296,8 @@ def api_toggle_assignee(project_id):
     conn = _get_db()
     try:
         with conn.cursor() as cur:
+            _ensure_projects_schema(cur)
+            actor_id, _ = _get_current_user_info(cur)
             cur.execute(
                 "SELECT 1 FROM project_assignees WHERE project_id = %s AND user_id = %s",
                 (project_id, int(user_id)),
@@ -249,7 +313,10 @@ def api_toggle_assignee(project_id):
                     "INSERT INTO project_assignees (project_id, user_id) VALUES (%s, %s)",
                     (project_id, int(user_id)),
                 )
-            cur.execute("UPDATE projects SET updated_at = NOW() WHERE project_id = %s", (project_id,))
+            cur.execute(
+                "UPDATE projects SET updated_by_id = %s, updated_at = NOW() WHERE project_id = %s",
+                (actor_id, project_id),
+            )
         conn.commit()
         return jsonify({"status": "ok"})
     finally:
@@ -268,23 +335,25 @@ def api_update_project_status(project_id):
     conn = _get_db()
     try:
         with conn.cursor() as cur:
+            _ensure_projects_schema(cur)
+            actor_id, _ = _get_current_user_info(cur)
             if new_status in ("IDLE", "ON_PROGRESS", "DONE"):
                 pct = 100 if new_status == "DONE" else (0 if new_status == "IDLE" else None)
                 if pct is not None:
                     cur.execute(
-                        "UPDATE projects SET status = %s, progress_pct = %s, updated_at = NOW() WHERE project_id = %s",
-                        (new_status, pct, project_id),
+                        "UPDATE projects SET status = %s, progress_pct = %s, updated_by_id = %s, updated_at = NOW() WHERE project_id = %s",
+                        (new_status, pct, actor_id, project_id),
                     )
                 else:
                     cur.execute(
-                        "UPDATE projects SET status = %s, progress_pct = GREATEST(progress_pct, 10), updated_at = NOW() WHERE project_id = %s",
-                        (new_status, project_id),
+                        "UPDATE projects SET status = %s, progress_pct = GREATEST(progress_pct, 10), updated_by_id = %s, updated_at = NOW() WHERE project_id = %s",
+                        (new_status, actor_id, project_id),
                     )
 
             if catatan is not None:
                 cur.execute(
-                    "UPDATE projects SET catatan_terakhir = %s, updated_at = NOW() WHERE project_id = %s",
-                    (catatan.strip(), project_id),
+                    "UPDATE projects SET catatan_terakhir = %s, updated_by_id = %s, updated_at = NOW() WHERE project_id = %s",
+                    (catatan.strip(), actor_id, project_id),
                 )
         conn.commit()
         return jsonify({"status": "ok"})
@@ -305,11 +374,13 @@ def api_add_task(project_id):
     conn = _get_db()
     try:
         with conn.cursor() as cur:
+            _ensure_projects_schema(cur)
+            actor_id, _ = _get_current_user_info(cur)
             cur.execute(
                 "INSERT INTO project_tasks (project_id, judul_task) VALUES (%s, %s)",
                 (project_id, judul),
             )
-            _recalculate_progress(cur, project_id)
+            _recalculate_progress(cur, project_id, actor_id)
         conn.commit()
         return jsonify({"status": "ok"})
     finally:
@@ -321,13 +392,15 @@ def api_toggle_task(task_id):
     conn = _get_db()
     try:
         with conn.cursor() as cur:
+            _ensure_projects_schema(cur)
+            actor_id, _ = _get_current_user_info(cur)
             cur.execute(
                 "UPDATE project_tasks SET is_done = NOT is_done WHERE task_id = %s RETURNING project_id",
                 (task_id,),
             )
             row = cur.fetchone()
             if row:
-                _recalculate_progress(cur, row["project_id"])
+                _recalculate_progress(cur, row["project_id"], actor_id)
         conn.commit()
         return jsonify({"status": "ok"})
     finally:
@@ -351,9 +424,26 @@ def api_save_project_changes(project_id):
     conn = _get_db()
     try:
         with conn.cursor() as cur:
-            cur.execute("SELECT nama_project, status, catatan_terakhir FROM projects WHERE project_id = %s", (project_id,))
+            _ensure_projects_schema(cur)
+            actor_id, _ = _get_current_user_info(cur)
+
+            cur.execute(
+                """
+                SELECT nama_project, kategori, deadline, status, catatan_terakhir, gdrive_folder_id
+                FROM projects
+                WHERE project_id = %s
+                """,
+                (project_id,),
+            )
             old_proj = cur.fetchone() or {}
-            nama_project = old_proj.get("nama_project", "Pekerjaan")
+            old_nama = old_proj.get("nama_project", "Pekerjaan")
+            old_kategori = old_proj.get("kategori") or "Pajak Klien"
+            old_deadline = (old_proj.get("deadline") or "").strip()
+
+            final_nama = (data.get("nama_project") or "").strip() or old_nama
+            final_kategori = (data.get("kategori") or "").strip() or old_kategori
+            final_deadline = (data.get("deadline") if "deadline" in data else old_deadline) or ""
+            final_deadline = final_deadline.strip()
 
             cur.execute("SELECT user_id FROM project_assignees WHERE project_id = %s", (project_id,))
             old_assignees = set(r["user_id"] for r in cur.fetchall())
@@ -435,11 +525,27 @@ def api_save_project_changes(project_id):
             cur.execute(
                 """
                 UPDATE projects
-                SET status = %s, progress_pct = %s, catatan_terakhir = %s, updated_at = NOW()
+                SET nama_project = %s,
+                    kategori = %s,
+                    deadline = %s,
+                    status = %s,
+                    progress_pct = %s,
+                    catatan_terakhir = %s,
+                    updated_by_id = %s,
+                    updated_at = NOW()
                 WHERE project_id = %s
                 """,
-                (final_status, final_pct, catatan, project_id),
+                (final_nama, final_kategori, final_deadline, final_status, final_pct, catatan, actor_id, project_id),
             )
+
+            gdrive_folder_id = old_proj.get("gdrive_folder_id")
+            parent_id = os.getenv("GDRIVE_PARENT_FOLDER_ID")
+            if final_nama != old_nama and gdrive_folder_id and gdrive_folder_id != parent_id:
+                threading.Thread(
+                    target=_rename_drive_folder_async,
+                    args=(gdrive_folder_id, f"[PROJECT] {final_nama}"),
+                    daemon=True,
+                ).start()
 
             # 6. Kirim notifikasi ke PIC baru & PIC lama yang di-assign
             newly_added_pics = new_assignees_set - old_assignees
@@ -448,10 +554,16 @@ def api_save_project_changes(project_id):
                     cur,
                     project_id,
                     newly_added_pics,
-                    f"menambahkan Anda sebagai PIC pada pekerjaan \"{nama_project}\".",
+                    f"menambahkan Anda sebagai PIC pada pekerjaan \"{final_nama}\".",
                 )
 
             changes_desc = []
+            if old_nama != final_nama:
+                changes_desc.append("judul diperbarui")
+            if old_kategori != final_kategori:
+                changes_desc.append(f"kategori → {final_kategori}")
+            if old_deadline != final_deadline:
+                changes_desc.append(f"deadline → {final_deadline or 'dihapus'}")
             if old_proj.get("status") != final_status:
                 changes_desc.append(f"status → {final_status.replace('_', ' ')}")
             if added_task_count > 0:
@@ -470,11 +582,22 @@ def api_save_project_changes(project_id):
                     cur,
                     project_id,
                     retained_pics,
-                    f"memperbarui \"{nama_project}\" ({summary_str}).",
+                    f"memperbarui \"{final_nama}\" ({summary_str}).",
                 )
 
+            cur.execute(
+                "SELECT task_id, judul_task, is_done FROM project_tasks WHERE project_id = %s ORDER BY task_id ASC",
+                (project_id,),
+            )
+            updated_tasks = cur.fetchall()
+
         conn.commit()
-        return jsonify({"status": "ok"})
+        return jsonify({
+            "status": "ok",
+            "status_final": final_status,
+            "progress_pct": final_pct,
+            "tasks": updated_tasks,
+        })
     except Exception as e:
         conn.rollback()
         return jsonify({"status": "error", "message": str(e)}), 500
@@ -496,11 +619,12 @@ def api_upload_project_file(project_id):
 
     filename = uploaded_file.filename
     ext = filename.rsplit(".", 1)[-1].lower() if "." in filename else "file"
-    uploader = (session.get("user") or {}).get("nama", "Admin")
 
     conn = _get_db()
     try:
         with conn.cursor() as cur:
+            _ensure_projects_schema(cur)
+            actor_id, uploader = _get_current_user_info(cur)
             cur.execute("SELECT nama_project, gdrive_folder_id FROM projects WHERE project_id = %s", (project_id,))
             proj = cur.fetchone()
             if not proj:
@@ -531,10 +655,18 @@ def api_upload_project_file(project_id):
                 """
                 INSERT INTO project_files (project_id, nama_file, ekstensi, gdrive_file_id, gdrive_link, uploaded_by)
                 VALUES (%s, %s, %s, %s, %s, %s)
+                RETURNING nama_file, ekstensi, gdrive_link, uploaded_at
                 """,
                 (project_id, filename, ext, gdrive_id, gdrive_link, uploader),
             )
-            cur.execute("UPDATE projects SET updated_at = NOW() WHERE project_id = %s", (project_id,))
+            saved_file = cur.fetchone()
+            if saved_file and saved_file.get("uploaded_at"):
+                saved_file["uploaded_at"] = saved_file["uploaded_at"].strftime("%d/%m/%Y %H:%M")
+
+            cur.execute(
+                "UPDATE projects SET updated_by_id = %s, updated_at = NOW() WHERE project_id = %s",
+                (actor_id, project_id),
+            )
 
             cur.execute("SELECT user_id FROM project_assignees WHERE project_id = %s", (project_id,))
             pic_ids = [r["user_id"] for r in cur.fetchall()]
@@ -547,7 +679,7 @@ def api_upload_project_file(project_id):
                 )
 
         conn.commit()
-        return jsonify({"status": "ok"})
+        return jsonify({"status": "ok", "file": saved_file})
     except Exception as e:
         conn.rollback()
         return jsonify({"status": "error", "message": str(e)}), 500
@@ -571,7 +703,6 @@ def api_delete_project(project_id):
             gdrive_folder_id = proj.get("gdrive_folder_id")
             parent_id = os.getenv("GDRIVE_PARENT_FOLDER_ID")
 
-            # Pindahkan subfolder ke Trash Google Drive (aman, bukan hapus permanen)
             if gdrive_folder_id and gdrive_folder_id != parent_id:
                 try:
                     drive_svc = get_drive_service()
@@ -582,7 +713,6 @@ def api_delete_project(project_id):
                 except Exception as e:
                     print(f"[WARN] Gagal memindahkan folder Drive ke trash: {e}")
 
-            # Hapus project dari PostgreSQL (tasks, files, assignees otomatis terhapus)
             cur.execute("DELETE FROM projects WHERE project_id = %s", (project_id,))
         conn.commit()
         return jsonify({"status": "ok"})
@@ -596,9 +726,6 @@ def api_delete_project(project_id):
 # ==========================================
 # 10. SISTEM NOTIFIKASI USER (ASSIGNED PROJECTS)
 # ==========================================
-_NOTIF_TABLE_INITIALIZED = False
-
-
 def _ensure_notif_table(cur):
     global _NOTIF_TABLE_INITIALIZED
     if _NOTIF_TABLE_INITIALIZED:
@@ -621,7 +748,7 @@ def _get_current_user_info(cur):
     user_sess = session.get("user") or {}
     email = (user_sess.get("email") or "").strip()
     nama = (user_sess.get("nama") or user_sess.get("nama_lengkap") or email or "Rekan Tim").strip()
-    uid = user_sess.get("user_id")
+    uid = user_sess.get("id") or user_sess.get("user_id")
     if not uid and email:
         cur.execute("SELECT user_id, nama_lengkap FROM master_user WHERE LOWER(email) = LOWER(%s) LIMIT 1", (email,))
         row = cur.fetchone()
@@ -709,6 +836,7 @@ def api_mark_notifications_read():
     finally:
         conn.close()
 
+
 # ==========================================
 # 11. API REAL-TIME BOARD & NOTIF SYNC
 # ==========================================
@@ -717,6 +845,7 @@ def api_board_sync():
     conn = _get_db()
     try:
         with conn.cursor() as cur:
+            _ensure_projects_schema(cur)
             _ensure_notif_table(cur)
             uid, _ = _get_current_user_info(cur)
 
@@ -767,6 +896,7 @@ def api_board_sync():
         conn.commit()
         return jsonify({
             "status": "ok",
+            "current_user_id": uid,
             "projects": projects,
             "notifications": notifications,
             "unread_count": unread_count,
