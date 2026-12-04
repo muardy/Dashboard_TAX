@@ -4,9 +4,37 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Arthayando — Master Data Perusahaan</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0" />
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body { background: #f3f5f9; margin: 0; padding: 0; color: #1f2937; }
+
+    /* Material Symbols Utility (Non-Header Content) */
+    .material-symbols-rounded {
+      font-family: 'Material Symbols Rounded';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 18px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 20;
+    }
+    .material-symbols-rounded.ms-fill {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 20;
+    }
+    .material-symbols-rounded.ms-xs { font-size: 14px; }
+    .material-symbols-rounded.ms-sm { font-size: 16px; }
+    .material-symbols-rounded.ms-md { font-size: 19px; }
 
     /* =========================================================
        TOP ENTERPRISE NAVBAR
@@ -42,14 +70,14 @@
       flex-shrink: 0;
     }
     .brand-logo-img {
-      height: 30px;
+      height: 32px;
       width: auto;
       display: block;
       object-fit: contain;
     }
     .brand-divider {
       width: 1px;
-      height: 26px;
+      height: 28px;
       background: #cbd5e1;
     }
     .brand-portal-badge {
@@ -358,7 +386,7 @@
     }
     .btn-quick-logout:hover { background: #fef2f2; }
 
-    /* Tier 2: Horizontal Menu Bar */
+    /* Tier 2: Horizontal Menu Bar (Ikon PNG dari static/img/) */
     .navbar-menu-bar {
       display: flex;
       align-items: center;
@@ -397,6 +425,13 @@
       font-weight: 700;
       border-bottom-color: #2563eb;
     }
+    .menu-nav-icon {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+      display: block;
+      flex-shrink: 0;
+    }
     .menu-icon-badge {
       width: 22px;
       height: 22px;
@@ -406,11 +441,6 @@
       justify-content: center;
       flex-shrink: 0;
     }
-    .ic-blue { background: #eff6ff; color: #2563eb; }
-    .ic-emerald { background: #dcfce7; color: #16a34a; }
-    .ic-indigo { background: #eef2ff; color: #4f46e5; }
-    .ic-sky { background: #e0f2fe; color: #0284c7; }
-    .ic-teal { background: #ccfbf1; color: #0d9488; }
 
     .nav-admin-pill {
       font-size: 10px;
@@ -545,7 +575,7 @@
       transition: all 0.15s;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       white-space: nowrap;
     }
     .btn-primary:hover:not(:disabled) { background: #294bb8; }
@@ -615,9 +645,9 @@
       width: 260px;
       max-width: 100%;
     }
-    .search-box-wrap svg {
+    .search-box-wrap .material-symbols-rounded {
       position: absolute;
-      left: 11px;
+      left: 10px;
       top: 50%;
       transform: translateY(-50%);
       color: #64748b;
@@ -681,21 +711,21 @@
     .action-cluster {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
+      gap: 7px;
     }
     .row-cb {
       width: 15px;
       height: 15px;
       accent-color: #3b61d1;
       cursor: pointer;
-      margin: 0;
+      margin: 0 2px 0 0;
       border-radius: 4px;
     }
     .tbl-icon-btn {
       background: none;
       border: none;
-      padding: 3px;
-      border-radius: 5px;
+      padding: 4px;
+      border-radius: 6px;
       color: #64748b;
       cursor: pointer;
       display: inline-flex;
@@ -1003,7 +1033,7 @@
         <a href="/dashboard" class="brand-group" title="Kembali ke Board Utama">
           <img
             src="{{ url_for('static', filename='img/arthayando-logo.png') }}"
-            alt="Arthayando"
+            alt="Arthayando x J&T Cargo"
             class="brand-logo-img"
             onerror="this.style.display='none'; document.getElementById('arthayandoSvgFallback').style.display='inline-flex';"
           />
@@ -1041,7 +1071,7 @@
               type="text"
               id="globalQuickSearch"
               class="global-search-input"
-              placeholder="cari layanan atau lainnya.."
+              placeholder="Cari layanan atau nama klien..."
               autocomplete="off"
               oninput="handleGlobalSearch(this.value)"
               onfocus="handleGlobalSearch(this.value)"
@@ -1098,61 +1128,27 @@
       <!-- TIER 2: NAVIGATION MENU BAR -->
       <nav class="navbar-menu-bar" aria-label="Menu Utama">
         <a href="/dashboard" class="menu-link">
-          <span class="menu-icon-badge ic-blue">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-              <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-            </svg>
-          </span>
+          <img src="{{ url_for('static', filename='img/icons=board.png') }}" alt="" class="menu-nav-icon" />
           <span>Board Pekerjaan</span>
         </a>
 
         <a href="/buku-bank" class="menu-link">
-          <span class="menu-icon-badge ic-emerald">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-            </svg>
-          </span>
+          <img src="{{ url_for('static', filename='img/icons=convert.png') }}" alt="" class="menu-nav-icon" />
           <span>Konverter Buku Bank</span>
         </a>
 
         <a href="/kalkulator-pph21" class="menu-link">
-          <span class="menu-icon-badge ic-indigo">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="4" y="2" width="16" height="20" rx="2"></rect>
-              <line x1="8" y1="6" x2="16" y2="6"></line>
-              <line x1="8" y1="12" x2="10" y2="12"></line>
-              <line x1="14" y1="12" x2="16" y2="12"></line>
-              <line x1="8" y1="16" x2="10" y2="16"></line>
-              <line x1="14" y1="16" x2="16" y2="16"></line>
-            </svg>
-          </span>
+          <img src="{{ url_for('static', filename='img/icons=calculate.png') }}" alt="" class="menu-nav-icon" />
           <span>Kalkulator PPh 21</span>
         </a>
 
         <a href="/jfs-transaksi" class="menu-link">
-          <span class="menu-icon-badge ic-sky">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="1" y="3" width="15" height="13" rx="1"></rect>
-              <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
-              <circle cx="5.5" cy="18.5" r="2.5"></circle>
-              <circle cx="18.5" cy="18.5" r="2.5"></circle>
-            </svg>
-          </span>
+          <img src="{{ url_for('static', filename='img/icons=transaction.png') }}" alt="" class="menu-nav-icon" />
           <span>Operasional J&amp;T</span>
         </a>
 
         <button type="button" class="menu-link active" id="masterDataMenuBtn" onclick="toggleMasterDataMenu(event)">
-          <span class="menu-icon-badge ic-teal">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
-              <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
-              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
-            </svg>
-          </span>
+          <img src="{{ url_for('static', filename='img/icons=database.png') }}" alt="" class="menu-nav-icon" />
           <span>Master Data</span>
           <span class="nav-admin-pill">{{ user.role if user else 'Admin' }}</span>
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
@@ -1201,13 +1197,16 @@
   </div>
 
   <!-- =========================================================
-       MAIN CONTENT WINDOW
+       MAIN CONTENT WINDOW (MATERIAL SYMBOLS)
        ========================================================= -->
   <div class="container">
     <div class="board-window">
       <!-- Top Breadcrumb & Primary Action Bar -->
       <div class="board-toolbar">
-        <button id="btnBackList" class="btn-nav" style="display:none;" onclick="backToCompanyList()">← Kembali</button>
+        <button id="btnBackList" class="btn-nav" style="display:none;" onclick="backToCompanyList()">
+          <span class="material-symbols-rounded ms-sm">arrow_back</span>
+          <span>Kembali</span>
+        </button>
 
         <div class="address-bar" id="addressBar">
           <span class="address-bar-muted">Master Data</span>
@@ -1216,7 +1215,7 @@
         </div>
 
         <button id="btnTopAction" class="btn-primary" onclick="handleTopPrimaryButton()">
-          <span id="btnTopActionIcon">+</span>
+          <span id="btnTopActionIcon" class="material-symbols-rounded ms-md">add</span>
           <span id="btnTopActionText">Tambah Perusahaan</span>
         </button>
       </div>
@@ -1242,10 +1241,7 @@
           </div>
 
           <div class="search-box-wrap">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
+            <span class="material-symbols-rounded ms-sm">search</span>
             <input
               type="text"
               id="searchInput"
@@ -1261,28 +1257,17 @@
           <table class="company-table">
             <thead>
               <tr>
-                <th style="width:128px;">
+                <th style="width:136px;">
                   <div class="action-cluster">
                     <input type="checkbox" id="cbSelectAll" class="row-cb" title="Pilih semua di halaman ini" onchange="toggleSelectAll(this.checked)" />
                     <button type="button" class="tbl-icon-btn" title="Refresh Data" onclick="loadPerusahaanData(true)">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="23 4 23 10 17 10"></polyline>
-                        <polyline points="1 20 1 14 7 14"></polyline>
-                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-                      </svg>
+                      <span class="material-symbols-rounded ms-sm">refresh</span>
                     </button>
                     <button type="button" class="tbl-icon-btn" title="Export CSV" onclick="exportCompaniesCsv()">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                        <polyline points="7 10 12 15 17 10"></polyline>
-                        <line x1="12" y1="15" x2="12" y2="3"></line>
-                      </svg>
+                      <span class="material-symbols-rounded ms-sm">download</span>
                     </button>
                     <button type="button" class="tbl-icon-btn danger" title="Hapus Terpilih" onclick="bulkDeleteSelected()">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="3 6 5 6 21 6"></polyline>
-                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                      </svg>
+                      <span class="material-symbols-rounded ms-sm">delete</span>
                     </button>
                   </div>
                 </th>
@@ -1374,7 +1359,7 @@
       <div class="brand-loader-logo-wrap">
         <img
           src="{{ url_for('static', filename='img/arthayando-logo.png') }}"
-          alt="Arthayando"
+          alt="Arthayando x J&T Cargo"
           onerror="this.style.display='none'; document.getElementById('loaderLogoSvgFallback').style.display='inline-flex';"
         />
         <span id="loaderLogoSvgFallback" style="display:none; align-items:center; gap:4px;">
@@ -1544,7 +1529,10 @@
       html += `<div class="qs-section-label">Perusahaan / Klien</div>`;
       html += matchedCompanies.map(c => `
         <div class="qs-item" onclick="jumpToCompany(${c.id})">
-          <span>🏢 ${escapeHtml(c.nama_perusahaan)}</span>
+          <span style="display:inline-flex; align-items:center; gap:6px;">
+            <span class="material-symbols-rounded ms-sm" style="color:#2563eb;">apartment</span>
+            <span>${escapeHtml(c.nama_perusahaan)}</span>
+          </span>
           <span class="qs-item-sub">${escapeHtml(c.npwp || c.status)}</span>
         </div>
       `).join("");
@@ -1640,21 +1628,13 @@
             <div class="action-cluster">
               <input type="checkbox" class="row-cb" ${isChecked ? "checked" : ""} onchange="toggleRowSelection(${c.id}, this.checked)" />
               <button type="button" class="tbl-icon-btn" title="Edit Perusahaan" onclick="openCompanyDetail(${c.id}, 'EDIT')">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
-                </svg>
+                <span class="material-symbols-rounded ms-sm">edit</span>
               </button>
               <button type="button" class="tbl-icon-btn" title="Lihat Detail Perusahaan" onclick="openCompanyDetail(${c.id}, 'VIEW')">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                  <circle cx="12" cy="12" r="3"></circle>
-                </svg>
+                <span class="material-symbols-rounded ms-sm">visibility</span>
               </button>
               <button type="button" class="tbl-icon-btn danger" title="Hapus Perusahaan" onclick="deleteSingleCompany(${c.id})">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="3 6 5 6 21 6"></polyline>
-                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                </svg>
+                <span class="material-symbols-rounded ms-sm">delete</span>
               </button>
             </div>
           </td>
@@ -1689,11 +1669,14 @@
 
   function renderPaginationButtons(page, totalPages) {
     const container = document.getElementById("paginationControls");
+    const prevIcon = `<span class="material-symbols-rounded ms-sm">chevron_left</span>`;
+    const nextIcon = `<span class="material-symbols-rounded ms-sm">chevron_right</span>`;
+
     if (totalPages <= 1) {
       container.innerHTML = `
-        <button type="button" class="page-btn" disabled>&lsaquo;</button>
+        <button type="button" class="page-btn" disabled>${prevIcon}</button>
         <button type="button" class="page-btn active">1</button>
-        <button type="button" class="page-btn" disabled>&rsaquo;</button>
+        <button type="button" class="page-btn" disabled>${nextIcon}</button>
       `;
       return;
     }
@@ -1711,7 +1694,7 @@
       }
     }
 
-    let html = `<button type="button" class="page-btn" ${page === 1 ? "disabled" : ""} onclick="goToPage(${page - 1})">&lsaquo;</button>`;
+    let html = `<button type="button" class="page-btn" ${page === 1 ? "disabled" : ""} onclick="goToPage(${page - 1})">${prevIcon}</button>`;
     pages.forEach(p => {
       if (p === "...") {
         html += `<span class="page-dots">...</span>`;
@@ -1719,7 +1702,7 @@
         html += `<button type="button" class="page-btn ${p === page ? "active" : ""}" onclick="goToPage(${p})">${p}</button>`;
       }
     });
-    html += `<button type="button" class="page-btn" ${page === totalPages ? "disabled" : ""} onclick="goToPage(${page + 1})">&rsaquo;</button>`;
+    html += `<button type="button" class="page-btn" ${page === totalPages ? "disabled" : ""} onclick="goToPage(${page + 1})">${nextIcon}</button>`;
     container.innerHTML = html;
   }
 
@@ -1819,7 +1802,8 @@
         <span class="address-bar-text">Perusahaan</span>
       `;
       btnTop.style.display = "inline-flex";
-      btnTopIcon.innerHTML = "+";
+      btnTopIcon.className = "material-symbols-rounded ms-md";
+      btnTopIcon.textContent = "add";
       btnTopText.innerText = "Tambah Perusahaan";
     } else if (mode === "VIEW") {
       btnBack.style.display = "inline-flex";
@@ -1831,11 +1815,8 @@
         <span class="address-bar-text">${escapeHtml(companyName || "Detail Perusahaan")}</span>
       `;
       btnTop.style.display = "inline-flex";
-      btnTopIcon.innerHTML = `
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
-        </svg>
-      `;
+      btnTopIcon.className = "material-symbols-rounded ms-sm";
+      btnTopIcon.textContent = "edit";
       btnTopText.innerText = "Edit Perusahaan";
     } else if (mode === "EDIT") {
       btnBack.style.display = "inline-flex";
@@ -2000,7 +1981,6 @@
 
     const editId = document.getElementById("formCompanyId").value;
 
-    // Payload sesuai persis dengan kolom di app.py
     const payload = {
       nama_perusahaan: nama,
       npwp: npwp,

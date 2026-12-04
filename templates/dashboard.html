@@ -4,9 +4,37 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Arthayando — Board Pekerjaan & Pajak</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0" />
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body { background: #f3f5f9; margin: 0; padding: 0; color: #1f2937; }
+
+    /* Material Symbols Utility (Non-Header Content) */
+    .material-symbols-rounded {
+      font-family: 'Material Symbols Rounded';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 18px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 20;
+    }
+    .material-symbols-rounded.ms-fill {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 20;
+    }
+    .material-symbols-rounded.ms-xs { font-size: 14px; }
+    .material-symbols-rounded.ms-sm { font-size: 16px; }
+    .material-symbols-rounded.ms-md { font-size: 19px; }
 
     /* =========================================================
        TOP ENTERPRISE NAVBAR (FULL WIDTH MENU + MASTER DATA)
@@ -394,7 +422,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 9px;
       padding: 13px 14px;
       text-decoration: none;
       color: #475569;
@@ -418,6 +446,13 @@
       font-weight: 700;
       border-bottom-color: #2563eb;
     }
+    .menu-nav-img {
+      width: 19px;
+      height: 19px;
+      object-fit: contain;
+      display: block;
+      flex-shrink: 0;
+    }
     .menu-icon-badge {
       width: 22px;
       height: 22px;
@@ -427,11 +462,6 @@
       justify-content: center;
       flex-shrink: 0;
     }
-    .ic-blue { background: #eff6ff; color: #2563eb; }
-    .ic-emerald { background: #dcfce7; color: #16a34a; }
-    .ic-indigo { background: #eef2ff; color: #4f46e5; }
-    .ic-sky { background: #e0f2fe; color: #0284c7; }
-    .ic-teal { background: #ccfbf1; color: #0d9488; }
 
     .nav-admin-pill {
       font-size: 10px;
@@ -559,7 +589,7 @@
       transition: all 0.15s;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       white-space: nowrap;
     }
     .btn-primary:hover:not(:disabled) { background: #1d4ed8; }
@@ -666,9 +696,9 @@
       position: relative;
       width: 230px;
     }
-    .search-box-wrap svg {
+    .search-box-wrap .material-symbols-rounded {
       position: absolute;
-      left: 11px;
+      left: 10px;
       top: 50%;
       transform: translateY(-50%);
       color: #64748b;
@@ -788,12 +818,29 @@
       font-size: 15.5px;
       font-weight: 800;
       color: #0f172a;
-      margin: 0 0 6px 0;
+      margin: 0 0 4px 0;
       line-height: 1.35;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       max-width: 100%;
+    }
+
+    .card-company {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+      margin: 0 0 8px 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .card-company.empty {
+      color: #94a3b8;
+      font-weight: 600;
     }
 
     .card-summary {
@@ -823,21 +870,9 @@
     .mini-progress-right {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       color: #334155;
       font-weight: 700;
-    }
-    .mini-check-badge {
-      width: 13px;
-      height: 13px;
-      border-radius: 3px;
-      background: #22c55e;
-      color: #ffffff;
-      font-size: 9px;
-      font-weight: 900;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
     }
     .mini-bar-bg { background: #e2e8f0; height: 5px; border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
     .mini-bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s; }
@@ -953,7 +988,7 @@
     .pic-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       padding: 5px 12px;
       border-radius: 999px;
       border: 1px solid #e2e8f0;
@@ -1020,8 +1055,8 @@
     .notes-toolbar {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 9px 14px;
+      gap: 10px;
+      padding: 8px 14px;
       border-top: 1px solid #f1f5f9;
       background: #fafafa;
     }
@@ -1030,7 +1065,7 @@
       border: none;
       color: #475569;
       cursor: pointer;
-      padding: 4px;
+      padding: 5px;
       border-radius: 6px;
       display: inline-flex;
       align-items: center;
@@ -1121,8 +1156,20 @@
       gap: 6px;
       margin-top: 2px;
     }
-    .st-saved-dot { color: #16a34a; font-weight: 700; }
-    .st-ready-dot { color: #2563eb; font-weight: 700; }
+    .st-saved-dot {
+      color: #16a34a;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .st-ready-dot {
+      color: #2563eb;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
 
     .file-row-actions {
       display: flex;
@@ -1168,7 +1215,7 @@
     .btn-add-step {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       padding: 8px 14px;
       border: 1px solid #e2e8f0;
       border-radius: 10px;
@@ -1261,12 +1308,14 @@
       background: none;
       border: none;
       color: #94a3b8;
-      font-weight: 700;
       cursor: pointer;
-      font-size: 16px;
-      line-height: 1;
+      padding: 2px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
-    .btn-remove-item:hover { color: #dc2626; }
+    .btn-remove-item:hover { color: #dc2626; background: #fef2f2; }
 
     .btn-complete-card {
       width: 100%;
@@ -1278,6 +1327,10 @@
       font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       transition: all 0.15s;
     }
     .btn-complete-card:hover { background: #f8fafc; border-color: #cbd5e1; }
@@ -1303,7 +1356,7 @@
       color: #64748b;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
     .dirty-indicator.unsaved { color: #dc2626; }
     .dirty-indicator.saved { color: #16a34a; }
@@ -1315,11 +1368,12 @@
       align-items: center; justify-content: center; z-index: 50;
     }
     .modal-box {
-      background: #fff; border-radius: 14px; padding: 24px; width: 92%; max-width: 490px;
+      background: #fff; border-radius: 14px; padding: 24px; width: 92%; max-width: 520px;
       max-height: 90vh; overflow-y: auto;
     }
     .form-group { margin-bottom: 14px; }
     .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    .form-group label .req { color: #dc2626; }
     .form-group input, .form-group textarea, .form-group select {
       width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;
     }
@@ -1523,64 +1577,30 @@
         </div>
       </div>
 
-      <!-- TIER 2: FULL-WIDTH HORIZONTAL NAVIGATION MENU LINKS -->
+      <!-- TIER 2: FULL-WIDTH HORIZONTAL NAVIGATION MENU LINKS (CUSTOM PNG ICONS) -->
       <nav class="navbar-menu-bar" aria-label="Menu Utama">
         <a href="/dashboard" class="menu-link active">
-          <span class="menu-icon-badge ic-blue">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-              <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-            </svg>
-          </span>
+          <img src="{{ url_for('static', filename='img/icons=board.png') }}" alt="" class="menu-nav-img" />
           <span>Board Pekerjaan</span>
         </a>
 
         <a href="/buku-bank" class="menu-link">
-          <span class="menu-icon-badge ic-emerald">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-            </svg>
-          </span>
+          <img src="{{ url_for('static', filename='img/icons=convert.png') }}" alt="" class="menu-nav-img" />
           <span>Konverter Buku Bank</span>
         </a>
 
         <a href="/kalkulator-pph21" class="menu-link">
-          <span class="menu-icon-badge ic-indigo">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="4" y="2" width="16" height="20" rx="2"></rect>
-              <line x1="8" y1="6" x2="16" y2="6"></line>
-              <line x1="8" y1="12" x2="10" y2="12"></line>
-              <line x1="14" y1="12" x2="16" y2="12"></line>
-              <line x1="8" y1="16" x2="10" y2="16"></line>
-              <line x1="14" y1="16" x2="16" y2="16"></line>
-            </svg>
-          </span>
+          <img src="{{ url_for('static', filename='img/icons=calculate.png') }}" alt="" class="menu-nav-img" />
           <span>Kalkulator PPh 21</span>
         </a>
 
         <a href="/jfs-transaksi" class="menu-link">
-          <span class="menu-icon-badge ic-sky">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="1" y="3" width="15" height="13" rx="1"></rect>
-              <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
-              <circle cx="5.5" cy="18.5" r="2.5"></circle>
-              <circle cx="18.5" cy="18.5" r="2.5"></circle>
-            </svg>
-          </span>
+          <img src="{{ url_for('static', filename='img/icons=transaction.png') }}" alt="" class="menu-nav-img" />
           <span>Operasional J&amp;T</span>
         </a>
 
         <button type="button" class="menu-link" id="masterDataMenuBtn" onclick="toggleMasterDataMenu(event)">
-          <span class="menu-icon-badge ic-teal">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
-              <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
-              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
-            </svg>
-          </span>
+          <img src="{{ url_for('static', filename='img/icons=database.png') }}" alt="" class="menu-nav-img" />
           <span>Master Data</span>
           <span class="nav-admin-pill">{{ user.role if user else 'User' }}</span>
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
@@ -1634,23 +1654,26 @@
   </div>
 
   <!-- =========================================================
-       WORKSPACE CONTENT CONTAINER
+       WORKSPACE CONTENT CONTAINER (MATERIAL SYMBOLS)
        ========================================================= -->
   <div class="container">
     <div class="board-window">
       <!-- Top Action Bar -->
       <div class="board-toolbar">
-        <button id="btnBackBoard" class="btn-nav" onclick="goBackBoard()" disabled>← Kembali</button>
+        <button id="btnBackBoard" class="btn-nav" onclick="goBackBoard()" disabled>
+          <span class="material-symbols-rounded ms-sm">arrow_back</span>
+          <span>Kembali</span>
+        </button>
         <div class="address-bar" id="addressBar">
           <span class="address-bar-text">Pekerjaan</span>
         </div>
-        <button id="btnTopCreate" class="btn-primary" onclick="openCreateModal()">+ Tambah Pekerjaan</button>
+        <button id="btnTopCreate" class="btn-primary" onclick="openCreateModal()">
+          <span class="material-symbols-rounded ms-md">add</span>
+          <span>Tambah Pekerjaan</span>
+        </button>
         <button id="btnDeleteDetail" class="btn-danger" style="display:none;" onclick="deleteCurrentProject()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="3 6 5 6 21 6"></polyline>
-            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-          </svg>
-          Hapus Pekerjaan
+          <span class="material-symbols-rounded ms-sm">delete</span>
+          <span>Hapus Pekerjaan</span>
         </button>
       </div>
 
@@ -1682,10 +1705,7 @@
           </select>
 
           <div class="search-box-wrap">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
+            <span class="material-symbols-rounded ms-sm">search</span>
             <input type="text" id="searchInput" class="search-box" placeholder="Cari pekerjaan..." oninput="renderCards()" />
           </div>
         </div>
@@ -1713,7 +1733,17 @@
               <div class="pic-selector" id="detailPicSelector"></div>
             </div>
 
+            <!-- 2 Kolom: Perusahaan (Master Data) & Kategori -->
             <div class="field-block two-col-fields">
+              <div>
+                <label class="field-label" for="detailPerusahaanSelect">
+                  Perusahaan <span class="req">*</span>
+                </label>
+                <select id="detailPerusahaanSelect" class="clean-control" onchange="onPerusahaanDraftChange()">
+                  <option value="">Pilih Perusahaan</option>
+                </select>
+              </div>
+
               <div>
                 <label class="field-label" for="detailKategoriSelect">
                   Kategori <span class="req">*</span>
@@ -1724,13 +1754,13 @@
                   <option value="Administrasi & Keuangan">Administrasi &amp; Keuangan</option>
                 </select>
               </div>
+            </div>
 
-              <div>
-                <label class="field-label" for="detailDeadlineInput">
-                  Deadline <span class="opt">(Opsional)</span>
-                </label>
-                <input type="date" id="detailDeadlineInput" class="clean-control" onchange="onDeadlineDraftChange()" />
-              </div>
+            <div class="field-block" style="max-width: 260px;">
+              <label class="field-label" for="detailDeadlineInput">
+                Deadline <span class="opt">(Opsional)</span>
+              </label>
+              <input type="date" id="detailDeadlineInput" class="clean-control" onchange="onDeadlineDraftChange()" />
             </div>
 
             <div class="field-block">
@@ -1741,31 +1771,15 @@
                 <textarea id="catatanInput" oninput="onCatatanDraftChange()" placeholder="Tulis ringkasan pekerjaan atau info terakhir di sini..."></textarea>
                 <div class="notes-toolbar">
                   <button type="button" class="notes-tool-btn" title="Sisipkan Tanda Selesai" onclick="insertNoteSnippet('✅ ')">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                      <circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="2"></circle>
-                      <circle cx="9" cy="9.6" r="1.4" fill="currentColor"></circle>
-                      <circle cx="15" cy="9.6" r="1.4" fill="currentColor"></circle>
-                      <path d="M8.2 13.6C9 16.4 15 16.4 15.8 13.6H8.2Z" fill="currentColor"></path>
-                    </svg>
+                    <span class="material-symbols-rounded ms-md">sentiment_satisfied</span>
                   </button>
 
                   <button type="button" class="notes-tool-btn" title="Sisipkan Tautan" onclick="insertNoteLink()">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-                      <line x1="19" y1="16" x2="19" y2="22"></line>
-                      <line x1="16" y1="19" x2="22" y2="19"></line>
-                    </svg>
+                    <span class="material-symbols-rounded ms-md">add_link</span>
                   </button>
 
                   <button type="button" class="notes-tool-btn" title="Lampirkan Dokumen" onclick="document.getElementById('projectFileInput').click()">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"></path>
-                      <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"></circle>
-                      <polyline points="21 15 16 10 5 21"></polyline>
-                      <line x1="18" y1="2" x2="18" y2="8"></line>
-                      <line x1="15" y1="5" x2="21" y2="5"></line>
-                    </svg>
+                    <span class="material-symbols-rounded ms-md">upload_file</span>
                   </button>
                 </div>
               </div>
@@ -1791,7 +1805,10 @@
                 <div class="progress-head-label">Progress Kerja</div>
                 <div class="progress-head-pct" id="detailPctText">0%</div>
               </div>
-              <button type="button" class="btn-add-step" onclick="showAddTaskForm()">+ Tambah Tahapan</button>
+              <button type="button" class="btn-add-step" onclick="showAddTaskForm()">
+                <span class="material-symbols-rounded ms-sm">add</span>
+                <span>Tambah Tahapan</span>
+              </button>
             </div>
 
             <div class="progress-bar-wrap">
@@ -1809,7 +1826,7 @@
             <div class="task-list-stack" id="taskList"></div>
 
             <button type="button" class="btn-complete-card" id="btnCompleteAll" onclick="markCardComplete()">
-              Selesai
+              <span>Selesai</span>
             </button>
           </div>
         </div>
@@ -1829,18 +1846,29 @@
   <!-- Modal Buat Pekerjaan Baru -->
   <div class="modal-backdrop" id="createModal">
     <div class="modal-box">
-      <h3 style="margin-top:0;">📋 Buat Card Pekerjaan Baru</h3>
+      <h3 style="margin-top:0; display:flex; align-items:center; gap:8px;">
+        <span class="material-symbols-rounded" style="color:#2563eb;">assignment_add</span>
+        <span>Buat Card Pekerjaan Baru</span>
+      </h3>
       <div class="form-group">
-        <label>Judul Pekerjaan / Klien *</label>
+        <label>Judul Pekerjaan / Klien <span class="req">*</span></label>
         <input type="text" id="inpNamaProject" placeholder="Contoh: Laporan Pajak PT Maju Jaya" />
       </div>
-      <div class="form-group">
-        <label>Kategori</label>
-        <select id="inpKategori">
-          <option value="Pajak Klien">Pajak Klien</option>
-          <option value="Operasional J&T Cargo">Operasional J&amp;T Cargo</option>
-          <option value="Administrasi & Keuangan">Administrasi &amp; Keuangan</option>
-        </select>
+      <div class="two-col-fields">
+        <div class="form-group">
+          <label>Perusahaan <span class="req">*</span></label>
+          <select id="inpPerusahaan">
+            <option value="">Pilih Perusahaan</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Kategori</label>
+          <select id="inpKategori">
+            <option value="Pajak Klien">Pajak Klien</option>
+            <option value="Operasional J&T Cargo">Operasional J&amp;T Cargo</option>
+            <option value="Administrasi & Keuangan">Administrasi &amp; Keuangan</option>
+          </select>
+        </div>
       </div>
       <div class="form-group">
         <label>Deadline (Opsional)</label>
@@ -1967,6 +1995,7 @@
 
   let allProjects = [];
   let masterUsers = [];
+  let masterCompanies = [];
   let userNotifications = [];
   let activeProjectId = null;
   let activeProjectFingerprint = "";
@@ -1997,10 +2026,59 @@
     ...(IS_ADMIN ? [{ label: "Master Data — Pengguna", desc: "Akun tim & hak akses menu", href: "/master-data/pengguna" }] : []),
   ];
 
+  function resolveProjectCompanyName(p) {
+    if (!p) return "";
+    if (p.nama_perusahaan && String(p.nama_perusahaan).trim()) {
+      return String(p.nama_perusahaan).trim();
+    }
+    if (p.perusahaan_id) {
+      const found = masterCompanies.find(c => Number(c.id) === Number(p.perusahaan_id));
+      if (found) return found.nama_perusahaan;
+    }
+    return "";
+  }
+
+  function populateCompanySelect(selectEl, selectedId = "", fallbackName = "") {
+    if (!selectEl) return;
+    const activeCompanies = masterCompanies.filter(c => c.is_aktif);
+    let html = `<option value="">Pilih Perusahaan</option>`;
+
+    activeCompanies.forEach(c => {
+      html += `<option value="${c.id}" data-nama="${escapeHtml(c.nama_perusahaan)}">${escapeHtml(c.nama_perusahaan)}</option>`;
+    });
+
+    let targetVal = selectedId ? String(selectedId) : "";
+
+    if (targetVal) {
+      const existsInActive = activeCompanies.some(c => String(c.id) === targetVal);
+      if (!existsInActive) {
+        const fromAll = masterCompanies.find(c => String(c.id) === targetVal);
+        const label = fromAll ? `${fromAll.nama_perusahaan} (Nonaktif)` : (fallbackName || `Perusahaan #${targetVal}`);
+        const rawName = fromAll ? fromAll.nama_perusahaan : fallbackName;
+        html += `<option value="${escapeHtml(targetVal)}" data-nama="${escapeHtml(rawName)}">${escapeHtml(label)}</option>`;
+      }
+    } else if (fallbackName) {
+      const matchedByName = activeCompanies.find(
+        c => c.nama_perusahaan.toLowerCase() === fallbackName.toLowerCase()
+      );
+      if (matchedByName) {
+        targetVal = String(matchedByName.id);
+      } else {
+        targetVal = `LEGACY_${fallbackName}`;
+        html += `<option value="${escapeHtml(targetVal)}" data-nama="${escapeHtml(fallbackName)}">${escapeHtml(fallbackName)}</option>`;
+      }
+    }
+
+    selectEl.innerHTML = html;
+    if (targetVal) selectEl.value = targetVal;
+  }
+
   function getProjectFingerprint(p) {
     if (!p) return "";
     return JSON.stringify({
       nama_project: p.nama_project || "",
+      perusahaan_id: p.perusahaan_id || "",
+      nama_perusahaan: resolveProjectCompanyName(p),
       kategori: p.kategori || "",
       deadline: p.deadline || "",
       status: p.status,
@@ -2026,7 +2104,10 @@
     toast.className = "live-toast";
     toast.innerHTML = `
       <div class="live-toast-title">
-        <span>🔔 Pembaruan Pekerjaan</span>
+        <span style="display:inline-flex; align-items:center; gap:5px;">
+          <span class="material-symbols-rounded ms-sm">notifications_active</span>
+          <span>Pembaruan Pekerjaan</span>
+        </span>
         <span style="color:#94a3b8; font-weight:500;">Baru saja</span>
       </div>
       <div>${escapeHtml(notif.message)}</div>
@@ -2051,7 +2132,10 @@
         banner.id = "remoteUpdateBanner";
         banner.className = "remote-update-banner";
         banner.innerHTML = `
-          <span>⚠️ Rekan tim baru saja memperbarui pekerjaan ini.</span>
+          <span style="display:inline-flex; align-items:center; gap:6px;">
+            <span class="material-symbols-rounded ms-sm">warning</span>
+            <span>Rekan tim baru saja memperbarui pekerjaan ini.</span>
+          </span>
           <button type="button" class="btn-reload-remote" onclick="forceReloadCurrentDetail()">Muat Versi Terbaru</button>
         `;
         detailView.insertBefore(banner, detailView.firstChild);
@@ -2286,9 +2370,14 @@
     const matchedMenus = NAV_SERVICES.filter(m =>
       !q || m.label.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q)
     );
-    const matchedProjects = allProjects.filter(p =>
-      q && (p.nama_project.toLowerCase().includes(q) || (p.kategori || "").toLowerCase().includes(q))
-    ).slice(0, 5);
+    const matchedProjects = allProjects.filter(p => {
+      const compName = resolveProjectCompanyName(p).toLowerCase();
+      return q && (
+        p.nama_project.toLowerCase().includes(q) ||
+        compName.includes(q) ||
+        (p.kategori || "").toLowerCase().includes(q)
+      );
+    }).slice(0, 5);
 
     let html = "";
     if (matchedMenus.length) {
@@ -2302,12 +2391,17 @@
     }
     if (matchedProjects.length) {
       html += `<div class="qs-section-label">Pekerjaan / Klien</div>`;
-      html += matchedProjects.map(p => `
-        <div class="qs-item" onclick="jumpToProject(${p.project_id})">
-          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:260px;">📋 ${escapeHtml(p.nama_project)}</span>
-          <span class="qs-item-sub">${escapeHtml(p.kategori)} • ${p.progress_pct}%</span>
-        </div>
-      `).join("");
+      html += matchedProjects.map(p => {
+        const comp = resolveProjectCompanyName(p);
+        return `
+          <div class="qs-item" onclick="jumpToProject(${p.project_id})">
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:250px;">
+              📋 ${escapeHtml(p.nama_project)}${comp ? ` (${escapeHtml(comp)})` : ""}
+            </span>
+            <span class="qs-item-sub">${escapeHtml(p.kategori)} • ${p.progress_pct}%</span>
+          </div>
+        `;
+      }).join("");
     }
     if (!html) {
       html = `<div style="padding:14px; text-align:center; color:#94a3b8; font-size:13px;">Tidak ada hasil untuk "${escapeHtml(rawQuery)}"</div>`;
@@ -2359,20 +2453,43 @@
 
   async function initPage() {
     setupDropzone();
-    await loadUsers();
+    await Promise.all([loadUsers(), loadMasterCompanies()]);
     await syncBoardNow(true);
     setInterval(() => syncBoardNow(false), 12000);
   }
 
   async function loadUsers() {
-    const res = await fetch("/api/users");
-    const data = await res.json();
-    if (data.status === "ok") {
-      masterUsers = data.users;
-      const sel = document.getElementById("assigneeFilter");
-      sel.innerHTML = `<option value="ALL">Semua</option>` +
-        masterUsers.map(u => `<option value="${u.user_id}">${escapeHtml(u.nama_lengkap)}</option>`).join("");
-    }
+    try {
+      const res = await fetch("/api/users");
+      const data = await res.json();
+      if (data.status === "ok") {
+        masterUsers = data.users;
+        const sel = document.getElementById("assigneeFilter");
+        sel.innerHTML = `<option value="ALL">Semua</option>` +
+          masterUsers.map(u => `<option value="${u.user_id}">${escapeHtml(u.nama_lengkap)}</option>`).join("");
+      }
+    } catch (_) {}
+  }
+
+  async function loadMasterCompanies() {
+    try {
+      const res = await fetch("/api/master/perusahaan", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.status === "ok") {
+        masterCompanies = (data.items || []).map(item => ({
+          id: Number(item.perusahaan_id ?? item.id),
+          nama_perusahaan: item.nama_perusahaan || "",
+          is_aktif: typeof item.is_aktif === "boolean"
+            ? item.is_aktif
+            : String(item.status ?? "AKTIF").toUpperCase() !== "NONAKTIF"
+        }));
+        populateCompanySelect(document.getElementById("inpPerusahaan"));
+        if (allProjects.length && !activeProjectId) {
+          renderCards();
+        }
+      }
+    } catch (_) {}
   }
 
   function updateStatusCounts() {
@@ -2396,9 +2513,11 @@
     const grid = document.getElementById("cardGrid");
 
     const filtered = allProjects.filter(p => {
+      const compName = resolveProjectCompanyName(p);
       const matchStatus = checkedStatuses.has(p.status);
       const matchQuery =
         p.nama_project.toLowerCase().includes(q) ||
+        compName.toLowerCase().includes(q) ||
         (p.catatan_terakhir || "").toLowerCase().includes(q) ||
         (p.kategori || "").toLowerCase().includes(q);
       const assignees = p.assignees || [];
@@ -2418,14 +2537,7 @@
       DONE: "SELESAI"
     };
 
-    const hourglassSvg = `
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M5 22h14"></path>
-        <path d="M5 2h14"></path>
-        <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"></path>
-        <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"></path>
-      </svg>
-    `;
+    const hourglassIcon = `<span class="material-symbols-rounded ms-xs">hourglass_empty</span>`;
 
     grid.innerHTML = filtered.map(p => {
       const assignees = p.assignees || [];
@@ -2437,13 +2549,14 @@
           `).join("")}</div>`
         : `<span class="unassigned-tag">Belum di-assign</span>`;
 
+      const compName = resolveProjectCompanyName(p);
       const summaryText = (p.catatan_terakhir || "").trim();
       const deadlineInfo = getDeadlineInfo(p.deadline);
       const isUrgentDeadline = deadlineInfo && deadlineInfo.urgent && p.status !== "DONE";
 
       const rightMetaPill = deadlineInfo
-        ? `<span class="meta-pill ${isUrgentDeadline ? "deadline-urgent" : ""}">${hourglassSvg}<span>${escapeHtml(deadlineInfo.text)}</span></span>`
-        : `<span class="meta-pill">✅ ${p.task_done || 0}/${p.task_total || 0}</span>`;
+        ? `<span class="meta-pill ${isUrgentDeadline ? "deadline-urgent" : ""}">${hourglassIcon}<span>${escapeHtml(deadlineInfo.text)}</span></span>`
+        : `<span class="meta-pill"><span class="material-symbols-rounded ms-fill ms-xs" style="color:#22c55e;">check_box</span><span>${p.task_done || 0}/${p.task_total || 0}</span></span>`;
 
       return `
         <div class="project-card" onclick="openCardDetail(${p.project_id})">
@@ -2453,14 +2566,14 @@
               <div class="card-top-right">
                 <span class="status-pill st-${p.status}">${labelMap[p.status] || p.status}</span>
                 <button type="button" class="btn-card-delete" title="Hapus pekerjaan ini" onclick="deleteProjectFromCard(event, ${p.project_id})">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="3 6 5 6 21 6"></polyline>
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                  </svg>
+                  <span class="material-symbols-rounded ms-sm">delete</span>
                 </button>
               </div>
             </div>
             <h4 class="card-title" title="${escapeHtml(p.nama_project)}">${escapeHtml(p.nama_project)}</h4>
+            <div class="card-company ${compName ? "" : "empty"}" title="${escapeHtml(compName || "Belum pilih perusahaan")}">
+              ${compName ? escapeHtml(compName) : "PERUSAHAAN BELUM DIPILIH"}
+            </div>
             <div class="card-summary ${summaryText ? "" : "empty"}">
               ${summaryText ? escapeHtml(summaryText) : "Belum ada ringkasan kerjaan. Klik card untuk isi detail."}
             </div>
@@ -2470,7 +2583,7 @@
             <div class="mini-progress-row">
               <span>Progress Kerja</span>
               <span class="mini-progress-right">
-                <span class="mini-check-badge">✓</span>
+                <span class="material-symbols-rounded ms-fill ms-sm" style="color:#22c55e;">check_box</span>
                 <span>${p.task_done || 0}/${p.task_total || 0}</span>
                 <span>•</span>
                 <span>${p.progress_pct}%</span>
@@ -2483,7 +2596,10 @@
             <div class="card-footer">
               ${assigneeHtml}
               <div class="meta-pills">
-                <span class="meta-pill" title="Jumlah file">📎 ${p.file_count || 0}</span>
+                <span class="meta-pill" title="Jumlah file">
+                  <span class="material-symbols-rounded ms-xs">attach_file</span>
+                  <span>${p.file_count || 0}</span>
+                </span>
                 ${rightMetaPill}
               </div>
             </div>
@@ -2525,7 +2641,7 @@
 
     const btn = document.getElementById("btnDeleteDetail");
     btn.disabled = true;
-    btn.innerText = "Menghapus...";
+    btn.innerHTML = `<span class="material-symbols-rounded ms-sm">hourglass_top</span><span>Menghapus...</span>`;
 
     try {
       const res = await fetch(`/api/projects/${activeProjectId}`, { method: "DELETE" });
@@ -2539,7 +2655,7 @@
       }
     } finally {
       btn.disabled = false;
-      btn.innerText = "Hapus Pekerjaan";
+      btn.innerHTML = `<span class="material-symbols-rounded ms-sm">delete</span><span>Hapus Pekerjaan</span>`;
     }
   }
 
@@ -2549,7 +2665,10 @@
 
   function applyDetailPayloadToUI(projectId, data, silent = false) {
     const p = data.project;
+    const resolvedCompName = resolveProjectCompanyName(p);
     originalDetailState = {
+      perusahaan_id: p.perusahaan_id ? String(p.perusahaan_id) : "",
+      nama_perusahaan: resolvedCompName,
       kategori: p.kategori || "Pajak Klien",
       nama_project: p.nama_project || "",
       deadline: p.deadline || "",
@@ -2571,6 +2690,8 @@
 
     activeProjectFingerprint = getProjectFingerprint({
       nama_project: p.nama_project,
+      perusahaan_id: p.perusahaan_id || "",
+      nama_perusahaan: resolvedCompName,
       kategori: p.kategori,
       deadline: p.deadline || "",
       status: p.status,
@@ -2588,7 +2709,12 @@
     renderDetailDraft();
     renderFileGrid();
     if (!isDirty) {
-      setDirty(false, silent ? "🔄 Diperbarui otomatis dari rekan tim." : "");
+      setDirty(
+        false,
+        silent
+          ? `<span class="material-symbols-rounded ms-sm">sync</span><span>Diperbarui otomatis dari rekan tim.</span>`
+          : ""
+      );
     }
   }
 
@@ -2636,6 +2762,8 @@
         } else {
           const freshFp = getProjectFingerprint({
             nama_project: data.project.nama_project,
+            perusahaan_id: data.project.perusahaan_id || "",
+            nama_perusahaan: resolveProjectCompanyName(data.project),
             kategori: data.project.kategori,
             deadline: data.project.deadline || "",
             status: data.project.status,
@@ -2673,16 +2801,13 @@
     if (dirtyFlag) {
       ind.className = "dirty-indicator unsaved";
       ind.innerHTML = `
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;">
-          <circle cx="12" cy="12" r="9.5" stroke="#dc2626" stroke-width="2.1"></circle>
-          <line x1="12" y1="7.5" x2="12" y2="13" stroke="#dc2626" stroke-width="2.3" stroke-linecap="round"></line>
-          <circle cx="12" cy="16.3" r="1.3" fill="#dc2626"></circle>
-        </svg>
+        <span class="material-symbols-rounded ms-md" style="color:#dc2626; flex-shrink:0;">error</span>
         <span>${customMsg || "Ada Perubahan Yang Belum Disimpan!"}</span>
       `;
     } else {
-      ind.className = "dirty-indicator" + (customMsg && (customMsg.includes("berhasil") || customMsg.includes("otomatis")) ? " saved" : "");
-      ind.innerText = customMsg || "";
+      const isSuccess = customMsg && (customMsg.includes("berhasil") || customMsg.includes("otomatis"));
+      ind.className = "dirty-indicator" + (isSuccess ? " saved" : "");
+      ind.innerHTML = customMsg || "";
     }
   }
 
@@ -2710,6 +2835,9 @@
     document.getElementById("detailDeadlineInput").value = d.deadline || "";
     document.getElementById("catatanInput").value = d.catatan_terakhir;
 
+    const compSel = document.getElementById("detailPerusahaanSelect");
+    populateCompanySelect(compSel, d.perusahaan_id, d.nama_perusahaan);
+
     const katSel = document.getElementById("detailKategoriSelect");
     if (!Array.from(katSel.options).some(o => o.value === d.kategori)) {
       const opt = document.createElement("option");
@@ -2727,10 +2855,10 @@
     const btnComplete = document.getElementById("btnCompleteAll");
     if (d.status === "DONE") {
       btnComplete.classList.add("is-done");
-      btnComplete.innerText = "✓ Pekerjaan Selesai";
+      btnComplete.innerHTML = `<span class="material-symbols-rounded ms-sm">check_circle</span><span>Pekerjaan Selesai</span>`;
     } else {
       btnComplete.classList.remove("is-done");
-      btnComplete.innerText = "Selesai";
+      btnComplete.innerHTML = `<span>Selesai</span>`;
     }
 
     const assignedSet = new Set(d.assigned_ids);
@@ -2741,13 +2869,13 @@
     picSelector.innerHTML = [
       ...assignedUsers.map(u => `
         <button type="button" class="pic-pill selected" onclick="toggleDraftAssignee(${u.user_id})">
-          <span>×</span>
+          <span class="material-symbols-rounded ms-xs">close</span>
           <span>${escapeHtml(u.nama_lengkap)}</span>
         </button>
       `),
       ...unassignedUsers.map(u => `
         <button type="button" class="pic-pill" onclick="toggleDraftAssignee(${u.user_id})">
-          <span>+</span>
+          <span class="material-symbols-rounded ms-xs">add</span>
           <span>${escapeHtml(u.nama_lengkap)}</span>
         </button>
       `)
@@ -2760,7 +2888,9 @@
           <input type="checkbox" ${t.is_done ? "checked" : ""} onchange="toggleDraftExistingTask(${idx})" />
           <span class="${t.is_done ? "task-done-text" : ""}">${escapeHtml(t.judul_task)}</span>
         </label>
-        <button type="button" class="btn-remove-item" title="Hapus tahapan" onclick="removeDraftExistingTask(${idx})">×</button>
+        <button type="button" class="btn-remove-item" title="Hapus tahapan" onclick="removeDraftExistingTask(${idx})">
+          <span class="material-symbols-rounded ms-sm">close</span>
+        </button>
       </div>
     `).join("");
 
@@ -2771,7 +2901,9 @@
           <span class="${nt.is_done ? "task-done-text" : ""}">${escapeHtml(nt.judul_task)}</span>
           <span class="badge-draft-new">Baru</span>
         </label>
-        <button type="button" class="btn-remove-item" title="Batalkan tahapan ini" onclick="removeDraftNewTask(${idx})">×</button>
+        <button type="button" class="btn-remove-item" title="Batalkan tahapan ini" onclick="removeDraftNewTask(${idx})">
+          <span class="material-symbols-rounded ms-sm">close</span>
+        </button>
       </div>
     `).join("");
 
@@ -2796,16 +2928,16 @@
               <div class="file-row-meta">
                 <span>${escapeHtml(f.uploaded_at || "Google Drive")}</span>
                 <span>•</span>
-                <span class="st-saved-dot">● Tersimpan</span>
+                <span class="st-saved-dot">
+                  <span class="material-symbols-rounded ms-fill ms-xs">check_circle</span>
+                  <span>Tersimpan</span>
+                </span>
               </div>
             </div>
           </div>
           <div class="file-row-actions">
             <a href="${f.gdrive_link}" target="_blank" class="file-action-icon" title="Lihat dokumen di Google Drive">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
-              </svg>
+              <span class="material-symbols-rounded ms-sm">visibility</span>
             </a>
           </div>
         </div>
@@ -2828,12 +2960,17 @@
               <div class="file-row-meta">
                 <span>${sizeLabel}</span>
                 <span>•</span>
-                <span class="st-ready-dot">● Siap Diupload</span>
+                <span class="st-ready-dot">
+                  <span class="material-symbols-rounded ms-fill ms-xs">cloud_upload</span>
+                  <span>Siap Diupload</span>
+                </span>
               </div>
             </div>
           </div>
           <div class="file-row-actions">
-            <button type="button" class="file-action-icon del" title="Batalkan file" onclick="removeStagedFile(${idx})">×</button>
+            <button type="button" class="file-action-icon del" title="Batalkan file" onclick="removeStagedFile(${idx})">
+              <span class="material-symbols-rounded ms-sm">close</span>
+            </button>
           </div>
         </div>
       `;
@@ -2865,6 +3002,14 @@
     const val = document.getElementById("detailTitleInput").value;
     draftDetailState.nama_project = val;
     updateDetailBreadcrumb(val || "Tanpa Judul");
+    setDirty(true);
+  }
+
+  function onPerusahaanDraftChange() {
+    const sel = document.getElementById("detailPerusahaanSelect");
+    const opt = sel.options[sel.selectedIndex];
+    draftDetailState.perusahaan_id = sel.value;
+    draftDetailState.nama_perusahaan = opt ? (opt.getAttribute("data-nama") || opt.text) : "";
     setDirty(true);
   }
 
@@ -3023,6 +3168,14 @@
       document.getElementById("detailTitleInput").focus();
       return;
     }
+    if (!draftDetailState.perusahaan_id) {
+      alert("Perusahaan wajib dipilih dari Master Data!");
+      document.getElementById("detailPerusahaanSelect").focus();
+      return;
+    }
+
+    const rawCompId = String(draftDetailState.perusahaan_id);
+    const parsedCompId = rawCompId.startsWith("LEGACY_") ? null : Number(rawCompId);
 
     const btnSave = document.getElementById("btnSaveChanges");
     const btnCancel = document.getElementById("btnCancelChanges");
@@ -3066,6 +3219,8 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           nama_project: titleTrim,
+          perusahaan_id: parsedCompId,
+          nama_perusahaan: draftDetailState.nama_perusahaan || "",
           kategori: draftDetailState.kategori,
           deadline: draftDetailState.deadline || "",
           status: draftDetailState.status,
@@ -3111,6 +3266,8 @@
           return {
             ...p,
             nama_project: draftDetailState.nama_project,
+            perusahaan_id: parsedCompId,
+            nama_perusahaan: draftDetailState.nama_perusahaan,
             kategori: draftDetailState.kategori,
             deadline: draftDetailState.deadline || "",
             status: draftDetailState.status,
@@ -3141,7 +3298,10 @@
 
         lastSelfSaveAt = Date.now();
         isSelfSaving = false;
-        setDirty(false, "✅ Perubahan berhasil disimpan!");
+        setDirty(
+          false,
+          `<span class="material-symbols-rounded ms-sm">check_circle</span><span>Perubahan berhasil disimpan!</span>`
+        );
 
         syncBoardNow(false);
       } else {
@@ -3185,6 +3345,7 @@
   function openCreateModal() {
     if (isCreatingProject) return;
     modalSelectedUserIds.clear();
+    populateCompanySelect(document.getElementById("inpPerusahaan"));
     renderModalPicSelector();
     document.getElementById("createModal").style.display = "flex";
   }
@@ -3192,6 +3353,7 @@
   function closeCreateModal() {
     if (isCreatingProject) return;
     document.getElementById("inpNamaProject").value = "";
+    document.getElementById("inpPerusahaan").value = "";
     document.getElementById("inpDeadline").value = "";
     document.getElementById("inpCatatan").value = "";
     document.getElementById("inpTasks").value = "";
@@ -3211,7 +3373,7 @@
       const isSelected = modalSelectedUserIds.has(u.user_id);
       return `
         <button type="button" class="pic-pill ${isSelected ? "selected" : ""}" onclick="toggleModalPic(${u.user_id})">
-          <span>${isSelected ? "×" : "+"}</span>
+          <span class="material-symbols-rounded ms-xs">${isSelected ? "close" : "add"}</span>
           <span>${escapeHtml(u.nama_lengkap)}</span>
         </button>
       `;
@@ -3240,6 +3402,16 @@
       return;
     }
 
+    const compSel = document.getElementById("inpPerusahaan");
+    const perusahaanId = compSel.value;
+    if (!perusahaanId) {
+      alert("Silakan pilih Perusahaan dari Master Data!");
+      compSel.focus();
+      return;
+    }
+    const selectedOpt = compSel.options[compSel.selectedIndex];
+    const namaPerusahaan = selectedOpt ? (selectedOpt.getAttribute("data-nama") || selectedOpt.text) : "";
+
     const kategori = document.getElementById("inpKategori").value;
     const deadline = document.getElementById("inpDeadline").value;
     const catatan = document.getElementById("inpCatatan").value;
@@ -3254,6 +3426,8 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           nama_project: nama,
+          perusahaan_id: Number(perusahaanId),
+          nama_perusahaan: namaPerusahaan,
           kategori,
           deadline,
           catatan_terakhir: catatan,

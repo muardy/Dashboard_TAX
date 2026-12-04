@@ -1,5 +1,5 @@
 import os
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 import psycopg2
 from flask import Flask, redirect, url_for, session, render_template, flash, request, send_file, jsonify
 from authlib.integrations.flask_client import OAuth
@@ -46,6 +46,36 @@ google = oauth.register(
 
 def get_db_connection():
     return psycopg2.connect(os.getenv("DATABASE_URL"))
+
+
+def is_admin():
+    user = session.get('user') or {}
+    return str(user.get('role') or '').strip().lower() == 'admin'
+
+
+def _today_wib():
+    return datetime.now(timezone(timedelta(hours=7))).date()
+
+
+def _is_contract_expired(berakhir_str):
+    if not berakhir_str:
+        return False
+    try:
+        end_date = datetime.strptime(berakhir_str, "%Y-%m-%d").date()
+        return end_date < _today_wib()
+    except ValueError:
+        return False
+
+
+def _sync_expired_perusahaan(cur):
+    cur.execute("""
+        UPDATE master_perusahaan
+        SET is_aktif = FALSE,
+            updated_at = NOW()
+        WHERE is_aktif = TRUE
+          AND kontrak_berakhir IS NOT NULL
+          AND kontrak_berakhir < %s
+    """, (_today_wib(),))
 
 
 def get_user_from_db(email):
@@ -255,7 +285,7 @@ def kalkulator_pph21():
 def admin_tarif_pajak():
     if 'user' not in session:
         return redirect(url_for('index'))
-    if session['user']['role'] != 'Admin':
+    if not is_admin():
         flash("Halaman ini hanya dapat diakses oleh Admin.", "error")
         return redirect(url_for('dashboard'))
 
@@ -267,50 +297,57 @@ def admin_tarif_pajak():
 
         if request.method == 'POST':
             action = request.form.get('action')
+            try:
+                if action == 'update_param':
+                    param_key = request.form.get('param_key')
+                    param_value = float(request.form.get('param_value'))
+                    cur.execute("UPDATE ref_parameter_pajak SET param_value = %s WHERE param_key = %s", (param_value, param_key))
+                    conn.commit()
+                    flash(f"Parameter {param_key} berhasil diperbarui!", "success")
 
-            if action == 'update_param':
-                param_key = request.form.get('param_key')
-                param_value = float(request.form.get('param_value'))
-                cur.execute("UPDATE ref_parameter_pajak SET param_value = %s WHERE param_key = %s", (param_value, param_key))
-                conn.commit()
-                flash(f"Parameter {param_key} berhasil diperbarui!", "success")
+                elif action == 'update_ptkp':
+                    kode_ptkp = request.form.get('kode_ptkp')
+                    nilai_ptkp = int((request.form.get('nilai_ptkp') or '0').replace('.', '').strip())
+                    kat_ter = request.form.get('kategori_ter')
+                    cur.execute(
+                        "UPDATE ref_ptkp SET nilai_ptkp = %s, kategori_ter = %s WHERE kode_ptkp = %s",
+                        (nilai_ptkp, kat_ter, kode_ptkp)
+                    )
+                    conn.commit()
+                    flash(f"Data PTKP {kode_ptkp} berhasil diperbarui!", "success")
 
-            elif action == 'update_ptkp':
-                kode_ptkp = request.form.get('kode_ptkp')
-                nilai_ptkp = int(request.form.get('nilai_ptkp').replace('.', ''))
-                kat_ter = request.form.get('kategori_ter')
-                cur.execute(
-                    "UPDATE ref_ptkp SET nilai_ptkp = %s, kategori_ter = %s WHERE kode_ptkp = %s",
-                    (nilai_ptkp, kat_ter, kode_ptkp)
-                )
-                conn.commit()
-                flash(f"Data PTKP {kode_ptkp} berhasil diperbarui!", "success")
+                elif action == 'update_pasal17':
+                    lapisan_id = int(request.form.get('lapisan_id'))
+                    kap_raw = request.form.get('kapasitas_lapisan', '').replace('.', '').strip()
+                    kapasitas = int(kap_raw) if kap_raw else None
+                    tarif = float(request.form.get('tarif_persen'))
+                    cur.execute(
+                        "UPDATE ref_tarif_pasal17 SET kapasitas_lapisan = %s, tarif_persen = %s WHERE lapisan_id = %s",
+                        (kapasitas, tarif, lapisan_id)
+                    )
+                    conn.commit()
+                    flash("Lapisan tarif Pasal 17 berhasil diperbarui!", "success")
 
-            elif action == 'update_pasal17':
-                lapisan_id = int(request.form.get('lapisan_id'))
-                kap_raw = request.form.get('kapasitas_lapisan', '').replace('.', '').strip()
-                kapasitas = int(kap_raw) if kap_raw else None
-                tarif = float(request.form.get('tarif_persen'))
-                cur.execute(
-                    "UPDATE ref_tarif_pasal17 SET kapasitas_lapisan = %s, tarif_persen = %s WHERE lapisan_id = %s",
-                    (kapasitas, tarif, lapisan_id)
-                )
-                conn.commit()
-                flash("Lapisan tarif Pasal 17 berhasil diperbarui!", "success")
+                elif action == 'update_ter':
+                    ter_id = int(request.form.get('ter_id'))
+                    batas_raw = request.form.get('batas_atas', '').replace('.', '').strip()
+                    batas_atas = int(batas_raw) if batas_raw else None
+                    tarif = float(request.form.get('tarif_persen'))
+                    kategori_ter = request.form.get('kategori_aktif', 'A')
+                    cur.execute(
+                        "UPDATE ref_ter_tarif SET batas_atas = %s, tarif_persen = %s WHERE ter_id = %s",
+                        (batas_atas, tarif, ter_id)
+                    )
+                    conn.commit()
+                    flash("Tarif TER berhasil diperbarui!", "success")
+                    return redirect(url_for('admin_tarif_pajak', kategori=kategori_ter))
 
-            elif action == 'update_ter':
-                ter_id = int(request.form.get('ter_id'))
-                batas_raw = request.form.get('batas_atas', '').replace('.', '').strip()
-                batas_atas = int(batas_raw) if batas_raw else None
-                tarif = float(request.form.get('tarif_persen'))
-                kategori_ter = request.form.get('kategori_aktif', 'A')
-                cur.execute(
-                    "UPDATE ref_ter_tarif SET batas_atas = %s, tarif_persen = %s WHERE ter_id = %s",
-                    (batas_atas, tarif, ter_id)
-                )
-                conn.commit()
-                flash("Tarif TER berhasil diperbarui!", "success")
-                return redirect(url_for('admin_tarif_pajak', kategori=kategori_ter))
+            except ValueError:
+                conn.rollback()
+                flash("Format angka tidak valid, silakan periksa kembali input Anda.", "error")
+            except Exception as e:
+                conn.rollback()
+                flash(f"Gagal memperbarui data tarif: {str(e)}", "error")
 
         cur.execute("SELECT param_key, param_value, deskripsi FROM ref_parameter_pajak ORDER BY param_key")
         params = cur.fetchall()
@@ -344,13 +381,21 @@ def admin_tarif_pajak():
             conn.close()
 
 
+# ==========================================
+# KONVERTER BUKU BANK
+# ==========================================
 @app.route("/buku-bank")
 def buku_bank_page():
-    return render_template("buku_bank.html")
+    if 'user' not in session:
+        return redirect(url_for('index'))
+    return render_template("buku_bank.html", user=session['user'])
 
 
 @app.route("/api/buku-bank/preview", methods=["POST"])
 def api_buku_bank_preview():
+    if 'user' not in session:
+        return jsonify({"error": "Unauthorized"}), 401
+
     if "file" not in request.files:
         return jsonify({"error": "File PDF rekening koran belum dipilih."}), 400
 
@@ -367,6 +412,9 @@ def api_buku_bank_preview():
 
 @app.route("/api/buku-bank/export", methods=["POST"])
 def api_buku_bank_export():
+    if 'user' not in session:
+        return jsonify({"error": "Unauthorized"}), 401
+
     payload = request.get_json(silent=True)
     if not payload or "meta" not in payload or "transactions" not in payload:
         return jsonify({"error": "Data transaksi tidak valid untuk diekspor."}), 400
@@ -381,13 +429,21 @@ def api_buku_bank_export():
     )
 
 
+# ==========================================
+# OPERASIONAL J&T (JFS TRANSAKSI)
+# ==========================================
 @app.route("/jfs-transaksi")
 def jfs_transaksi_page():
-    return render_template("jfs_transaksi.html")
+    if 'user' not in session:
+        return redirect(url_for('index'))
+    return render_template("jfs_transaksi.html", user=session['user'])
 
 
 @app.route("/api/jfs/list", methods=["GET"])
 def api_jfs_list():
+    if 'user' not in session:
+        return jsonify({"error": "Unauthorized"}), 401
+
     try:
         month = int(request.args.get("month", datetime.now().month))
         year = int(request.args.get("year", datetime.now().year))
@@ -398,6 +454,9 @@ def api_jfs_list():
 
 @app.route("/api/jfs/save", methods=["POST"])
 def api_jfs_save():
+    if 'user' not in session:
+        return jsonify({"error": "Unauthorized"}), 401
+
     try:
         tanggal = request.form.get("tanggal") or datetime.now().strftime("%Y-%m-%d")
 
@@ -434,6 +493,7 @@ def api_jfs_save():
 def logout():
     session.pop('user', None)
     return redirect(url_for('index'))
+
 
 # ==========================================
 # MASTER DATA: PERUSAHAAN & PENGGUNA
@@ -503,7 +563,7 @@ def master_perusahaan_page():
 def master_pengguna_page():
     if 'user' not in session:
         return redirect(url_for('index'))
-    if session['user'].get('role') != 'Admin':
+    if not is_admin():
         flash("Akses ditolak: Halaman Pengguna hanya dapat diakses oleh Admin.", "error")
         return redirect(url_for('dashboard'))
     return render_template('master_pengguna.html', user=session['user'])
@@ -520,6 +580,9 @@ def api_master_perusahaan_list():
     try:
         conn = get_db_connection()
         cur = conn.cursor()
+        _sync_expired_perusahaan(cur)
+        conn.commit()
+
         cur.execute("""
             SELECT
                 perusahaan_id,
@@ -550,6 +613,8 @@ def api_master_perusahaan_list():
         ]
         return jsonify({"status": "ok", "items": items})
     except Exception as e:
+        if conn:
+            conn.rollback()
         return jsonify({"status": "error", "message": str(e)}), 500
     finally:
         if conn:
@@ -570,6 +635,9 @@ def api_master_perusahaan_create():
     mulai = (data.get("kontrak_dimulai") or "").strip() or None
     berakhir = (data.get("kontrak_berakhir") or "").strip() or None
 
+    if _is_contract_expired(berakhir):
+        is_aktif = False
+
     if not nama or not npwp or not pj or not telp:
         return jsonify({"status": "error", "message": "Semua kolom bertanda * wajib diisi."}), 400
 
@@ -586,7 +654,7 @@ def api_master_perusahaan_create():
         new_id = cur.fetchone()[0]
         conn.commit()
         cur.close()
-        return jsonify({"status": "ok", "perusahaan_id": new_id})
+        return jsonify({"status": "ok", "perusahaan_id": new_id, "is_aktif": is_aktif})
     except Exception as e:
         if conn:
             conn.rollback()
@@ -610,6 +678,9 @@ def api_master_perusahaan_update(perusahaan_id):
     mulai = (data.get("kontrak_dimulai") or "").strip() or None
     berakhir = (data.get("kontrak_berakhir") or "").strip() or None
 
+    if _is_contract_expired(berakhir):
+        is_aktif = False
+
     if not nama or not npwp or not pj or not telp:
         return jsonify({"status": "error", "message": "Semua kolom bertanda * wajib diisi."}), 400
 
@@ -631,7 +702,7 @@ def api_master_perusahaan_update(perusahaan_id):
         """, (nama, npwp, pj, telp, is_aktif, mulai, berakhir, perusahaan_id))
         conn.commit()
         cur.close()
-        return jsonify({"status": "ok"})
+        return jsonify({"status": "ok", "is_aktif": is_aktif})
     except Exception as e:
         if conn:
             conn.rollback()
@@ -669,7 +740,7 @@ def api_master_perusahaan_delete(perusahaan_id):
 def api_master_pengguna_list():
     if 'user' not in session:
         return jsonify({"status": "error", "message": "Unauthorized"}), 401
-    if session['user'].get('role') != 'Admin':
+    if not is_admin():
         return jsonify({"status": "error", "message": "Forbidden: Khusus Admin"}), 403
 
     conn = None
@@ -739,7 +810,7 @@ def api_master_pengguna_list():
 def api_master_pengguna_create():
     if 'user' not in session:
         return jsonify({"status": "error", "message": "Unauthorized"}), 401
-    if session['user'].get('role') != 'Admin':
+    if not is_admin():
         return jsonify({"status": "error", "message": "Forbidden: Khusus Admin"}), 403
 
     data = request.get_json(silent=True) or {}
@@ -783,7 +854,7 @@ def api_master_pengguna_create():
 def api_master_pengguna_update(target_user_id):
     if 'user' not in session:
         return jsonify({"status": "error", "message": "Unauthorized"}), 401
-    if session['user'].get('role') != 'Admin':
+    if not is_admin():
         return jsonify({"status": "error", "message": "Forbidden: Khusus Admin"}), 403
 
     data = request.get_json(silent=True) or {}
@@ -838,7 +909,7 @@ def api_master_pengguna_update(target_user_id):
 def api_master_pengguna_delete(target_user_id):
     if 'user' not in session:
         return jsonify({"status": "error", "message": "Unauthorized"}), 401
-    if session['user'].get('role') != 'Admin':
+    if not is_admin():
         return jsonify({"status": "error", "message": "Forbidden: Khusus Admin"}), 403
     if session['user'].get('id') == target_user_id:
         return jsonify({"status": "error", "message": "Tidak dapat menghapus akun Anda sendiri."}), 400
@@ -858,6 +929,7 @@ def api_master_pengguna_delete(target_user_id):
     finally:
         if conn:
             conn.close()
-            
+
+
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=os.getenv("FLASK_DEBUG", "false").lower() == "true")

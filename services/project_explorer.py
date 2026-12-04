@@ -20,6 +20,7 @@ def _init_project_schema_once(state):
         with conn.cursor() as cur:
             _ensure_projects_schema(cur)
             _ensure_notif_table(cur)
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_projects_perusahaan_id ON projects (perusahaan_id)")
             cur.execute("CREATE INDEX IF NOT EXISTS idx_project_assignees_pid ON project_assignees (project_id)")
             cur.execute("CREATE INDEX IF NOT EXISTS idx_project_tasks_pid ON project_tasks (project_id)")
             cur.execute("CREATE INDEX IF NOT EXISTS idx_project_files_pid ON project_files (project_id)")
@@ -37,7 +38,7 @@ def _get_db():
 
 
 def _ensure_projects_schema(cur):
-    """Pastikan kolom deadline & updated_by_id tersedia di tabel projects."""
+    """Pastikan kolom deadline, updated_by_id & perusahaan_id tersedia di tabel projects."""
     global _PROJECTS_SCHEMA_INITIALIZED
     if _PROJECTS_SCHEMA_INITIALIZED:
         return
@@ -49,7 +50,21 @@ def _ensure_projects_schema(cur):
         ALTER TABLE projects
         ADD COLUMN IF NOT EXISTS updated_by_id INTEGER
     """)
+    cur.execute("""
+        ALTER TABLE projects
+        ADD COLUMN IF NOT EXISTS perusahaan_id INTEGER REFERENCES master_perusahaan(perusahaan_id) ON DELETE SET NULL
+    """)
     _PROJECTS_SCHEMA_INITIALIZED = True
+
+
+def _parse_perusahaan_id(val):
+    if val is None or str(val).strip() in ("", "0", "null", "None"):
+        return None
+    try:
+        pid = int(val)
+        return pid if pid > 0 else None
+    except (ValueError, TypeError):
+        return None
 
 
 def _create_gdrive_subfolder(folder_name):
@@ -144,6 +159,7 @@ def api_list_projects():
             _ensure_projects_schema(cur)
             cur.execute("""
                 SELECT p.*,
+                       mp.nama_perusahaan,
                        (SELECT COUNT(*) FROM project_files f WHERE f.project_id = p.project_id) AS file_count,
                        (SELECT COUNT(*) FROM project_tasks t WHERE t.project_id = p.project_id) AS task_total,
                        (SELECT COUNT(*) FROM project_tasks t WHERE t.project_id = p.project_id AND t.is_done) AS task_done,
@@ -158,6 +174,7 @@ def api_list_projects():
                            '[]'::json
                        ) AS assignees
                 FROM projects p
+                LEFT JOIN master_perusahaan mp ON mp.perusahaan_id = p.perusahaan_id
                 ORDER BY
                     CASE p.status WHEN 'ON_PROGRESS' THEN 1 WHEN 'IDLE' THEN 2 ELSE 3 END,
                     p.updated_at DESC
@@ -180,6 +197,9 @@ def api_create_project():
     data = request.get_json() or {}
     nama = (data.get("nama_project") or "").strip()
     kategori = (data.get("kategori") or "Pajak Klien").strip()
+    perusahaan_id = _parse_perusahaan_id(
+        data.get("perusahaan_id") if "perusahaan_id" in data else data.get("company_id")
+    )
     deadline = (data.get("deadline") or "").strip()
     catatan = (data.get("catatan_terakhir") or "").strip()
     initial_tasks = data.get("tasks") or []
@@ -197,11 +217,11 @@ def api_create_project():
             actor_id, creator = _get_current_user_info(cur)
             cur.execute(
                 """
-                INSERT INTO projects (nama_project, kategori, deadline, status, progress_pct, catatan_terakhir, gdrive_folder_id, created_by, updated_by_id)
-                VALUES (%s, %s, %s, 'IDLE', 0, %s, %s, %s, %s)
+                INSERT INTO projects (nama_project, kategori, perusahaan_id, deadline, status, progress_pct, catatan_terakhir, gdrive_folder_id, created_by, updated_by_id)
+                VALUES (%s, %s, %s, %s, 'IDLE', 0, %s, %s, %s, %s)
                 RETURNING project_id
                 """,
-                (nama, kategori, deadline, catatan, gdrive_folder_id, creator, actor_id),
+                (nama, kategori, perusahaan_id, deadline, catatan, gdrive_folder_id, creator, actor_id),
             )
             project_id = cur.fetchone()["project_id"]
 
@@ -245,7 +265,15 @@ def api_project_detail(project_id):
     try:
         with conn.cursor() as cur:
             _ensure_projects_schema(cur)
-            cur.execute("SELECT * FROM projects WHERE project_id = %s", (project_id,))
+            cur.execute(
+                """
+                SELECT p.*, mp.nama_perusahaan
+                FROM projects p
+                LEFT JOIN master_perusahaan mp ON mp.perusahaan_id = p.perusahaan_id
+                WHERE p.project_id = %s
+                """,
+                (project_id,),
+            )
             project = cur.fetchone()
             if not project:
                 return jsonify({"status": "error", "message": "Pekerjaan tidak ditemukan"}), 404
@@ -429,7 +457,7 @@ def api_save_project_changes(project_id):
 
             cur.execute(
                 """
-                SELECT nama_project, kategori, deadline, status, catatan_terakhir, gdrive_folder_id
+                SELECT nama_project, kategori, perusahaan_id, deadline, status, catatan_terakhir, gdrive_folder_id
                 FROM projects
                 WHERE project_id = %s
                 """,
@@ -438,10 +466,18 @@ def api_save_project_changes(project_id):
             old_proj = cur.fetchone() or {}
             old_nama = old_proj.get("nama_project", "Pekerjaan")
             old_kategori = old_proj.get("kategori") or "Pajak Klien"
+            old_perusahaan_id = old_proj.get("perusahaan_id")
             old_deadline = (old_proj.get("deadline") or "").strip()
 
             final_nama = (data.get("nama_project") or "").strip() or old_nama
             final_kategori = (data.get("kategori") or "").strip() or old_kategori
+            if "perusahaan_id" in data:
+                final_perusahaan_id = _parse_perusahaan_id(data.get("perusahaan_id"))
+            elif "company_id" in data:
+                final_perusahaan_id = _parse_perusahaan_id(data.get("company_id"))
+            else:
+                final_perusahaan_id = old_perusahaan_id
+
             final_deadline = (data.get("deadline") if "deadline" in data else old_deadline) or ""
             final_deadline = final_deadline.strip()
 
@@ -527,6 +563,7 @@ def api_save_project_changes(project_id):
                 UPDATE projects
                 SET nama_project = %s,
                     kategori = %s,
+                    perusahaan_id = %s,
                     deadline = %s,
                     status = %s,
                     progress_pct = %s,
@@ -535,7 +572,7 @@ def api_save_project_changes(project_id):
                     updated_at = NOW()
                 WHERE project_id = %s
                 """,
-                (final_nama, final_kategori, final_deadline, final_status, final_pct, catatan, actor_id, project_id),
+                (final_nama, final_kategori, final_perusahaan_id, final_deadline, final_status, final_pct, catatan, actor_id, project_id),
             )
 
             gdrive_folder_id = old_proj.get("gdrive_folder_id")
@@ -562,6 +599,8 @@ def api_save_project_changes(project_id):
                 changes_desc.append("judul diperbarui")
             if old_kategori != final_kategori:
                 changes_desc.append(f"kategori → {final_kategori}")
+            if old_perusahaan_id != final_perusahaan_id:
+                changes_desc.append("perusahaan diperbarui")
             if old_deadline != final_deadline:
                 changes_desc.append(f"deadline → {final_deadline or 'dihapus'}")
             if old_proj.get("status") != final_status:
@@ -851,6 +890,7 @@ def api_board_sync():
 
             cur.execute("""
                 SELECT p.*,
+                       mp.nama_perusahaan,
                        (SELECT COUNT(*) FROM project_files f WHERE f.project_id = p.project_id) AS file_count,
                        (SELECT COUNT(*) FROM project_tasks t WHERE t.project_id = p.project_id) AS task_total,
                        (SELECT COUNT(*) FROM project_tasks t WHERE t.project_id = p.project_id AND t.is_done) AS task_done,
@@ -865,6 +905,7 @@ def api_board_sync():
                            '[]'::json
                        ) AS assignees
                 FROM projects p
+                LEFT JOIN master_perusahaan mp ON mp.perusahaan_id = p.perusahaan_id
                 ORDER BY
                     CASE p.status WHEN 'ON_PROGRESS' THEN 1 WHEN 'IDLE' THEN 2 ELSE 3 END,
                     p.updated_at DESC
