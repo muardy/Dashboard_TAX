@@ -1,750 +1,990 @@
-import os
+import datetime
 import io
 import json
-from datetime import datetime
-from google.oauth2 import service_account
-from google.oauth2.credentials import Credentials
+import os
+import re
+import uuid
+from typing import Any, Dict, List, Optional, Tuple
+
+from google.oauth2.credentials import Credentials as UserCredentials
+from google.oauth2.service_account import Credentials as ServiceAccountCredentials
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaIoBaseUpload
-from google.auth.transport.requests import Request
 
 SCOPES = [
-    "https://www.googleapis.com/auth/drive",
     "https://www.googleapis.com/auth/spreadsheets",
+    "https://www.googleapis.com/auth/drive",
 ]
 
-PARENT_FOLDER_ID = os.getenv("GDRIVE_PARENT_FOLDER_ID_2", "")
-
-MONTH_SHEET_MAP = {
-    1: "JAN", 2: "FEB", 3: "MAR", 4: "APR",
-    5: "MAY", 6: "JUNE", 7: "JULY", 8: "AUG",
-    9: "SEPT", 10: "OKT", 11: "NOV", 12: "DEC",
+MONTH_TABS = {
+    1: "JAN",
+    2: "FEB",
+    3: "MAR",
+    4: "APR",
+    5: "MEI",
+    6: "JUN",
+    7: "JUL",
+    8: "AGU",
+    9: "SEP",
+    10: "OKT",
+    11: "NOV",
+    12: "DES",
 }
 
+MONTH_NAMES_ID = {
+    1: "Januari",
+    2: "Februari",
+    3: "Maret",
+    4: "April",
+    5: "Mei",
+    6: "Juni",
+    7: "Juli",
+    8: "Agustus",
+    9: "September",
+    10: "Oktober",
+    11: "November",
+    12: "Desember",
+}
 
-def _hex_to_rgb(hex_color: str) -> dict:
-    h = hex_color.lstrip("#")
-    return {
-        "red": int(h[0:2], 16) / 255.0,
-        "green": int(h[2:4], 16) / 255.0,
-        "blue": int(h[4:6], 16) / 255.0,
-    }
+TRANSACTION_TYPES = {
+    "PENJUALAN": {"label": "Penjualan", "side": "SALES"},
+    "FEE_INCOMING": {"label": "Fee Incoming", "side": "DEBIT"},
+    "CASHBACK_LEVEL_A": {"label": "Cashback Level A", "side": "DEBIT"},
+    "BIAYA_ADMIN_TOPUP": {"label": "Biaya Administrasi Top Up", "side": "KREDIT"},
+    "COD_FEE": {"label": "COD Fee", "side": "DEBIT"},
+    "DEBET_JFS_COD": {"label": "Debet JFS COD", "side": "KREDIT"},
+    "DFOD_INCOMING": {"label": "DFOD Incoming", "side": "KREDIT"},
+    "DENDA": {"label": "Denda", "side": "KREDIT"},
+    "KOREKSI_DENDA": {"label": "Koreksi Denda", "side": "DEBIT"},
+    "MATERIAL_FEE": {"label": "Material Fee", "side": "KREDIT"},
+    "TOP_UP": {"label": "Top Up Saldo JFS", "side": "DEBIT"},
+}
 
+DATA_START_ROW = 8
+DRIVE_ROOT_FOLDER_NAME = os.getenv("JFS_DRIVE_FOLDER_NAME", "Arthayando_JFS_Ledger")
+DRIVE_ATTACHMENT_SUBFOLDER = "Lampiran_JFS"
+
+
+# ==============================================================================
+# AUTHENTICATION & GOOGLE DRIVE / SHEETS HELPERS
+# ==============================================================================
 
 def _get_google_services():
-    """Menggunakan OAuth token.json akun Google pribadi (punya kuota storage penuh)."""
-    if os.getenv("GOOGLE_TOKEN_JSON"):
-        info = json.loads(os.getenv("GOOGLE_TOKEN_JSON"))
-        creds = Credentials.from_authorized_user_info(info, scopes=SCOPES)
-    else:
-        token_path = os.getenv("GOOGLE_TOKEN_FILE", "token_new.json")
-        creds = Credentials.from_authorized_user_file(token_path, scopes=SCOPES)
+    """Inisialisasi Google Sheets & Drive API client dari Service Account atau token OAuth."""
+    creds = None
 
-    if creds and creds.expired and creds.refresh_token:
-        creds.refresh(Request())
-        if not os.getenv("GOOGLE_TOKEN_JSON"):
-            with open(os.getenv("GOOGLE_TOKEN_FILE", "token_new.json"), "w") as token_file:
-                token_file.write(creds.to_json())
+    sa_json_env = os.getenv("GOOGLE_SERVICE_ACCOUNT_JSON", "").strip()
+    if sa_json_env:
+        if sa_json_env.startswith("{"):
+            info = json.loads(sa_json_env)
+            creds = ServiceAccountCredentials.from_service_account_info(info, scopes=SCOPES)
+        elif os.path.exists(sa_json_env):
+            creds = ServiceAccountCredentials.from_service_account_file(sa_json_env, scopes=SCOPES)
 
-    drive_svc = build("drive", "v3", credentials=creds, cache_discovery=False)
-    sheets_svc = build("sheets", "v4", credentials=creds, cache_discovery=False)
-    return drive_svc, sheets_svc
+    if creds is None:
+        candidate_paths = [
+            os.getenv("GOOGLE_APPLICATION_CREDENTIALS", "").strip(),
+            "service_account.json",
+            "credentials.json",
+            os.path.join("instance", "service_account.json"),
+            os.path.join("instance", "credentials.json"),
+        ]
+        for path in candidate_paths:
+            if path and os.path.exists(path):
+                with open(path, "r", encoding="utf-8") as f:
+                    raw = json.load(f)
+                if raw.get("type") == "service_account":
+                    creds = ServiceAccountCredentials.from_service_account_file(path, scopes=SCOPES)
+                    break
+
+    if creds is None:
+        token_paths = ["token.json", os.path.join("instance", "token.json")]
+        for tpath in token_paths:
+            if os.path.exists(tpath):
+                creds = UserCredentials.from_authorized_user_file(tpath, scopes=SCOPES)
+                break
+
+    if creds is None:
+        raise RuntimeError(
+            "Kredensial Google API tidak ditemukan. Set env GOOGLE_SERVICE_ACCOUNT_JSON "
+            "atau letakkan service_account.json / token.json di root project."
+        )
+
+    sheets_service = build("sheets", "v4", credentials=creds, cache_discovery=False)
+    drive_service = build("drive", "v3", credentials=creds, cache_discovery=False)
+    return sheets_service, drive_service
 
 
-def _get_or_create_subfolder(drive_svc, folder_name: str, parent_id: str) -> str:
-    q = (
-        f"name = '{folder_name}' and mimeType = 'application/vnd.google-apps.folder' "
-        f"and '{parent_id}' in parents and trashed = false"
-    )
-    res = drive_svc.files().list(q=q, fields="files(id, name)", pageSize=5).execute()
+def _get_or_create_folder(drive_service, folder_name: str, parent_id: Optional[str] = None) -> str:
+    q_parts = [
+        f"name = '{folder_name}'",
+        "mimeType = 'application/vnd.google-apps.folder'",
+        "trashed = false",
+    ]
+    if parent_id:
+        q_parts.append(f"'{parent_id}' in parents")
+
+    res = drive_service.files().list(
+        q=" and ".join(q_parts),
+        spaces="drive",
+        fields="files(id, name)",
+        pageSize=5,
+    ).execute()
     files = res.get("files", [])
     if files:
         return files[0]["id"]
 
-    meta = {
+    meta: Dict[str, Any] = {
         "name": folder_name,
         "mimeType": "application/vnd.google-apps.folder",
-        "parents": [parent_id],
     }
-    created = drive_svc.files().create(body=meta, fields="id").execute()
+    if parent_id:
+        meta["parents"] = [parent_id]
+
+    created = drive_service.files().create(body=meta, fields="id").execute()
     return created["id"]
 
 
-def upload_attachment_to_drive(file_storage, prefix: str, tanggal_str: str) -> str:
-    if not file_storage or not file_storage.filename:
-        return ""
-    if not PARENT_FOLDER_ID:
-        raise ValueError("GDRIVE_PARENT_FOLDER_ID_2 belum diisi di environment (.env).")
+def _upload_file_to_drive(drive_service, file_storage, prefix: str = "JFS") -> Tuple[str, str]:
+    """Upload Flask FileStorage ke Google Drive dan kembalikan (webViewLink, filename)."""
+    if not file_storage or not getattr(file_storage, "filename", ""):
+        return "", ""
 
-    drive_svc, _ = _get_google_services()
-    attach_folder_id = _get_or_create_subfolder(drive_svc, "JFS_Attachments", PARENT_FOLDER_ID)
-    ym_folder_id = _get_or_create_subfolder(drive_svc, tanggal_str[:7], attach_folder_id)
+    orig_name = file_storage.filename.strip()
+    if not orig_name:
+        return "", ""
 
-    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    clean_name = f"{prefix}_{stamp}_{file_storage.filename}"
+    root_folder_id = os.getenv("JFS_DRIVE_FOLDER_ID", "").strip()
+    if not root_folder_id:
+        root_folder_id = _get_or_create_folder(drive_service, DRIVE_ROOT_FOLDER_NAME)
+    att_folder_id = _get_or_create_folder(drive_service, DRIVE_ATTACHMENT_SUBFOLDER, root_folder_id)
 
-    media = MediaIoBaseUpload(
-        io.BytesIO(file_storage.read()),
-        mimetype=file_storage.mimetype or "application/octet-stream",
-        resumable=False,
-    )
-    meta = {"name": clean_name, "parents": [ym_folder_id]}
-    uploaded = drive_svc.files().create(body=meta, media_body=media, fields="id, webViewLink").execute()
+    safe_name = f"{prefix}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}_{orig_name}"
+    mimetype = getattr(file_storage, "mimetype", None) or "application/octet-stream"
 
-    drive_svc.permissions().create(
-        fileId=uploaded["id"],
-        body={"type": "anyone", "role": "reader"},
+    file_storage.stream.seek(0)
+    media = MediaIoBaseUpload(io.BytesIO(file_storage.stream.read()), mimetype=mimetype, resumable=False)
+
+    created = drive_service.files().create(
+        body={"name": safe_name, "parents": [att_folder_id]},
+        media_body=media,
+        fields="id, webViewLink",
     ).execute()
 
-    return uploaded.get("webViewLink", "")
+    file_id = created["id"]
+    try:
+        drive_service.permissions().create(
+            fileId=file_id,
+            body={"type": "anyone", "role": "reader"},
+        ).execute()
+    except Exception:
+        pass
+
+    return created.get("webViewLink", f"https://drive.google.com/file/d/{file_id}/view"), orig_name
 
 
-def _get_or_create_jfs_spreadsheet(drive_svc, sheets_svc, year: int) -> dict:
-    if not PARENT_FOLDER_ID:
-        raise ValueError("GDRIVE_PARENT_FOLDER_ID_2 belum diisi di environment (.env).")
-
+def _get_or_create_spreadsheet(drive_service, sheets_service, year: int) -> Tuple[str, str, str]:
+    """Cari atau buat file spreadsheet JFS_LEDGER_{year} di Google Drive."""
     title = f"JFS_LEDGER_{year}"
+    root_folder_id = os.getenv("JFS_DRIVE_FOLDER_ID", "").strip()
+    if not root_folder_id:
+        root_folder_id = _get_or_create_folder(drive_service, DRIVE_ROOT_FOLDER_NAME)
+
     q = (
-        f"name = '{title}' and mimeType = 'application/vnd.google-apps.spreadsheet' "
-        f"and '{PARENT_FOLDER_ID}' in parents and trashed = false"
+        f"name = '{title}' and "
+        "mimeType = 'application/vnd.google-apps.spreadsheet' and "
+        "trashed = false"
     )
-    res = drive_svc.files().list(q=q, fields="files(id, name, webViewLink)", pageSize=5).execute()
+    res = drive_service.files().list(
+        q=q,
+        spaces="drive",
+        fields="files(id, name, webViewLink)",
+        pageSize=5,
+    ).execute()
     files = res.get("files", [])
     if files:
-        return {
-            "spreadsheet_id": files[0]["id"],
-            "title": files[0]["name"],
-            "url": files[0].get("webViewLink", f"https://docs.google.com/spreadsheets/d/{files[0]['id']}/edit"),
-        }
+        f = files[0]
+        return f["id"], f["name"], f.get("webViewLink", f"https://docs.google.com/spreadsheets/d/{f['id']}")
 
-    file_meta = {
-        "name": title,
-        "mimeType": "application/vnd.google-apps.spreadsheet",
-        "parents": [PARENT_FOLDER_ID],
-    }
-    created = drive_svc.files().create(body=file_meta, fields="id, name, webViewLink").execute()
-    ss_id = created["id"]
-
-    ss_info = sheets_svc.spreadsheets().get(spreadsheetId=ss_id).execute()
-    default_sheet_id = ss_info["sheets"][0]["properties"]["sheetId"]
-    init_month_name = MONTH_SHEET_MAP[datetime.now().month]
-
-    sheets_svc.spreadsheets().batchUpdate(
-        spreadsheetId=ss_id,
+    created_sheet = sheets_service.spreadsheets().create(
         body={
-            "requests": [
-                {
-                    "updateSheetProperties": {
-                        "properties": {"sheetId": default_sheet_id, "title": init_month_name},
-                        "fields": "title",
-                    }
-                }
-            ]
+            "properties": {"title": title, "locale": "id_ID", "timeZone": "Asia/Jakarta"},
+            "sheets": [{"properties": {"title": "JAN"}}],
         },
+        fields="spreadsheetId,spreadsheetUrl",
     ).execute()
 
-    _initialize_modern_month_tab(sheets_svc, ss_id, default_sheet_id, init_month_name, year, saldo_awal=0.0)
+    ss_id = created_sheet["spreadsheetId"]
+    ss_url = created_sheet.get("spreadsheetUrl", f"https://docs.google.com/spreadsheets/d/{ss_id}")
 
-    return {
-        "spreadsheet_id": ss_id,
-        "title": title,
-        "url": created.get("webViewLink", f"https://docs.google.com/spreadsheets/d/{ss_id}/edit"),
-    }
-
-
-def _initialize_modern_month_tab(
-    sheets_svc, ss_id: str, sheet_id: int, sheet_name: str, year: int, saldo_awal: float = 0.0
-):
-    """
-    Membangun layout Modern Fintech Ledger di Google Sheets:
-    - Baris 1-2: Brand Banner CV. Jaskurindo Mitra Abadi
-    - Baris 4-5: 6 Kartu KPI Summary Dinamis (Saldo Awal, Debet, Kredit, Saldo Akhir, Omzet, Komisi 40%)
-    - Baris 7: Header Tabel Bersih 15 Kolom (Freeze Pane)
-    - Baris 8+: Data Transaksi
-    """
-    values = [
-        # Row 1: Title Banner
-        ["CV. JASKURINDO MITRA ABADI — OPERASIONAL J&T CARGO (JFS)", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
-        # Row 2: Subtitle
-        [f"Buku Kas & Rekonsiliasi Harian JFS | Periode: {sheet_name} {year}", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
-        # Row 3: Spacer
-        [""],
-        # Row 4: KPI Card Labels
-        ["SALDO AWAL JFS", "", "TOTAL DEBET (MASUK)", "", "TOTAL KREDIT (KELUAR)", "", "SALDO AKHIR JFS", "", "TOTAL OMZET (100%)", "", "KOMISI AGEN (40%)", "", "TOTAL PIUTANG (TEMPO)", "", ""],
-        # Row 5: KPI Card Formulas (Col A = Saldo Awal input, sisanya rumus otomatis)
-        [
-            saldo_awal, "",
-            "=SUM(E8:E1000)", "",
-            "=SUM(F8:F1000)", "",
-            "=A5+C5-E5", "",
-            "=SUM(H8:H1000)", "",
-            "=SUM(I8:I1000)", "",
-            "=SUM(K8:K1000)", "", ""
-        ],
-        # Row 6: Spacer
-        [""],
-        # Row 7: Clean 15-Column Table Header
-        [
-            "NO",               # A (0)
-            "TANGGAL",          # B (1)
-            "KATEGORI",         # C (2)
-            "KETERANGAN / RESI",# D (3)
-            "DEBET (MASUK)",    # E (4)
-            "KREDIT (KELUAR)",  # F (5)
-            "SALDO JFS",        # G (6)
-            "OMZET (100%)",     # H (7)
-            "KOMISI (40%)",     # I (8)
-            "PAID (LUNAS)",     # J (9)
-            "BALANCE (TEMPO)",  # K (10)
-            "STATUS",           # L (11)
-            "METODE & CATATAN", # M (12)
-            "BUKTI TRANSAKSI",  # N (13)
-            "FOTO BARANG",      # O (14)
-        ],
-    ]
-
-    sheets_svc.spreadsheets().values().update(
-        spreadsheetId=ss_id,
-        range=f"'{sheet_name}'!A1:O7",
-        valueInputOption="USER_ENTERED",
-        body={"values": values},
-    ).execute()
-
-    # Styling & Layout Requests via batchUpdate
-    col_widths = [55, 110, 145, 290, 140, 140, 150, 140, 135, 135, 135, 110, 220, 130, 130]
-    requests = [
-        # 1. Freeze baris header 1..7 & tampilkan gridlines halus
-        {
-            "updateSheetProperties": {
-                "properties": {
-                    "sheetId": sheet_id,
-                    "gridProperties": {"frozenRowCount": 7, "hideGridlines": False},
-                },
-                "fields": "gridProperties.frozenRowCount,gridProperties.hideGridlines",
-            }
-        },
-        # 2. Font default seluruh sheet
-        {
-            "repeatCell": {
-                "range": {"sheetId": sheet_id, "startRowIndex": 0, "endRowIndex": 1000, "startColumnIndex": 0, "endColumnIndex": 15},
-                "cell": {
-                    "userEnteredFormat": {
-                        "textFormat": {"fontFamily": "Inter", "fontSize": 10, "foregroundColor": _hex_to_rgb("#1E293B")},
-                        "verticalAlignment": "MIDDLE",
-                    }
-                },
-                "fields": "userEnteredFormat(textFormat,verticalAlignment)",
-            }
-        },
-        # 3. Banner Baris 1-2 (Dark Slate / J&T Accent)
-        {
-            "repeatCell": {
-                "range": {"sheetId": sheet_id, "startRowIndex": 0, "endRowIndex": 1, "startColumnIndex": 0, "endColumnIndex": 15},
-                "cell": {
-                    "userEnteredFormat": {
-                        "backgroundColor": _hex_to_rgb("#0F172A"),
-                        "textFormat": {"fontFamily": "Inter", "fontSize": 13, "bold": True, "foregroundColor": _hex_to_rgb("#FFFFFF")},
-                    }
-                },
-                "fields": "userEnteredFormat(backgroundColor,textFormat)",
-            }
-        },
-        {
-            "repeatCell": {
-                "range": {"sheetId": sheet_id, "startRowIndex": 1, "endRowIndex": 2, "startColumnIndex": 0, "endColumnIndex": 15},
-                "cell": {
-                    "userEnteredFormat": {
-                        "backgroundColor": _hex_to_rgb("#1E293B"),
-                        "textFormat": {"fontFamily": "Inter", "fontSize": 9, "foregroundColor": _hex_to_rgb("#CBD5E1")},
-                    }
-                },
-                "fields": "userEnteredFormat(backgroundColor,textFormat)",
-            }
-        },
-        # 4. KPI Card Labels (Row 4) & Values (Row 5)
-        {
-            "repeatCell": {
-                "range": {"sheetId": sheet_id, "startRowIndex": 3, "endRowIndex": 4, "startColumnIndex": 0, "endColumnIndex": 14},
-                "cell": {
-                    "userEnteredFormat": {
-                        "backgroundColor": _hex_to_rgb("#F1F5F9"),
-                        "textFormat": {"fontSize": 8, "bold": True, "foregroundColor": _hex_to_rgb("#475569")},
-                    }
-                },
-                "fields": "userEnteredFormat(backgroundColor,textFormat)",
-            }
-        },
-        {
-            "repeatCell": {
-                "range": {"sheetId": sheet_id, "startRowIndex": 4, "endRowIndex": 5, "startColumnIndex": 0, "endColumnIndex": 14},
-                "cell": {
-                    "userEnteredFormat": {
-                        "backgroundColor": _hex_to_rgb("#F8FAFC"),
-                        "numberFormat": {"type": "CURRENCY", "pattern": "\"Rp \"#,##0"},
-                        "textFormat": {"fontSize": 11, "bold": True, "foregroundColor": _hex_to_rgb("#0F172A")},
-                    }
-                },
-                "fields": "userEnteredFormat(backgroundColor,numberFormat,textFormat)",
-            }
-        },
-        # 5. Table Header Row 7 (Merah J&T Cargo / Deep Navy)
-        {
-            "repeatCell": {
-                "range": {"sheetId": sheet_id, "startRowIndex": 6, "endRowIndex": 7, "startColumnIndex": 0, "endColumnIndex": 15},
-                "cell": {
-                    "userEnteredFormat": {
-                        "backgroundColor": _hex_to_rgb("#B91C1C"),
-                        "horizontalAlignment": "CENTER",
-                        "textFormat": {"fontFamily": "Inter", "fontSize": 9, "bold": True, "foregroundColor": _hex_to_rgb("#FFFFFF")},
-                    }
-                },
-                "fields": "userEnteredFormat(backgroundColor,horizontalAlignment,textFormat)",
-            }
-        },
-        # 6. Format Angka Rupiah untuk Kolom E..K (Index 4..10) mulai baris 8
-        {
-            "repeatCell": {
-                "range": {"sheetId": sheet_id, "startRowIndex": 7, "endRowIndex": 1000, "startColumnIndex": 4, "endColumnIndex": 11},
-                "cell": {
-                    "userEnteredFormat": {
-                        "numberFormat": {"type": "CURRENCY", "pattern": "\"Rp \"#,##0"},
-                        "horizontalAlignment": "RIGHT",
-                    }
-                },
-                "fields": "userEnteredFormat(numberFormat,horizontalAlignment)",
-            }
-        },
-        # 7. Center Alignment untuk NO, TANGGAL, KATEGORI, STATUS, LINK
-        {
-            "repeatCell": {
-                "range": {"sheetId": sheet_id, "startRowIndex": 7, "endRowIndex": 1000, "startColumnIndex": 0, "endColumnIndex": 3},
-                "cell": {"userEnteredFormat": {"horizontalAlignment": "CENTER"}},
-                "fields": "userEnteredFormat.horizontalAlignment",
-            }
-        },
-        {
-            "repeatCell": {
-                "range": {"sheetId": sheet_id, "startRowIndex": 7, "endRowIndex": 1000, "startColumnIndex": 11, "endColumnIndex": 12},
-                "cell": {"userEnteredFormat": {"horizontalAlignment": "CENTER", "textFormat": {"bold": True}}},
-                "fields": "userEnteredFormat(horizontalAlignment,textFormat)",
-            }
-        },
-        {
-            "repeatCell": {
-                "range": {"sheetId": sheet_id, "startRowIndex": 7, "endRowIndex": 1000, "startColumnIndex": 13, "endColumnIndex": 15},
-                "cell": {"userEnteredFormat": {"horizontalAlignment": "CENTER"}},
-                "fields": "userEnteredFormat.horizontalAlignment",
-            }
-        },
-        # 8. Tinggi baris header lebih lega
-        {
-            "updateDimensionProperties": {
-                "range": {"sheetId": sheet_id, "dimension": "ROWS", "startIndex": 0, "endIndex": 1},
-                "properties": {"pixelSize": 36},
-                "fields": "pixelSize",
-            }
-        },
-        {
-            "updateDimensionProperties": {
-                "range": {"sheetId": sheet_id, "dimension": "ROWS", "startIndex": 4, "endIndex": 5},
-                "properties": {"pixelSize": 32},
-                "fields": "pixelSize",
-            }
-        },
-        {
-            "updateDimensionProperties": {
-                "range": {"sheetId": sheet_id, "dimension": "ROWS", "startIndex": 6, "endIndex": 7},
-                "properties": {"pixelSize": 34},
-                "fields": "pixelSize",
-            }
-        },
-        # 9. Conditional Formatting Badge Status LUNAS (Hijau) & TEMPO (Kuning) di Kolom L (index 11)
-        {
-            "addConditionalFormatRule": {
-                "rule": {
-                    "ranges": [{"sheetId": sheet_id, "startRowIndex": 7, "endRowIndex": 1000, "startColumnIndex": 11, "endColumnIndex": 12}],
-                    "booleanRule": {
-                        "condition": {"type": "TEXT_EQ", "values": [{"userEnteredValue": "LUNAS"}]},
-                        "format": {
-                            "backgroundColor": _hex_to_rgb("#DCFCE7"),
-                            "textFormat": {"foregroundColor": _hex_to_rgb("#166534"), "bold": True},
-                        },
-                    },
-                },
-                "index": 0,
-            }
-        },
-        {
-            "addConditionalFormatRule": {
-                "rule": {
-                    "ranges": [{"sheetId": sheet_id, "startRowIndex": 7, "endRowIndex": 1000, "startColumnIndex": 11, "endColumnIndex": 12}],
-                    "booleanRule": {
-                        "condition": {"type": "TEXT_EQ", "values": [{"userEnteredValue": "TEMPO"}]},
-                        "format": {
-                            "backgroundColor": _hex_to_rgb("#FEF3C7"),
-                            "textFormat": {"foregroundColor": _hex_to_rgb("#92400E"), "bold": True},
-                        },
-                    },
-                },
-                "index": 1,
-            }
-        },
-    ]
-
-    # Set lebar setiap kolom
-    for idx, px in enumerate(col_widths):
-        requests.append({
-            "updateDimensionProperties": {
-                "range": {"sheetId": sheet_id, "dimension": "COLUMNS", "startIndex": idx, "endIndex": idx + 1},
-                "properties": {"pixelSize": px},
-                "fields": "pixelSize",
-            }
-        })
-
-    sheets_svc.spreadsheets().batchUpdate(spreadsheetId=ss_id, body={"requests": requests}).execute()
-
-
-def _ensure_month_tab_exists(sheets_svc, ss_id: str, month: int, year: int) -> tuple[str, int]:
-    sheet_name = MONTH_SHEET_MAP[month]
-    ss_info = sheets_svc.spreadsheets().get(spreadsheetId=ss_id).execute()
-    sheets_map = {s["properties"]["title"]: s["properties"]["sheetId"] for s in ss_info.get("sheets", [])}
-
-    if sheet_name in sheets_map:
-        sheet_id = sheets_map[sheet_name]
-        chk = sheets_svc.spreadsheets().values().get(
-            spreadsheetId=ss_id, range=f"'{sheet_name}'!A7"
+    try:
+        file_meta = drive_service.files().get(fileId=ss_id, fields="parents").execute()
+        prev_parents = ",".join(file_meta.get("parents", []))
+        drive_service.files().update(
+            fileId=ss_id,
+            addParents=root_folder_id,
+            removeParents=prev_parents,
+            fields="id, parents",
         ).execute()
-        if not chk.get("values"):
-            _initialize_modern_month_tab(sheets_svc, ss_id, sheet_id, sheet_name, year, saldo_awal=0.0)
-        return sheet_name, sheet_id
+    except Exception:
+        pass
 
-    # Ambil Saldo Akhir bulan sebelumnya dari sel G5 (KPI Saldo Akhir JFS)
-    prev_saldo = 0.0
-    if month > 1:
-        prev_name = MONTH_SHEET_MAP[month - 1]
-        if prev_name in sheets_map:
-            prev_vals = sheets_svc.spreadsheets().values().get(
-                spreadsheetId=ss_id,
-                range=f"'{prev_name}'!G5",
-                valueRenderOption="UNFORMATTED_VALUE",
-            ).execute().get("values", [])
-            if prev_vals and prev_vals[0] and isinstance(prev_vals[0][0], (int, float)):
-                prev_saldo = float(prev_vals[0][0])
+    return ss_id, title, ss_url
 
-    res = sheets_svc.spreadsheets().batchUpdate(
-        spreadsheetId=ss_id,
-        body={"requests": [{"addSheet": {"properties": {"title": sheet_name}}}]},
+
+def _ensure_month_sheet(sheets_service, spreadsheet_id: str, month: int, year: int) -> str:
+    """Pastikan tab bulan (JAN..DES) tersedia dengan header 16 kolom (A1:P7)."""
+    tab_name = MONTH_TABS[int(month)]
+    meta = sheets_service.spreadsheets().get(
+        spreadsheetId=spreadsheet_id,
+        fields="sheets(properties(sheetId,title))",
     ).execute()
-    new_sheet_id = res["replies"][0]["addSheet"]["properties"]["sheetId"]
 
-    _initialize_modern_month_tab(sheets_svc, ss_id, new_sheet_id, sheet_name, year, saldo_awal=prev_saldo)
-    return sheet_name, new_sheet_id
-
-
-def append_jfs_transaction_to_gdrive(payload: dict) -> dict:
-    drive_svc, sheets_svc = _get_google_services()
-
-    tgl_str = payload["tanggal"]
-    dt_tx = datetime.strptime(tgl_str, "%Y-%m-%d")
-    year = dt_tx.year
-    month = dt_tx.month
-
-    ss_meta = _get_or_create_jfs_spreadsheet(drive_svc, sheets_svc, year)
-    ss_id = ss_meta["spreadsheet_id"]
-    sheet_name, sheet_id = _ensure_month_tab_exists(sheets_svc, ss_id, month, year)
-
-    # Cari baris terakhir mulai baris 8
-    col_d = sheets_svc.spreadsheets().values().get(
-        spreadsheetId=ss_id, range=f"'{sheet_name}'!D1:D2000"
-    ).execute().get("values", [])
-    next_row = max(8, len(col_d) + 1)
-
-    jenis = payload["jenis_transaksi"]
-    pengirim = (payload.get("nama_pengirim") or "").strip()
-    no_resi = (payload.get("no_resi") or "").strip()
-    catatan = (payload.get("catatan") or "").strip()
-
-    nominal_jfs = float(payload.get("nominal_jfs") or 0)
-    asuransi = float(payload.get("asuransi") or 0)
-    packing = float(payload.get("packing") or 0)
-    nominal_paid = float(payload.get("nominal_paid") or 0)
-
-    status_bayar = payload.get("status_bayar", "LUNAS")
-    metode_bayar = payload.get("metode_bayar", "BCA MULYATI")
-    kategori_pengeluaran = payload.get("kategori_pengeluaran", "")
-
-    bukti_url = payload.get("bukti_url", "")
-    foto_url = payload.get("foto_url", "")
-
-    def make_row(r_idx: int, spec: dict) -> list:
-        no_formula = 1 if r_idx == 8 else f"=A{r_idx - 1}+1"
-        saldo_formula = f"=A5+E{r_idx}-F{r_idx}" if r_idx == 8 else f"=G{r_idx - 1}+E{r_idx}-F{r_idx}"
-
-        omzet_val = f"=F{r_idx}*5/3" if spec.get("is_penjualan") else (f"=F{r_idx}" if spec.get("is_asuransi") else "")
-        komisi_val = f"=H{r_idx}-F{r_idx}" if spec.get("is_penjualan") else ""
-
-        paid_val = spec["paid"] if spec.get("paid") is not None else ""
-        bal_val = f"=H{r_idx}" if spec.get("is_balance") else ""
-
-        bukti_cell = f'=HYPERLINK("{spec["bukti_url"]}", "Lihat Bukti ↗")' if spec.get("bukti_url") else "-"
-        foto_cell = f'=HYPERLINK("{spec["foto_url"]}", "Lihat Foto ↗")' if spec.get("foto_url") else "-"
-
-        return [
-            no_formula,                                                   # A: NO
-            tgl_str,                                                      # B: TANGGAL
-            spec["kategori"],                                             # C: KATEGORI
-            spec["ket"],                                                  # D: KETERANGAN / RESI
-            spec["debet"] if spec["debet"] is not None else "",           # E: DEBET
-            spec["kredit"] if spec["kredit"] is not None else "",         # F: KREDIT
-            saldo_formula,                                                # G: SALDO JFS
-            omzet_val,                                                    # H: OMZET
-            komisi_val,                                                   # I: KOMISI 40%
-            paid_val,                                                     # J: PAID
-            bal_val,                                                      # K: BALANCE
-            spec.get("status", "-"),                                      # L: STATUS
-            spec.get("metode_catatan", "-"),                              # M: METODE & CATATAN
-            bukti_cell,                                                   # N: BUKTI
-            foto_cell,                                                    # O: FOTO BARANG
-        ]
-
-    specs = []
-    if jenis == "PENJUALAN":
-        ket_main = f"Penjualan {pengirim}".strip()
-        if no_resi:
-            ket_main += f" — Resi {no_resi}"
-        info_notes = f"{metode_bayar}"
-        if packing > 0:
-            info_notes += f" | Packing Rp {int(packing):,}"
-        if catatan:
-            info_notes += f" | {catatan}"
-
-        specs.append({
-            "kategori": "PENJUALAN",
-            "ket": ket_main,
-            "debet": None,
-            "kredit": nominal_jfs,
-            "is_penjualan": True,
-            "paid": nominal_paid if status_bayar == "LUNAS" else None,
-            "is_balance": status_bayar != "LUNAS",
-            "status": "LUNAS" if status_bayar == "LUNAS" else "TEMPO",
-            "metode_catatan": info_notes,
-            "bukti_url": bukti_url,
-            "foto_url": foto_url,
-        })
-
-        if asuransi > 0:
-            specs.append({
-                "kategori": "ASURANSI",
-                "ket": f"Asuransi Pengiriman ({pengirim or no_resi})",
-                "debet": None,
-                "kredit": asuransi,
-                "is_asuransi": True,
-                "paid": asuransi if status_bayar == "LUNAS" else None,
-                "status": "LUNAS" if status_bayar == "LUNAS" else "TEMPO",
-                "metode_catatan": metode_bayar,
-            })
-
-    elif jenis in ("FEE_INCOMING", "COD_FEE", "CASHBACK", "TOP_UP", "REFUND_DFOD"):
-        label_map = {
-            "FEE_INCOMING": ("FEE INCOMING", "Fee INCOMING J&T Cargo"),
-            "COD_FEE": ("COD FEE", "COD Fee Harian"),
-            "CASHBACK": ("CASHBACK", "Cash back LEVEL A"),
-            "TOP_UP": ("TOP UP", "TOP UP Saldo JFS"),
-            "REFUND_DFOD": ("REFUND DFOD", f"Refund DFOD {pengirim} {no_resi}".strip()),
-        }
-        kat_lbl, ket_lbl = label_map[jenis]
-        specs.append({
-            "kategori": kat_lbl,
-            "ket": ket_lbl,
-            "debet": nominal_jfs,
-            "kredit": None,
-            "status": "MASUK JFS",
-            "metode_catatan": catatan or "-",
-            "bukti_url": bukti_url,
-            "foto_url": foto_url,
-        })
-        biaya_adm = float(payload.get("biaya_admin") or 0)
-        if jenis == "TOP_UP" and biaya_adm > 0:
-            specs.append({
-                "kategori": "BIAYA ADMIN",
-                "ket": "Biaya Admin TOP UP JFS",
-                "debet": None,
-                "kredit": biaya_adm,
-                "status": "POTONG JFS",
-                "metode_catatan": "-",
-            })
-
-    elif jenis in ("DFOD_INCOMING", "PAYMENT_COD"):
-        kat_lbl = "DFOD INCOMING" if jenis == "DFOD_INCOMING" else "PAYMENT COD"
-        ket_lbl = f"{kat_lbl} — {pengirim}" if pengirim else kat_lbl
-        specs.append({
-            "kategori": kat_lbl,
-            "ket": ket_lbl,
-            "debet": None,
-            "kredit": nominal_jfs,
-            "status": "POTONG JFS",
-            "metode_catatan": f"{metode_bayar} {catatan}".strip(),
-            "bukti_url": bukti_url,
-            "foto_url": foto_url,
-        })
-
-    elif jenis == "PENGELUARAN":
-        specs.append({
-            "kategori": f"EXP: {kategori_pengeluaran or 'OPERASIONAL'}",
-            "ket": f"{kategori_pengeluaran or 'Operasional Outlet'} — {catatan}".strip(" —"),
-            "debet": None,
-            "kredit": nominal_jfs,
-            "status": "KELUAR",
-            "metode_catatan": metode_bayar,
-            "bukti_url": bukti_url,
-            "foto_url": foto_url,
-        })
-
+    existing_tabs = {s["properties"]["title"]: s["properties"]["sheetId"] for s in meta.get("sheets", [])}
+    if tab_name in existing_tabs:
+        new_sheet_id = existing_tabs[tab_name]
+        check = sheets_service.spreadsheets().values().get(
+            spreadsheetId=spreadsheet_id,
+            range=f"{tab_name}!A7:A7",
+        ).execute()
+        if check.get("values"):
+            return tab_name
     else:
-        arah = payload.get("arah_mutasi", "KREDIT")
-        specs.append({
-            "kategori": "LAIN-LAIN",
-            "ket": catatan or "Transaksi Lain-lain",
-            "debet": nominal_jfs if arah == "DEBET" else None,
-            "kredit": nominal_jfs if arah == "KREDIT" else None,
-            "status": arah,
-            "metode_catatan": metode_bayar,
-            "bukti_url": bukti_url,
-            "foto_url": foto_url,
-        })
+        add_res = sheets_service.spreadsheets().batchUpdate(
+            spreadsheetId=spreadsheet_id,
+            body={
+                "requests": [
+                    {
+                        "addSheet": {
+                            "properties": {
+                                "title": tab_name,
+                                "gridProperties": {"rowCount": 1000, "columnCount": 16, "frozenRowCount": 7},
+                            }
+                        }
+                    }
+                ]
+            },
+        ).execute()
+        new_sheet_id = add_res["replies"][0]["addSheet"]["properties"]["sheetId"]
 
-    rows_values = [make_row(next_row + i, sp) for i, sp in enumerate(specs)]
-    end_row = next_row + len(rows_values) - 1
+    month_label = f"{MONTH_NAMES_ID[int(month)].upper()} {year}"
+    header_rows = [
+        [f"BUKU KAS & MUTASI DOMPET JFS — {month_label}", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+        ["Saldo Awal JFS", 0, "Total Debit", 0, "Total Kredit", 0, "Saldo Akhir JFS", 0, "", "", "", "", "", "", "", ""],
+        ["Total Tagihan", 0, "Total Piutang", 0, "Pembayaran Masuk", 0, "Pendapatan Riil", 0, "Pendapatan Pengemasan", 0, "", "", "", "", "", ""],
+        ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+        [
+            "NO",
+            "TANGGAL",
+            "JENIS TRANSAKSI",
+            "KETERANGAN TRANSAKSI",
+            "DEBIT",
+            "KREDIT",
+            "SALDO",
+            "PERKIRAAN OMZET",
+            "PERKIRAAN PENDAPATAN",
+            "JUMLAH TAGIHAN",
+            "STATUS BAYAR",
+            "NOMINAL DIBAYAR",
+            "KET. PEMBAYARAN",
+            "FOTO BARANG URL",
+            "BUKTI BAYAR URL",
+            "DETAIL JSON",
+        ],
+    ]
 
-    sheets_svc.spreadsheets().values().update(
-        spreadsheetId=ss_id,
-        range=f"'{sheet_name}'!A{next_row}:O{end_row}",
+    sheets_service.spreadsheets().values().update(
+        spreadsheetId=spreadsheet_id,
+        range=f"{tab_name}!A1:P7",
         valueInputOption="USER_ENTERED",
-        body={"values": rows_values},
+        body={"values": header_rows},
     ).execute()
 
-    # Terapkan Zebra Striping & Border Halus pada baris yang baru ditambahkan
-    style_reqs = []
-    for i in range(len(rows_values)):
-        r_zero = (next_row - 1) + i
-        bg_hex = "#F8FAFC" if (r_zero % 2 == 1) else "#FFFFFF"
-        style_reqs.append({
-            "repeatCell": {
-                "range": {"sheetId": sheet_id, "startRowIndex": r_zero, "endRowIndex": r_zero + 1, "startColumnIndex": 0, "endColumnIndex": 15},
-                "cell": {
-                    "userEnteredFormat": {
-                        "backgroundColor": _hex_to_rgb(bg_hex),
-                        "wrapStrategy": "WRAP",
-                        "borders": {
-                            "bottom": {"style": "SOLID", "width": 1, "color": _hex_to_rgb("#E2E8F0")},
-                        },
+    try:
+        sheets_service.spreadsheets().batchUpdate(
+            spreadsheetId=spreadsheet_id,
+            body={
+                "requests": [
+                    {
+                        "repeatCell": {
+                            "range": {
+                                "sheetId": new_sheet_id,
+                                "startRowIndex": 6,
+                                "endRowIndex": 7,
+                                "startColumnIndex": 0,
+                                "endColumnIndex": 16,
+                            },
+                            "cell": {
+                                "userEnteredFormat": {
+                                    "backgroundColor": {"red": 0.23, "green": 0.38, "blue": 0.82},
+                                    "textFormat": {
+                                        "bold": True,
+                                        "foregroundColor": {"red": 1.0, "green": 1.0, "blue": 1.0},
+                                    },
+                                }
+                            },
+                            "fields": "userEnteredFormat(backgroundColor,textFormat)",
+                        }
                     }
-                },
-                "fields": "userEnteredFormat(backgroundColor,wrapStrategy,borders)",
-            }
-        })
-    sheets_svc.spreadsheets().batchUpdate(spreadsheetId=ss_id, body={"requests": style_reqs}).execute()
+                ]
+            },
+        ).execute()
+    except Exception:
+        pass
 
-    return get_gdrive_month_overview(month, year)
+    return tab_name
 
 
-def get_gdrive_month_overview(month: int, year: int) -> dict:
-    drive_svc, sheets_svc = _get_google_services()
-    ss_meta = _get_or_create_jfs_spreadsheet(drive_svc, sheets_svc, year)
-    ss_id = ss_meta["spreadsheet_id"]
-    sheet_name, _ = _ensure_month_tab_exists(sheets_svc, ss_id, month, year)
+# ==============================================================================
+# PARSING, FORMULAS & RECALCULATION ENGINE
+# ==============================================================================
 
-    res = sheets_svc.spreadsheets().values().get(
-        spreadsheetId=ss_id,
-        range=f"'{sheet_name}'!A5:O1000",
+def _parse_num(val: Any) -> float:
+    if val is None or val == "":
+        return 0.0
+    if isinstance(val, (int, float)):
+        return float(val)
+    s = str(val).strip()
+    if not s:
+        return 0.0
+    if "," in s and "." in s:
+        s = s.replace(".", "").replace(",", ".")
+    elif "," in s:
+        s = s.replace(",", ".")
+    elif re.match(r"^\d{1,3}(\.\d{3})+$", s):
+        s = s.replace(".", "")
+    else:
+        s = re.sub(r"[^\d.-]", "", s)
+    try:
+        return float(s) if s else 0.0
+    except ValueError:
+        return 0.0
+
+
+def _normalize_date_str(val: Any) -> str:
+    """Pastikan format tanggal selalu YYYY-MM-DD meskipun di Sheets diformat lain."""
+    if val is None or val == "":
+        return ""
+    if isinstance(val, (int, float)):
+        base = datetime.date(1899, 12, 30)
+        return (base + datetime.timedelta(days=int(val))).isoformat()
+    s = str(val).strip().lstrip("'")
+    if re.match(r"^\d{4}-\d{2}-\d{2}$", s):
+        return s
+    m = re.match(r"^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$", s)
+    if m:
+        d, mo, y = m.groups()
+        return f"{int(y):04d}-{int(mo):02d}-{int(d):02d}"
+    return s
+
+
+def _build_display_title(jenis: str, detail: Dict[str, Any]) -> str:
+    label = TRANSACTION_TYPES.get(jenis, {}).get("label", jenis)
+    ket = str(detail.get("keterangan", "")).strip()
+    if jenis == "PENJUALAN":
+        pengirim = str(detail.get("nama_pengirim", "")).strip()
+        resi = str(detail.get("no_resi", "")).strip()
+        if pengirim and resi:
+            return f"Penjualan - {pengirim} ({resi})"
+        if pengirim:
+            return f"Penjualan - {pengirim}"
+        if resi:
+            return f"Penjualan ({resi})"
+    if ket:
+        return f"{label} - {ket}"
+    return label
+
+
+def _compute_sales_metrics(jenis: str, detail: Dict[str, Any], kredit: float) -> Tuple[float, float, float, float]:
+    """Hitung (jumlah_resi, omzet, komisi, jumlah_tagihan) identik dengan kalkulasi frontend."""
+    if jenis != "PENJUALAN":
+        return 0.0, 0.0, 0.0, 0.0
+
+    ongkir = _parse_num(detail.get("ongkos_kirim"))
+    tambah_ongkir = _parse_num(detail.get("penambahan_ongkir"))
+    asuransi = _parse_num(detail.get("asuransi"))
+    packing = _parse_num(detail.get("biaya_pengemasan"))
+    diskon_raw = str(detail.get("diskon_ongkir", "")).strip()
+
+    jumlah_resi = round(ongkir + asuransi, 2)
+    omzet = float(round((kredit * 5.0) / 3.0)) if kredit > 0 else 0.0
+    komisi = round(omzet - kredit, 2) if kredit > 0 else 0.0
+
+    total_ongkir_before_disc = ongkir + tambah_ongkir
+    diskon_rp = 0.0
+    if diskon_raw:
+        if "%" in diskon_raw:
+            pct = _parse_num(diskon_raw.replace("%", ""))
+            diskon_rp = total_ongkir_before_disc * (pct / 100.0)
+        else:
+            diskon_rp = _parse_num(diskon_raw)
+
+    jumlah_tagihan = float(max(0, round(total_ongkir_before_disc - diskon_rp + asuransi + packing)))
+    return jumlah_resi, omzet, komisi, jumlah_tagihan
+
+
+def _get_previous_month_ending_balance(drive_service, sheets_service, month: int, year: int) -> float:
+    """Ambil Saldo Akhir JFS dari bulan sebelumnya sebagai Saldo Awal bulan ini."""
+    prev_month = 12 if month == 1 else month - 1
+    prev_year = year - 1 if month == 1 else year
+
+    try:
+        ss_id, _, _ = _get_or_create_spreadsheet(drive_service, sheets_service, prev_year)
+        tab_name = MONTH_TABS[prev_month]
+        meta = sheets_service.spreadsheets().get(
+            spreadsheetId=ss_id,
+            fields="sheets(properties(title))",
+        ).execute()
+        tabs = {s["properties"]["title"] for s in meta.get("sheets", [])}
+        if tab_name not in tabs:
+            return 0.0
+
+        res = sheets_service.spreadsheets().values().get(
+            spreadsheetId=ss_id,
+            range=f"{tab_name}!A2:P",
+            valueRenderOption="UNFORMATTED_VALUE",
+        ).execute()
+        rows = res.get("values", [])
+        if not rows:
+            return 0.0
+
+        data_rows = rows[6:] if len(rows) > 6 else []
+        for r in reversed(data_rows):
+            if len(r) >= 7 and r[6] != "" and r[6] is not None:
+                return round(_parse_num(r[6]), 2)
+
+        if len(rows[0]) >= 8 and rows[0][7] != "":
+            return round(_parse_num(rows[0][7]), 2)
+    except Exception:
+        return 0.0
+
+    return 0.0
+
+
+def _read_raw_data_rows(sheets_service, spreadsheet_id: str, tab_name: str) -> List[List[Any]]:
+    res = sheets_service.spreadsheets().values().get(
+        spreadsheetId=spreadsheet_id,
+        range=f"{tab_name}!A{DATA_START_ROW}:P",
         valueRenderOption="UNFORMATTED_VALUE",
     ).execute()
     raw_rows = res.get("values", [])
-
-    # Ambil URL asli dari formula HYPERLINK untuk ditampilkan di tabel web
-    res_formulas = sheets_svc.spreadsheets().values().get(
-        spreadsheetId=ss_id,
-        range=f"'{sheet_name}'!N8:O1000",
-        valueRenderOption="FORMULA",
-    ).execute().get("values", [])
-
-    saldo_awal = 0.0
-    if raw_rows and len(raw_rows[0]) > 0 and isinstance(raw_rows[0][0], (int, float)):
-        saldo_awal = float(raw_rows[0][0])
-
-    tx_list = []
-    tot_deb = 0.0
-    tot_kred = 0.0
-    tot_omzet = 0.0
-    tot_komisi = 0.0
-    last_saldo = saldo_awal
-
-    # Data transaksi dimulai dari index 3 pada raw_rows (Row 8 di Sheets)
-    for idx, r in enumerate(raw_rows[3:]):
-        def cell(i, default=""):
-            return r[i] if i < len(r) else default
-
-        ket = str(cell(3, "")).strip()
-        deb = cell(4, 0)
-        kred = cell(5, 0)
-        if not ket and not deb and not kred:
+    cleaned = []
+    for r in raw_rows:
+        if not r or all(cell == "" or cell is None for cell in r):
             continue
+        padded = list(r) + [""] * (16 - len(r))
+        cleaned.append(padded[:16])
+    return cleaned
 
-        deb_f = float(deb) if isinstance(deb, (int, float)) else 0.0
-        kred_f = float(kred) if isinstance(kred, (int, float)) else 0.0
-        sal_val = cell(6, None)
-        last_saldo = float(sal_val) if isinstance(sal_val, (int, float)) else round(last_saldo + deb_f - kred_f, 2)
 
-        omz_f = float(cell(7, 0)) if isinstance(cell(7, 0), (int, float)) else 0.0
-        kom_f = float(cell(8, 0)) if isinstance(cell(8, 0), (int, float)) else 0.0
-        paid_f = float(cell(9, 0)) if isinstance(cell(9, 0), (int, float)) else 0.0
-        bal_f = float(cell(10, 0)) if isinstance(cell(10, 0), (int, float)) else 0.0
+def _rebuild_and_sync_sheet(
+    sheets_service,
+    spreadsheet_id: str,
+    spreadsheet_title: str,
+    spreadsheet_url: str,
+    tab_name: str,
+    month: int,
+    year: int,
+    saldo_awal: float,
+    raw_rows: Optional[List[List[Any]]] = None,
+) -> Dict[str, Any]:
+    """Hitung ulang saldo berjalan, nomor urut, dan ringkasan KPI lalu tulis balik ke Sheets."""
+    if raw_rows is None:
+        raw_rows = _read_raw_data_rows(sheets_service, spreadsheet_id, tab_name)
 
-        tot_deb += deb_f
-        tot_kred += kred_f
-        tot_omzet += omz_f
-        tot_komisi += kom_f
+    running_saldo = round(float(saldo_awal), 2)
+    total_debet = 0.0
+    total_kredit = 0.0
+    total_tagihan = 0.0
+    total_piutang = 0.0
+    total_pembayaran_masuk = 0.0
+    total_pendapatan_riil = 0.0
+    total_pengemasan = 0.0
 
-        # Ekstrak URL dari =HYPERLINK("url", "label")
-        f_row = res_formulas[idx] if idx < len(res_formulas) else []
-        bukti_url = ""
-        foto_url = ""
-        if len(f_row) > 0 and str(f_row[0]).startswith("=HYPERLINK"):
-            parts = str(f_row[0]).split('"')
-            if len(parts) >= 2:
-                bukti_url = parts[1]
-        if len(f_row) > 1 and str(f_row[1]).startswith("=HYPERLINK"):
-            parts = str(f_row[1]).split('"')
-            if len(parts) >= 2:
-                foto_url = parts[1]
+    updated_sheet_rows: List[List[Any]] = []
+    transactions_out: List[Dict[str, Any]] = []
 
-        tx_list.append({
-            "row": 8 + idx,
-            "tanggal": str(cell(1, "-")),
-            "keterangan": f"[{cell(2, '')}] {ket}".strip(),
-            "debet": deb_f,
-            "kredit": kred_f,
-            "saldo": last_saldo,
-            "omzet": omz_f,
-            "komisi": kom_f,
-            "paid": paid_f,
-            "balance": bal_f,
-            "ket_bayar": f"{cell(11, '')} — {cell(12, '')}".strip(" —"),
-            "bukti_url": bukti_url,
-            "foto_url": foto_url,
-        })
+    for idx, r in enumerate(raw_rows):
+        row_num = DATA_START_ROW + idx
+        no_urut = idx + 1
+        tanggal = _normalize_date_str(r[1])
+        jenis = str(r[2] or "").strip().upper()
+        debet = round(_parse_num(r[4]), 2)
+        kredit = round(_parse_num(r[5]), 2)
 
-    tx_list.reverse()
+        detail: Dict[str, Any] = {}
+        if r[15]:
+            try:
+                detail = json.loads(str(r[15]))
+            except Exception:
+                detail = {}
+
+        jumlah_resi, omzet, komisi, jml_tagihan = _compute_sales_metrics(jenis, detail, kredit)
+        if jenis == "PENJUALAN":
+            detail["jumlah_resi"] = jumlah_resi
+
+        display_title = _build_display_title(jenis, detail) if jenis else str(r[3] or "-")
+        running_saldo = round(running_saldo + debet - kredit, 2)
+
+        status_bayar = str(r[10] or "-").strip().upper()
+        paid = round(_parse_num(r[11]), 2)
+        ket_bayar = str(r[12] or "").strip()
+        foto_url = str(r[13] or "").strip()
+        bukti_url = str(r[14] or "").strip()
+
+        if jenis == "PENJUALAN":
+            if status_bayar not in ("LUNAS", "TEMPO"):
+                status_bayar = "LUNAS" if paid > 0 else "TEMPO"
+            total_tagihan += jml_tagihan
+            total_pembayaran_masuk += paid
+            total_piutang += max(0.0, round(jml_tagihan - paid, 2))
+            total_pendapatan_riil += komisi
+            total_pengemasan += _parse_num(detail.get("biaya_pengemasan"))
+        else:
+            status_bayar = "-"
+            paid = 0.0
+
+        total_debet += debet
+        total_kredit += kredit
+
+        detail_json_str = json.dumps(detail, ensure_ascii=False)
+        sheet_row = [
+            no_urut,
+            f"'{tanggal}" if tanggal else "",
+            jenis,
+            display_title,
+            debet,
+            kredit,
+            running_saldo,
+            omzet,
+            komisi,
+            jml_tagihan,
+            status_bayar,
+            paid,
+            ket_bayar,
+            foto_url,
+            bukti_url,
+            detail_json_str,
+        ]
+        updated_sheet_rows.append(sheet_row)
+
+        transactions_out.append(
+            {
+                "row": row_num,
+                "no": no_urut,
+                "tanggal": tanggal,
+                "jenis_transaksi": jenis,
+                "display_title": display_title,
+                "keterangan": display_title,
+                "debet": debet,
+                "kredit": kredit,
+                "saldo": running_saldo,
+                "omzet": omzet,
+                "komisi": komisi,
+                "jumlah_tagihan": jml_tagihan,
+                "status_bayar": status_bayar,
+                "paid": paid,
+                "ket_bayar": ket_bayar,
+                "foto_url": foto_url,
+                "bukti_url": bukti_url,
+                "detail": detail,
+            }
+        )
+
+    saldo_akhir = round(running_saldo, 2)
+
+    summary_values = [
+        [
+            "Saldo Awal JFS",
+            round(saldo_awal, 2),
+            "Total Debit",
+            round(total_debet, 2),
+            "Total Kredit",
+            round(total_kredit, 2),
+            "Saldo Akhir JFS",
+            saldo_akhir,
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+        ],
+        [
+            "Total Tagihan",
+            round(total_tagihan, 2),
+            "Total Piutang",
+            round(total_piutang, 2),
+            "Pembayaran Masuk",
+            round(total_pembayaran_masuk, 2),
+            "Pendapatan Riil",
+            round(total_pendapatan_riil, 2),
+            "Pendapatan Pengemasan",
+            round(total_pengemasan, 2),
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+        ],
+    ]
+
+    sheets_service.spreadsheets().values().update(
+        spreadsheetId=spreadsheet_id,
+        range=f"{tab_name}!A2:P3",
+        valueInputOption="USER_ENTERED",
+        body={"values": summary_values},
+    ).execute()
+
+    sheets_service.spreadsheets().values().clear(
+        spreadsheetId=spreadsheet_id,
+        range=f"{tab_name}!A{DATA_START_ROW}:P",
+    ).execute()
+
+    if updated_sheet_rows:
+        sheets_service.spreadsheets().values().update(
+            spreadsheetId=spreadsheet_id,
+            range=f"{tab_name}!A{DATA_START_ROW}:P{DATA_START_ROW + len(updated_sheet_rows) - 1}",
+            valueInputOption="USER_ENTERED",
+            body={"values": updated_sheet_rows},
+        ).execute()
 
     return {
-        "spreadsheet_title": ss_meta["title"],
-        "spreadsheet_url": ss_meta["url"],
-        "sheet": sheet_name,
+        "spreadsheet_id": spreadsheet_id,
+        "spreadsheet_title": spreadsheet_title,
+        "spreadsheet_url": spreadsheet_url,
+        "sheet": tab_name,
+        "month": int(month),
+        "year": int(year),
         "saldo_awal": round(saldo_awal, 2),
-        "total_debet": round(tot_deb, 2),
-        "total_kredit": round(tot_kred, 2),
-        "saldo_akhir": round(last_saldo, 2),
-        "total_omzet": round(tot_omzet, 2),
-        "total_komisi": round(tot_komisi, 2),
-        "transactions": tx_list,
+        "total_debet": round(total_debet, 2),
+        "total_kredit": round(total_kredit, 2),
+        "saldo_akhir": saldo_akhir,
+        "total_tagihan": round(total_tagihan, 2),
+        "total_piutang": round(total_piutang, 2),
+        "total_pembayaran_masuk": round(total_pembayaran_masuk, 2),
+        "total_pendapatan_riil": round(total_pendapatan_riil, 2),
+        "total_komisi": round(total_pendapatan_riil, 2),
+        "total_pengemasan": round(total_pengemasan, 2),
+        "transactions": transactions_out,
     }
+
+
+def _extract_payload_from_form(form_data: Any, files: Any, drive_service) -> Tuple[Dict[str, Any], int, int]:
+    """Konversi FormData / dict dari request Flask menjadi struktur standar transaksi JFS."""
+    get_val = form_data.get if hasattr(form_data, "get") else lambda k, d="": d
+
+    tanggal = _normalize_date_str(get_val("tanggal", ""))
+    if not tanggal:
+        tanggal = datetime.date.today().isoformat()
+
+    parts = tanggal.split("-")
+    year = int(parts[0])
+    month = int(parts[1])
+
+    jenis = str(get_val("jenis_transaksi", "")).strip().upper()
+    if jenis not in TRANSACTION_TYPES:
+        raise ValueError(f"Jenis transaksi tidak valid: {jenis}")
+
+    meta = TRANSACTION_TYPES[jenis]
+    debit_val = round(_parse_num(get_val("debit_nominal", 0)), 2)
+    kredit_val = round(_parse_num(get_val("kredit_nominal", 0)), 2)
+
+    if meta["side"] == "DEBIT":
+        if debit_val <= 0:
+            debit_val = round(_parse_num(get_val("nominal_jfs", 0)), 2)
+        kredit_val = 0.0
+    else:
+        if kredit_val <= 0:
+            kredit_val = round(_parse_num(get_val("nominal_jfs", 0)), 2)
+        debit_val = 0.0
+
+    is_sales = jenis == "PENJUALAN"
+    is_lunas = is_sales and str(get_val("is_lunas", "0")).strip() in ("1", "true", "True", "LUNAS")
+
+    foto_url = str(get_val("existing_foto_url", "")).strip()
+    foto_name = str(get_val("existing_foto_name", "")).strip()
+    if files and "foto_barang" in files and getattr(files["foto_barang"], "filename", ""):
+        foto_url, foto_name = _upload_file_to_drive(drive_service, files["foto_barang"], prefix="BARANG")
+
+    bukti_url = str(get_val("existing_bukti_url", "")).strip()
+    bukti_name = str(get_val("existing_bukti_name", "")).strip()
+    if is_lunas and files and "bukti_transaksi" in files and getattr(files["bukti_transaksi"], "filename", ""):
+        bukti_url, bukti_name = _upload_file_to_drive(drive_service, files["bukti_transaksi"], prefix="BUKTI")
+    elif not is_lunas:
+        bukti_url = ""
+        bukti_name = ""
+
+    tgl_bayar = _normalize_date_str(get_val("tanggal_pembayaran", "") or get_val("tanggal_paid", "")) if is_lunas else ""
+    metode_bayar = str(get_val("metode_pembayaran", "") or get_val("metode_bayar", "")).strip() if is_lunas else ""
+    jml_bayar = round(_parse_num(get_val("jumlah_pembayaran", 0) or get_val("nominal_paid", 0)), 2) if is_lunas else 0.0
+    catatan_bayar = str(get_val("catatan_pembayaran", "") or get_val("catatan", "")).strip() if is_lunas else ""
+    keterangan = str(get_val("keterangan", "")).strip()
+
+    detail = {
+        "nama_pengirim": str(get_val("nama_pengirim", "")).strip() if is_sales else "",
+        "no_resi": str(get_val("no_resi", "")).strip() if is_sales else "",
+        "ongkos_kirim": round(_parse_num(get_val("ongkos_kirim", 0)), 2) if is_sales else 0.0,
+        "penambahan_ongkir": round(_parse_num(get_val("penambahan_ongkir", 0)), 2) if is_sales else 0.0,
+        "diskon_ongkir": str(get_val("diskon_ongkir", "")).strip() if is_sales else "",
+        "asuransi": round(_parse_num(get_val("asuransi", 0)), 2) if is_sales else 0.0,
+        "biaya_pengemasan": round(_parse_num(get_val("biaya_pengemasan", 0)), 2) if is_sales else 0.0,
+        "keterangan": keterangan,
+        "lunas": is_lunas,
+        "tanggal_pembayaran": tgl_bayar,
+        "metode_pembayaran": metode_bayar,
+        "jumlah_pembayaran": jml_bayar,
+        "catatan_pembayaran": catatan_bayar,
+        "gambar_barang_name": foto_name,
+        "bukti_pembayaran_name": bukti_name,
+    }
+
+    jumlah_resi, omzet, komisi, jml_tagihan = _compute_sales_metrics(jenis, detail, kredit_val)
+    detail["jumlah_resi"] = jumlah_resi
+
+    status_bayar = ("LUNAS" if is_lunas else "TEMPO") if is_sales else "-"
+    ket_bayar = f"{tgl_bayar} | {metode_bayar} | {catatan_bayar}" if is_lunas else ""
+    display_title = _build_display_title(jenis, detail)
+
+    row_cells = [
+        0,
+        f"'{tanggal}",
+        jenis,
+        display_title,
+        debit_val,
+        kredit_val,
+        0,
+        omzet,
+        komisi,
+        jml_tagihan,
+        status_bayar,
+        jml_bayar if is_lunas else 0.0,
+        ket_bayar,
+        foto_url,
+        bukti_url,
+        json.dumps(detail, ensure_ascii=False),
+    ]
+
+    return {"row_cells": row_cells, "tanggal": tanggal}, month, year
+
+
+# ==============================================================================
+# PUBLIC API FUNCTIONS (DIPANGGIL OLEH ROUTE FLASK DI app.py)
+# ==============================================================================
+
+def get_gdrive_month_overview(month: int, year: int) -> Dict[str, Any]:
+    """Ambil ringkasan 10 KPI dan seluruh daftar transaksi JFS pada bulan & tahun tertentu."""
+    month = int(month)
+    year = int(year)
+    sheets_service, drive_service = _get_google_services()
+    ss_id, ss_title, ss_url = _get_or_create_spreadsheet(drive_service, sheets_service, year)
+    tab_name = _ensure_month_sheet(sheets_service, ss_id, month, year)
+    saldo_awal = _get_previous_month_ending_balance(drive_service, sheets_service, month, year)
+
+    return _rebuild_and_sync_sheet(
+        sheets_service=sheets_service,
+        spreadsheet_id=ss_id,
+        spreadsheet_title=ss_title,
+        spreadsheet_url=ss_url,
+        tab_name=tab_name,
+        month=month,
+        year=year,
+        saldo_awal=saldo_awal,
+    )
+
+
+def append_jfs_transaction_to_gdrive(form_data: Any, files: Any = None) -> Dict[str, Any]:
+    """Tambah transaksi JFS baru ke Google Sheets dan hitung ulang saldo."""
+    sheets_service, drive_service = _get_google_services()
+    parsed, month, year = _extract_payload_from_form(form_data, files, drive_service)
+
+    ss_id, ss_title, ss_url = _get_or_create_spreadsheet(drive_service, sheets_service, year)
+    tab_name = _ensure_month_sheet(sheets_service, ss_id, month, year)
+    saldo_awal = _get_previous_month_ending_balance(drive_service, sheets_service, month, year)
+
+    raw_rows = _read_raw_data_rows(sheets_service, ss_id, tab_name)
+    raw_rows.append(parsed["row_cells"])
+    raw_rows.sort(key=lambda r: _normalize_date_str(r[1]))
+
+    return _rebuild_and_sync_sheet(
+        sheets_service=sheets_service,
+        spreadsheet_id=ss_id,
+        spreadsheet_title=ss_title,
+        spreadsheet_url=ss_url,
+        tab_name=tab_name,
+        month=month,
+        year=year,
+        saldo_awal=saldo_awal,
+        raw_rows=raw_rows,
+    )
+
+
+def update_jfs_transaction_in_gdrive(form_data: Any, files: Any = None) -> Dict[str, Any]:
+    """Edit transaksi JFS pada baris tertentu dan sinkronkan ulang saldo berjalan."""
+    get_val = form_data.get if hasattr(form_data, "get") else lambda k, d="": d
+    target_row = int(_parse_num(get_val("row", 0)))
+    if target_row < DATA_START_ROW:
+        raise ValueError("Nomor baris transaksi tidak valid untuk diedit.")
+
+    sheets_service, drive_service = _get_google_services()
+    parsed, month, year = _extract_payload_from_form(form_data, files, drive_service)
+
+    ss_id, ss_title, ss_url = _get_or_create_spreadsheet(drive_service, sheets_service, year)
+    tab_name = _ensure_month_sheet(sheets_service, ss_id, month, year)
+    saldo_awal = _get_previous_month_ending_balance(drive_service, sheets_service, month, year)
+
+    raw_rows = _read_raw_data_rows(sheets_service, ss_id, tab_name)
+    idx = target_row - DATA_START_ROW
+    if idx < 0 or idx >= len(raw_rows):
+        raise ValueError(f"Baris transaksi #{target_row} tidak ditemukan di sheet {tab_name}.")
+
+    try:
+        old_detail = json.loads(str(raw_rows[idx][15] or "{}"))
+        new_detail = json.loads(str(parsed["row_cells"][15] or "{}"))
+        if old_detail.get("kolektif_id") and new_detail.get("lunas"):
+            new_detail["kolektif_id"] = old_detail["kolektif_id"]
+            parsed["row_cells"][15] = json.dumps(new_detail, ensure_ascii=False)
+    except Exception:
+        pass
+
+    raw_rows[idx] = parsed["row_cells"]
+    raw_rows.sort(key=lambda r: _normalize_date_str(r[1]))
+
+    return _rebuild_and_sync_sheet(
+        sheets_service=sheets_service,
+        spreadsheet_id=ss_id,
+        spreadsheet_title=ss_title,
+        spreadsheet_url=ss_url,
+        tab_name=tab_name,
+        month=month,
+        year=year,
+        saldo_awal=saldo_awal,
+        raw_rows=raw_rows,
+    )
+
+
+def delete_jfs_transaction_in_gdrive(row: int, month: int, year: int) -> Dict[str, Any]:
+    """Hapus baris transaksi JFS dan hitung ulang saldo berjalan."""
+    target_row = int(row)
+    month = int(month)
+    year = int(year)
+    if target_row < DATA_START_ROW:
+        raise ValueError("Nomor baris transaksi tidak valid untuk dihapus.")
+
+    sheets_service, drive_service = _get_google_services()
+    ss_id, ss_title, ss_url = _get_or_create_spreadsheet(drive_service, sheets_service, year)
+    tab_name = _ensure_month_sheet(sheets_service, ss_id, month, year)
+    saldo_awal = _get_previous_month_ending_balance(drive_service, sheets_service, month, year)
+
+    raw_rows = _read_raw_data_rows(sheets_service, ss_id, tab_name)
+    idx = target_row - DATA_START_ROW
+    if idx < 0 or idx >= len(raw_rows):
+        raise ValueError(f"Baris transaksi #{target_row} tidak ditemukan.")
+
+    raw_rows.pop(idx)
+
+    return _rebuild_and_sync_sheet(
+        sheets_service=sheets_service,
+        spreadsheet_id=ss_id,
+        spreadsheet_title=ss_title,
+        spreadsheet_url=ss_url,
+        tab_name=tab_name,
+        month=month,
+        year=year,
+        saldo_awal=saldo_awal,
+        raw_rows=raw_rows,
+    )
+
+
+def confirm_collective_payment_in_gdrive(form_data: Any, files: Any = None) -> Dict[str, Any]:
+    """Lunasi beberapa transaksi penjualan sekaligus dalam satu pembayaran kolektif."""
+    get_val = form_data.get if hasattr(form_data, "get") else lambda k, d="": d
+
+    rows_raw = get_val("rows", "[]")
+    if isinstance(rows_raw, str):
+        selected_rows = [int(x) for x in json.loads(rows_raw)]
+    else:
+        selected_rows = [int(x) for x in rows_raw]
+
+    if not selected_rows:
+        raise ValueError("Pilih minimal 1 transaksi penjualan untuk pembayaran kolektif.")
+
+    month = int(_parse_num(get_val("month", datetime.date.today().month)))
+    year = int(_parse_num(get_val("year", datetime.date.today().year)))
+    tgl_bayar = _normalize_date_str(get_val("tanggal_pembayaran", "")) or datetime.date.today().isoformat()
+    metode_bayar = str(get_val("metode_pembayaran", "")).strip()
+    total_bayar_kolektif = round(_parse_num(get_val("jumlah_pembayaran", 0)), 2)
+    catatan_bayar = str(get_val("catatan_pembayaran", "")).strip()
+
+    if not metode_bayar or total_bayar_kolektif <= 0:
+        raise ValueError("Metode pembayaran dan jumlah pembayaran kolektif wajib diisi.")
+
+    sheets_service, drive_service = _get_google_services()
+    ss_id, ss_title, ss_url = _get_or_create_spreadsheet(drive_service, sheets_service, year)
+    tab_name = _ensure_month_sheet(sheets_service, ss_id, month, year)
+    saldo_awal = _get_previous_month_ending_balance(drive_service, sheets_service, month, year)
+
+    bukti_url = ""
+    bukti_name = ""
+    if files and "bukti_transaksi" in files and getattr(files["bukti_transaksi"], "filename", ""):
+        bukti_url, bukti_name = _upload_file_to_drive(drive_service, files["bukti_transaksi"], prefix="KOLEKTIF")
+
+    raw_rows = _read_raw_data_rows(sheets_service, ss_id, tab_name)
+    kolektif_id = f"KOL-{datetime.datetime.now().strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:4].upper()}"
+    sisa_alokasi = total_bayar_kolektif
+    target_indices = [r - DATA_START_ROW for r in selected_rows if 0 <= (r - DATA_START_ROW) < len(raw_rows)]
+
+    for pos, idx in enumerate(target_indices):
+        row = raw_rows[idx]
+        jenis = str(row[2] or "").strip().upper()
+        if jenis != "PENJUALAN":
+            continue
+
+        kredit = round(_parse_num(row[5]), 2)
+        try:
+            detail = json.loads(str(row[15] or "{}"))
+        except Exception:
+            detail = {}
+
+        _, _, _, jml_tagihan = _compute_sales_metrics(jenis, detail, kredit)
+
+        if pos == len(target_indices) - 1:
+            alokasi_row = round(max(0.0, sisa_alokasi), 2)
+        else:
+            alokasi_row = round(min(jml_tagihan, max(0.0, sisa_alokasi)), 2)
+            sisa_alokasi = round(sisa_alokasi - alokasi_row, 2)
+
+        detail["lunas"] = True
+        detail["kolektif_id"] = kolektif_id
+        detail["kolektif_total_bayar"] = total_bayar_kolektif
+        detail["tanggal_pembayaran"] = tgl_bayar
+        detail["metode_pembayaran"] = metode_bayar
+        detail["jumlah_pembayaran"] = alokasi_row
+        detail["catatan_pembayaran"] = catatan_bayar
+        if bukti_name:
+            detail["bukti_pembayaran_name"] = bukti_name
+
+        row[10] = "LUNAS"
+        row[11] = alokasi_row
+        row[12] = f"{tgl_bayar} | {metode_bayar} | [Kolektif] {catatan_bayar}"
+        if bukti_url:
+            row[14] = bukti_url
+        row[15] = json.dumps(detail, ensure_ascii=False)
+        raw_rows[idx] = row
+
+    return _rebuild_and_sync_sheet(
+        sheets_service=sheets_service,
+        spreadsheet_id=ss_id,
+        spreadsheet_title=ss_title,
+        spreadsheet_url=ss_url,
+        tab_name=tab_name,
+        month=month,
+        year=year,
+        saldo_awal=saldo_awal,
+        raw_rows=raw_rows,
+    )

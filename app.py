@@ -5,18 +5,21 @@ from flask import Flask, redirect, url_for, session, render_template, flash, req
 from authlib.integrations.flask_client import OAuth
 from dotenv import load_dotenv
 from werkzeug.middleware.proxy_fix import ProxyFix
+load_dotenv()
 
 from drive_service import upload_file_to_drive
 from pph21_service import get_ptkp_dict, hitung_pph21_bulanan_ter, hitung_pph21_tahunan_pasal17
 from services.bank_converter import parse_statement_pdf, build_buku_bank_excel
 from services.jfs_ledger import (
     append_jfs_transaction_to_gdrive,
+    confirm_collective_payment_in_gdrive,
+    delete_jfs_transaction_in_gdrive,
     get_gdrive_month_overview,
-    upload_attachment_to_drive,
+    update_jfs_transaction_in_gdrive,
 )
 from services.project_explorer import project_bp
 
-load_dotenv()
+
 
 app = Flask(__name__)
 app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
@@ -458,32 +461,48 @@ def api_jfs_save():
         return jsonify({"error": "Unauthorized"}), 401
 
     try:
-        tanggal = request.form.get("tanggal") or datetime.now().strftime("%Y-%m-%d")
+        overview = append_jfs_transaction_to_gdrive(request.form, request.files)
+        return jsonify(overview)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 400
 
-        bukti_url = upload_attachment_to_drive(request.files.get("bukti_transaksi"), "BUKTI", tanggal)
-        foto_url = upload_attachment_to_drive(request.files.get("foto_barang"), "FOTO_BARANG", tanggal)
 
-        payload = {
-            "tanggal": tanggal,
-            "jenis_transaksi": request.form.get("jenis_transaksi", "PENJUALAN"),
-            "nama_pengirim": request.form.get("nama_pengirim", ""),
-            "no_resi": request.form.get("no_resi", ""),
-            "nominal_jfs": request.form.get("nominal_jfs", 0),
-            "asuransi": request.form.get("asuransi", 0),
-            "packing": request.form.get("packing", 0),
-            "jumlah_resi": request.form.get("jumlah_resi", 0),
-            "status_bayar": request.form.get("status_bayar", "LUNAS"),
-            "metode_bayar": request.form.get("metode_bayar", "BCA MULYATI"),
-            "nominal_paid": request.form.get("nominal_paid", 0),
-            "tanggal_paid": request.form.get("tanggal_paid", tanggal),
-            "biaya_admin": request.form.get("biaya_admin", 0),
-            "kategori_pengeluaran": request.form.get("kategori_pengeluaran", ""),
-            "arah_mutasi": request.form.get("arah_mutasi", "KREDIT"),
-            "catatan": request.form.get("catatan", ""),
-            "bukti_url": bukti_url,
-            "foto_url": foto_url,
-        }
-        overview = append_jfs_transaction_to_gdrive(payload)
+@app.route("/api/jfs/update", methods=["POST"])
+def api_jfs_update():
+    if 'user' not in session:
+        return jsonify({"error": "Unauthorized"}), 401
+
+    try:
+        overview = update_jfs_transaction_in_gdrive(request.form, request.files)
+        return jsonify(overview)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 400
+
+
+@app.route("/api/jfs/delete", methods=["POST"])
+def api_jfs_delete():
+    if 'user' not in session:
+        return jsonify({"error": "Unauthorized"}), 401
+
+    try:
+        payload = request.get_json(silent=True) or request.form
+        overview = delete_jfs_transaction_in_gdrive(
+            row=int(payload["row"]),
+            month=int(payload["month"]),
+            year=int(payload["year"]),
+        )
+        return jsonify(overview)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 400
+
+
+@app.route("/api/jfs/collective-payment", methods=["POST"])
+def api_jfs_collective_payment():
+    if 'user' not in session:
+        return jsonify({"error": "Unauthorized"}), 401
+
+    try:
+        overview = confirm_collective_payment_in_gdrive(request.form, request.files)
         return jsonify(overview)
     except Exception as e:
         return jsonify({"error": str(e)}), 400
