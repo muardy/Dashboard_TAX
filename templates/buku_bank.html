@@ -49,22 +49,28 @@
     .material-symbols-rounded.ms-md { font-size: 19px; }
 
     /* =========================================================
-       TOP ENTERPRISE NAVBAR (SAMA DENGAN DASHBOARD & MASTER DATA)
+       TOP ENTERPRISE NAVBAR (SEJAJAR CONTAINER BAWAH)
        ========================================================= */
-    .enterprise-navbar {
-      background: #ffffff;
-      border-bottom: 1px solid #e2e8f0;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    .navbar-shell {
       position: sticky;
       top: 0;
       z-index: 40;
-    }
-    .navbar-inner {
       max-width: 1240px;
       margin: 0 auto;
-      padding: 0 24px;
+      padding: 16px 24px 0;
+      background: linear-gradient(to bottom, #f3f5f9 82%, rgba(243, 245, 249, 0));
+    }
+    .enterprise-navbar {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .navbar-inner {
+      padding: 0 20px;
     }
 
+    /* Tier 1: Brand Logo + Global Search Ctrl+K + Bell & Profile Pill */
     .navbar-top {
       display: flex;
       align-items: center;
@@ -82,14 +88,14 @@
       flex-shrink: 0;
     }
     .brand-logo-img {
-      height: 32px;
+      height: 30px;
       width: auto;
       display: block;
       object-fit: contain;
     }
     .brand-divider {
       width: 1px;
-      height: 28px;
+      height: 26px;
       background: #cbd5e1;
     }
     .brand-portal-badge {
@@ -108,7 +114,7 @@
     }
     .brand-portal-sub {
       font-size: 10.5px;
-      font-weight: 500;
+      font-weight: 600;
       color: #64748b;
     }
 
@@ -143,7 +149,7 @@
       outline: none;
       width: 100%;
       padding: 0 10px;
-      font-size: 13px;
+      font-size: 13.5px;
       color: #0f172a;
     }
     .global-search-input::placeholder {
@@ -158,13 +164,14 @@
     .kbd-key {
       background: #e2e8f0;
       color: #475569;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 700;
       padding: 2px 6px;
       border-radius: 5px;
       line-height: 1.2;
     }
 
+    /* Quick Command Dropdown */
     .quick-search-dropdown {
       display: none;
       position: absolute;
@@ -181,7 +188,7 @@
       overflow-y: auto;
     }
     .qs-section-label {
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 700;
       color: #94a3b8;
       text-transform: uppercase;
@@ -196,7 +203,7 @@
       border-radius: 8px;
       text-decoration: none;
       color: #1e293b;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -207,10 +214,10 @@
     .qs-item-sub {
       font-size: 11px;
       color: #64748b;
-      font-weight: 400;
+      font-weight: 500;
     }
 
-    /* Right Utilities */
+    /* Right Utilities (Notification Bell & User Profile Pill) */
     .navbar-right {
       display: flex;
       align-items: center;
@@ -249,14 +256,15 @@
       border-radius: 99px;
       background: #ef4444;
       color: #ffffff;
-      font-size: 10px;
-      font-weight: 700;
+      font-size: 10.5px;
+      font-weight: 800;
       display: none;
       align-items: center;
       justify-content: center;
       border: 2px solid #ffffff;
     }
 
+    /* Notification Popover Dropdown */
     .notif-menu {
       display: none;
       position: absolute;
@@ -280,16 +288,16 @@
       background: #f8fafc;
     }
     .notif-menu-title {
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 13.5px;
+      font-weight: 800;
       color: #0f172a;
     }
     .btn-mark-read {
       background: none;
       border: none;
       color: #2563eb;
-      font-size: 11.5px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
       padding: 2px 6px;
       border-radius: 6px;
@@ -301,13 +309,58 @@
       max-height: 340px;
       overflow-y: auto;
     }
+    .notif-item {
+      padding: 12px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: background 0.15s;
+    }
+    .notif-item:hover {
+      background: #f8fafc;
+    }
+    .notif-item.unread {
+      background: #eff6ff;
+    }
+    .notif-item.unread:hover {
+      background: #dbeafe;
+    }
+    .notif-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+      background: transparent;
+    }
+    .notif-item.unread .notif-status-dot {
+      background: #2563eb;
+    }
+    .notif-msg {
+      font-size: 13px;
+      color: #1e293b;
+      line-height: 1.4;
+      font-weight: 500;
+    }
+    .notif-item.unread .notif-msg {
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .notif-time {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 4px;
+    }
     .notif-empty {
       padding: 28px 16px;
       text-align: center;
       color: #94a3b8;
-      font-size: 12.5px;
+      font-size: 13px;
     }
 
+    /* User Profile Box */
     .user-profile-pill {
       display: flex;
       align-items: center;
@@ -325,7 +378,7 @@
       background: #dbeafe;
       color: #1d4ed8;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -337,16 +390,16 @@
       max-width: 175px;
     }
     .user-role-line {
-      font-size: 10px;
+      font-size: 10.5px;
       color: #64748b;
-      font-weight: 500;
+      font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .user-name-line {
-      font-size: 11.5px;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: 800;
       color: #0f172a;
       text-transform: uppercase;
       white-space: nowrap;
@@ -365,9 +418,11 @@
       transition: background 0.15s;
       flex-shrink: 0;
     }
-    .btn-quick-logout:hover { background: #fef2f2; }
+    .btn-quick-logout:hover {
+      background: #fef2f2;
+    }
 
-    /* Tier 2: Horizontal Menu Bar */
+    /* Tier 2: Evenly Spaced Navigation Menu Bar */
     .navbar-menu-bar {
       display: flex;
       align-items: center;
@@ -377,16 +432,18 @@
       overflow-x: auto;
       scrollbar-width: none;
     }
-    .navbar-menu-bar::-webkit-scrollbar { display: none; }
+    .navbar-menu-bar::-webkit-scrollbar {
+      display: none;
+    }
     .menu-link {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 13px 14px;
+      gap: 9px;
+      padding: 13px 12px;
       text-decoration: none;
       color: #475569;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 600;
       white-space: nowrap;
       border-bottom: 3px solid transparent;
@@ -406,9 +463,9 @@
       font-weight: 700;
       border-bottom-color: #2563eb;
     }
-    .menu-nav-icon {
-      width: 18px;
-      height: 18px;
+    .menu-nav-img {
+      width: 19px;
+      height: 19px;
       object-fit: contain;
       display: block;
       flex-shrink: 0;
@@ -424,11 +481,11 @@
     }
     .nav-admin-pill {
       font-size: 10px;
-      font-weight: 600;
+      font-weight: 700;
       color: #16a34a;
       background: #f0fdf4;
       border: 1px solid #86efac;
-      padding: 1px 8px;
+      padding: 1px 7px;
       border-radius: 999px;
       line-height: 1.3;
     }
@@ -453,7 +510,7 @@
       border-radius: 8px;
       text-decoration: none;
       color: #1e293b;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 600;
       transition: background 0.15s;
     }
@@ -464,7 +521,7 @@
     .md-item-desc {
       display: block;
       font-size: 11px;
-      font-weight: 400;
+      font-weight: 500;
       color: #64748b;
     }
 
@@ -478,7 +535,7 @@
     .container {
       max-width: 1240px;
       margin: 0 auto;
-      padding: 22px 24px 48px;
+      padding: 16px 24px 44px;
     }
 
     .board-window {
@@ -487,6 +544,11 @@
       border: 1px solid #e2e8f0;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
       padding: 22px;
+    }
+
+    @media (max-width: 640px) {
+      .navbar-shell { padding: 12px 14px 0; }
+      .container { padding: 14px 14px 36px; }
     }
 
     /* TOP TOOLBAR & BREADCRUMB */
@@ -648,13 +710,13 @@
     }
 
     /* =========================================================
-       VIEW 1: DROPZONE UPLOAD AREA
+       VIEW 1: DROPZONE & FULL-WIDTH UPLOADED FILE CARD
        ========================================================= */
     .dropzone {
       border: 1.5px dashed #93c5fd;
       background: #f5f8ff;
       border-radius: 12px;
-      min-height: 225px;
+      min-height: 200px;
       padding: 36px 24px;
       display: flex;
       flex-direction: column;
@@ -669,11 +731,6 @@
       background: #eff6ff;
       border-color: #3b61d1;
     }
-    .dropzone.has-file {
-      border-style: solid;
-      border-color: #93c5fd;
-      background: #f8fafc;
-    }
     .dropzone-title {
       font-weight: 600;
       font-size: 14px;
@@ -686,16 +743,6 @@
       font-weight: 400;
     }
 
-    .selected-file-pill {
-      display: none;
-      align-items: center;
-      gap: 12px;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 12px 18px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-    }
     .pdf-badge-icon {
       width: 36px;
       height: 36px;
@@ -708,8 +755,90 @@
       flex-shrink: 0;
     }
 
+    /* Full-width File Card (dipakai di Step 1 & Step 2) */
+    .file-status-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .file-status-card.top-strip {
+      margin-top: 0;
+      margin-bottom: 14px;
+    }
+    .file-card-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .file-card-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .file-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+    .file-status-ok {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #16a34a;
+      font-weight: 600;
+    }
+    .file-status-fail {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #dc2626;
+      font-weight: 600;
+    }
+
+    .file-card-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .btn-card-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #64748b;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+    .btn-card-icon:hover {
+      background: #eff6ff;
+      color: #2563eb;
+    }
+    .btn-card-icon.danger:hover {
+      background: #fef2f2;
+      color: #dc2626;
+    }
+
     .upload-footer-bar {
-      margin-top: 22px;
+      margin-top: 20px;
       padding-top: 16px;
       border-top: 1px solid #f1f5f9;
       display: flex;
@@ -732,78 +861,20 @@
       gap: 10px;
     }
 
-    .alert-error {
+    /* =========================================================
+       VIEW 2: RESULT & ERROR / BUKU BANK PREVIEW
+       ========================================================= */
+    .scan-error-notice {
       background: #fef2f2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
-      padding: 11px 15px;
+      border: 1px solid #ef4444;
       border-radius: 10px;
-      margin-top: 14px;
+      padding: 11px 14px;
+      color: #dc2626;
       font-size: 12.5px;
       font-weight: 500;
       display: none;
-    }
-
-    /* =========================================================
-       VIEW 2: RESULT & BUKU BANK PREVIEW
-       ========================================================= */
-    .scanned-file-card {
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 12px 16px;
-      background: #ffffff;
-      display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .scanned-file-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-    .scanned-file-name {
-      font-size: 13px;
-      font-weight: 600;
-      color: #0f172a;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .scanned-file-meta {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11.5px;
-      color: #64748b;
-      margin-top: 2px;
-    }
-    .scan-done-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      color: #16a34a;
-      font-weight: 600;
-    }
-    .btn-preview-pdf {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      border: none;
-      background: transparent;
-      color: #64748b;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s;
-      flex-shrink: 0;
-    }
-    .btn-preview-pdf:hover {
-      background: #eff6ff;
-      color: #2563eb;
+      gap: 8px;
     }
 
     .accuracy-notice {
@@ -1166,151 +1237,154 @@
 <body>
 
   <!-- =========================================================
-       ENTERPRISE TWO-TIER NAVBAR
+       ENTERPRISE TWO-TIER NAVBAR (ALIGNED WITH CONTAINER)
        ========================================================= -->
-  <header class="enterprise-navbar">
-    <div class="navbar-inner">
-      <div class="navbar-top">
-        <a href="/dashboard" class="brand-group" title="Kembali ke Board Utama">
-          <img
-            src="{{ url_for('static', filename='img/arthayando-logo.png') }}"
-            alt="Arthayando x J&T Cargo"
-            class="brand-logo-img"
-            onerror="this.style.display='none'; document.getElementById('arthayandoSvgFallback').style.display='inline-flex';"
-          />
-          <span id="arthayandoSvgFallback" style="display:none; align-items:center; gap:4px;">
-            <svg width="168" height="32" viewBox="0 0 280 54" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="arthaGrad" x1="2" y1="46" x2="26" y2="20" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#6EE7B7"/>
-                  <stop offset="100%" stop-color="#3B61D1"/>
-                </linearGradient>
-              </defs>
-              <path d="M2 46L9 31H17L10 46H2Z" fill="#6EE7B7"/>
-              <path d="M12 22H20L32 46H24L12 22Z" fill="url(#arthaGrad)"/>
-              <path d="M21 8H29L48 46H40L21 8Z" fill="#3B61D1"/>
-              <text x="53" y="42" fill="#3B61D1" font-family="'Poppins', sans-serif" font-weight="800" font-size="35" letter-spacing="-0.8">rthayando</text>
-            </svg>
-          </span>
-
-          <span class="brand-divider"></span>
-
-          <div class="brand-portal-badge">
-            <span class="brand-portal-title">TAX &amp; <span>WORKSPACE</span></span>
-            <span class="brand-portal-sub">Portal Internal Terintegrasi</span>
-          </div>
-        </a>
-
-        <!-- Global Search Bar (Ctrl + K) -->
-        <div class="global-search-wrapper" id="globalSearchWrapper">
-          <div class="global-search-box">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input
-              type="text"
-              id="globalQuickSearch"
-              class="global-search-input"
-              placeholder="Cari layanan atau lainnya..."
-              autocomplete="off"
-              oninput="handleGlobalSearch(this.value)"
-              onfocus="handleGlobalSearch(this.value)"
+  <div class="navbar-shell">
+    <header class="enterprise-navbar">
+      <div class="navbar-inner">
+        <!-- TIER 1: LOGO + PORTAL TITLE + GLOBAL SEARCH + NOTIF BELL + ACCOUNT PILL -->
+        <div class="navbar-top">
+          <a href="/dashboard" class="brand-group" title="Kembali ke Board Utama">
+            <img
+              src="{{ url_for('static', filename='img/arthayando-logo.png') }}"
+              alt="Arthayando"
+              class="brand-logo-img"
+              onerror="this.style.display='none'; document.getElementById('arthayandoSvgFallback').style.display='inline-flex';"
             />
-            <span class="kbd-group">
-              <span class="kbd-key">Ctrl</span>
-              <span class="kbd-key">K</span>
+            <span id="arthayandoSvgFallback" style="display:none; align-items:center; gap:4px;">
+              <svg width="168" height="32" viewBox="0 0 280 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="arthaGrad" x1="2" y1="46" x2="26" y2="20" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#6EE7B7"/>
+                    <stop offset="100%" stop-color="#3B61D1"/>
+                  </linearGradient>
+                </defs>
+                <path d="M2 46L9 31H17L10 46H2Z" fill="#6EE7B7"/>
+                <path d="M12 22H20L32 46H24L12 22Z" fill="url(#arthaGrad)"/>
+                <path d="M21 8H29L48 46H40L21 8Z" fill="#3B61D1"/>
+                <text x="53" y="42" fill="#3B61D1" font-family="'Poppins', 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="35" letter-spacing="-0.8">rthayando</text>
+              </svg>
             </span>
-          </div>
-          <div class="quick-search-dropdown" id="quickSearchDropdown"></div>
-        </div>
 
-        <!-- Right Utilities -->
-        <div class="navbar-right">
-          <div class="notif-dropdown-wrap" id="notifDropdownWrap">
-            <button type="button" class="nav-icon-btn" id="notifBellBtn" title="Notifikasi Tugas Anda" onclick="toggleNotifMenu()">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-              </svg>
-              <span class="notif-badge" id="notifUnreadBadge">0</span>
-            </button>
+            <span class="brand-divider"></span>
 
-            <div class="notif-menu" id="notifMenu">
-              <div class="notif-menu-header">
-                <span class="notif-menu-title">Notifikasi Pekerjaan</span>
-                <button type="button" class="btn-mark-read" onclick="markAllNotificationsRead()">Tandai semua dibaca</button>
-              </div>
-              <div class="notif-list" id="notifList">
-                <div class="notif-empty">Belum ada notifikasi pekerjaan.</div>
-              </div>
+            <div class="brand-portal-badge">
+              <span class="brand-portal-title">TAX &amp; <span>WORKSPACE</span></span>
+              <span class="brand-portal-sub">Portal Internal Terintegrasi</span>
             </div>
-          </div>
+          </a>
 
-          <div class="user-profile-pill">
-            <div class="user-hex-icon">
-              {{ (user.nama[0] if user and user.nama else 'A') | upper }}
-            </div>
-            <div class="user-meta-text">
-              <span class="user-role-line">{{ user.role if user else 'Admin' }} • {{ user.email if user else '' }}</span>
-              <span class="user-name-line">{{ user.nama if user else 'Admin' }}</span>
-            </div>
-            <a href="/logout" class="btn-quick-logout" title="Logout / Keluar">
+          <!-- Global Search Bar (Ctrl + K) -->
+          <div class="global-search-wrapper" id="globalSearchWrapper">
+            <div class="global-search-box">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                <polyline points="16 17 21 12 16 7"></polyline>
-                <line x1="21" y1="12" x2="9" y2="12"></line>
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
               </svg>
-            </a>
+              <input
+                type="text"
+                id="globalQuickSearch"
+                class="global-search-input"
+                placeholder="Cari layanan atau lainnya..."
+                autocomplete="off"
+                oninput="handleGlobalSearch(this.value)"
+                onfocus="handleGlobalSearch(this.value)"
+              />
+              <span class="kbd-group">
+                <span class="kbd-key">Ctrl</span>
+                <span class="kbd-key">K</span>
+              </span>
+            </div>
+            <div class="quick-search-dropdown" id="quickSearchDropdown"></div>
+          </div>
+
+          <!-- Right Utilities: Notification Bell & Direct User Profile Pill -->
+          <div class="navbar-right">
+            <div class="notif-dropdown-wrap" id="notifDropdownWrap">
+              <button type="button" class="nav-icon-btn" id="notifBellBtn" title="Notifikasi Tugas Anda" onclick="toggleNotifMenu()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <span class="notif-badge" id="notifUnreadBadge">0</span>
+              </button>
+
+              <div class="notif-menu" id="notifMenu">
+                <div class="notif-menu-header">
+                  <span class="notif-menu-title">🔔 Notifikasi Pekerjaan</span>
+                  <button type="button" class="btn-mark-read" onclick="markAllNotificationsRead()">Tandai semua dibaca</button>
+                </div>
+                <div class="notif-list" id="notifList">
+                  <div class="notif-empty">Belum ada notifikasi pekerjaan.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="user-profile-pill">
+              <div class="user-hex-icon">
+                {{ (user.nama[0] if user and user.nama else 'U') | upper }}
+              </div>
+              <div class="user-meta-text">
+                <span class="user-role-line">{{ user.role if user else 'User' }} • {{ user.email if user else '' }}</span>
+                <span class="user-name-line">{{ user.nama if user else 'User' }}</span>
+              </div>
+              <a href="/logout" class="btn-quick-logout" title="Logout / Keluar">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                  <polyline points="16 17 21 12 16 7"></polyline>
+                  <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+              </a>
+            </div>
           </div>
         </div>
+
+        <!-- TIER 2: HORIZONTAL NAVIGATION MENU LINKS (CUSTOM PNG ICONS) -->
+        <nav class="navbar-menu-bar" aria-label="Menu Utama">
+          <a href="/dashboard" class="menu-link">
+            <img src="{{ url_for('static', filename='img/icons=board.png') }}" alt="" class="menu-nav-img" />
+            <span>Board Pekerjaan</span>
+          </a>
+
+          <a href="/buku-bank" class="menu-link active">
+            <img src="{{ url_for('static', filename='img/icons=convert.png') }}" alt="" class="menu-nav-img" />
+            <span>Konverter Buku Bank</span>
+          </a>
+
+          <a href="/jfs-transaksi" class="menu-link">
+            <img src="{{ url_for('static', filename='img/icons=transaction.png') }}" alt="" class="menu-nav-img" />
+            <span>Operasional J&amp;T</span>
+          </a>
+
+          <button type="button" class="menu-link" id="masterDataMenuBtn" onclick="toggleMasterDataMenu(event)">
+            <img src="{{ url_for('static', filename='img/icons=database.png') }}" alt="" class="menu-nav-img" />
+            <span>Master Data</span>
+            <span class="nav-admin-pill">{{ user.role if user else 'User' }}</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+        </nav>
       </div>
+    </header>
+  </div>
 
-      <!-- TIER 2: NAVIGATION MENU BAR -->
-      <nav class="navbar-menu-bar" aria-label="Menu Utama">
-        <a href="/dashboard" class="menu-link">
-          <img src="{{ url_for('static', filename='img/icons=board.png') }}" alt="" class="menu-nav-icon" />
-          <span>Board Pekerjaan</span>
-        </a>
-
-        <a href="/buku-bank" class="menu-link active">
-          <img src="{{ url_for('static', filename='img/icons=convert.png') }}" alt="" class="menu-nav-icon" />
-          <span>Konverter Buku Bank</span>
-        </a>
-
-        <a href="/kalkulator-pph21" class="menu-link">
-          <img src="{{ url_for('static', filename='img/icons=calculate.png') }}" alt="" class="menu-nav-icon" />
-          <span>Kalkulator PPh 21</span>
-        </a>
-
-        <a href="/jfs-transaksi" class="menu-link">
-          <img src="{{ url_for('static', filename='img/icons=transaction.png') }}" alt="" class="menu-nav-icon" />
-          <span>Operasional J&amp;T</span>
-        </a>
-
-        <button type="button" class="menu-link" id="masterDataMenuBtn" onclick="toggleMasterDataMenu(event)">
-          <img src="{{ url_for('static', filename='img/icons=database.png') }}" alt="" class="menu-nav-icon" />
-          <span>Master Data</span>
-          <span class="nav-admin-pill">{{ user.role if user else 'Admin' }}</span>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
-            <polyline points="6 9 12 15 18 9"></polyline>
-          </svg>
-        </button>
-      </nav>
-    </div>
-  </header>
-
-  <!-- Dropdown Master Data -->
+  <!-- Dropdown Master Data (Perusahaan + Pengguna Khusus Admin) -->
   <div class="master-data-popover" id="masterDataPopover">
     <a href="/master-data/perusahaan" class="md-item">
       <span class="menu-icon-badge" style="background:#eff6ff; color:#2563eb;">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
           <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
           <path d="M9 22v-4h6v4"></path>
-          <path d="M8 6h.01"></path><path d="M16 6h.01"></path><path d="M12 6h.01"></path>
-          <path d="M12 10h.01"></path><path d="M12 14h.01"></path>
-          <path d="M16 10h.01"></path><path d="M16 14h.01"></path>
-          <path d="M8 10h.01"></path><path d="M8 14h.01"></path>
+          <path d="M8 6h.01"></path>
+          <path d="M16 6h.01"></path>
+          <path d="M12 6h.01"></path>
+          <path d="M12 10h.01"></path>
+          <path d="M12 14h.01"></path>
+          <path d="M16 10h.01"></path>
+          <path d="M16 14h.01"></path>
+          <path d="M8 10h.01"></path>
+          <path d="M8 14h.01"></path>
         </svg>
       </span>
       <div>
@@ -1319,6 +1393,7 @@
       </div>
     </a>
 
+    {% if user and (user.role | lower) == 'admin' %}
     <a href="/master-data/pengguna" class="md-item">
       <span class="menu-icon-badge" style="background:#dcfce7; color:#16a34a;">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
@@ -1333,6 +1408,7 @@
         <span class="md-item-desc">Akun tim &amp; hak akses menu</span>
       </div>
     </a>
+    {% endif %}
   </div>
 
   <!-- =========================================================
@@ -1385,29 +1461,43 @@
       </div>
 
       <!-- =======================================================
-           STEP 1: UPLOAD VIEW
+           STEP 1: UPLOAD VIEW (DROPZONE + FULL-WIDTH FILE CARD)
            ======================================================= -->
       <div id="uploadSection">
         <div id="dropzone" class="dropzone">
           <input type="file" id="pdfInput" accept=".pdf" hidden />
+          <div class="dropzone-title">Klik Untuk Memilih Atau Tarik Dokumen Rekening Koran Ke Sini</div>
+          <div class="dropzone-hint">Ukuran File Maximal 200 MB</div>
+        </div>
 
-          <div id="dropzoneDefaultContent">
-            <div class="dropzone-title">Klik Untuk Memilih Atau Tarik Dokumen Rekening Koran Ke Sini</div>
-            <div class="dropzone-hint">Ukuran File Maximal 200 MB (PDF e-Statement asli)</div>
-          </div>
-
-          <div id="selectedFilePreview" class="selected-file-pill">
+        <!-- Full-Width Selected File Card (muncul di bawah dropzone saat file dipilih) -->
+        <div id="uploadedFileCard" class="file-status-card" style="display:none;">
+          <div class="file-card-left">
             <div class="pdf-badge-icon">
               <span class="material-symbols-rounded ms-fill">picture_as_pdf</span>
             </div>
-            <div style="text-align:left;">
-              <div id="selectedFileName" style="font-size:13px; font-weight:600; color:#0f172a;">-</div>
-              <div id="selectedFileSize" style="font-size:11.5px; color:#16a34a; font-weight:500;">Siap dikonversi</div>
+            <div style="min-width:0;">
+              <div class="file-card-name" id="uploadedFileName">-</div>
+              <div class="file-card-meta">
+                <span id="uploadedFileSize">0 MB</span>
+                <span>•</span>
+                <span class="file-status-ok">
+                  <span class="material-symbols-rounded ms-fill ms-xs">check_circle</span>
+                  <span>Berhasil Diupload</span>
+                </span>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div id="errorBox" class="alert-error"></div>
+          <div class="file-card-actions">
+            <button type="button" class="btn-card-icon" title="Lihat Dokumen PDF" onclick="openOriginalPdf()">
+              <span class="material-symbols-rounded ms-md">visibility</span>
+            </button>
+            <button type="button" class="btn-card-icon danger" title="Hapus Dokumen" onclick="resetSelectedFile()">
+              <span class="material-symbols-rounded ms-md">close</span>
+            </button>
+          </div>
+        </div>
 
         <div class="upload-footer-bar">
           <div class="upload-helper-text">
@@ -1416,145 +1506,158 @@
           </div>
 
           <div class="upload-action-btns">
-            <button type="button" id="btnReset" class="btn-secondary">Reset</button>
+            <button type="button" id="btnReset" class="btn-secondary" onclick="resetSelectedFile()">Batal</button>
             <button type="button" id="btnProcess" class="btn-primary" disabled>Mulai Konversi</button>
           </div>
         </div>
       </div>
 
       <!-- =======================================================
-           STEP 2: RESULT & PREVIEW BUKU BANK VIEW
+           STEP 2: RESULT & SCAN STATUS VIEW (SUKSES / GAGAL DIPINDAI)
            ======================================================= -->
       <div id="resultSection" style="display:none;">
 
         <!-- Scanned PDF Info Strip -->
-        <div class="scanned-file-card">
-          <div class="scanned-file-left">
+        <div class="file-status-card top-strip">
+          <div class="file-card-left">
             <div class="pdf-badge-icon">
               <span class="material-symbols-rounded ms-fill">picture_as_pdf</span>
             </div>
             <div style="min-width:0;">
-              <div class="scanned-file-name" id="scannedFileName">rekening_koran.pdf</div>
-              <div class="scanned-file-meta">
+              <div class="file-card-name" id="scannedFileName">rekening_koran.pdf</div>
+              <div class="file-card-meta">
                 <span id="scannedFileSize">0 MB</span>
                 <span>•</span>
-                <span class="scan-done-tag">
+                <span class="file-status-ok" id="scanDoneStatus">
                   <span class="material-symbols-rounded ms-fill ms-xs">check_circle</span>
                   <span>Selesai Dipindai</span>
+                </span>
+                <span class="file-status-fail" id="scanFailStatus" style="display:none;">
+                  <span class="material-symbols-rounded ms-fill ms-xs">cancel</span>
+                  <span>Gagal Dipindai</span>
                 </span>
               </div>
             </div>
           </div>
 
-          <button type="button" class="btn-preview-pdf" title="Lihat Dokumen PDF Asli" onclick="openOriginalPdf()">
+          <button type="button" class="btn-card-icon" title="Lihat Dokumen PDF Asli" onclick="openOriginalPdf()">
             <span class="material-symbols-rounded ms-md">visibility</span>
           </button>
         </div>
 
-        <!-- Accuracy Disclaimer Banner -->
-        <div class="accuracy-notice">
-          <span class="material-symbols-rounded ms-sm">info</span>
-          <span>Data Hasil Pemindaian Mungkin Tidak Sepenuhnya Akurat. Mohon Periksa Kembali Dan Pastikan Seluruh Data Telah Sesuai Sebelum Melanjutkan.</span>
+        <!-- Failed Scan Red Error Box -->
+        <div id="scanErrorNotice" class="scan-error-notice">
+          <span class="material-symbols-rounded ms-sm">error</span>
+          <span id="scanErrorText">Pastikan Dokumen Yang Digunakan Berbentuk .Pdf</span>
         </div>
 
-        <!-- Editable Account Metadata -->
-        <div class="meta-form-grid">
-          <div>
-            <label class="meta-label" for="metaNamaPemilik">Nama Pemilik Rekening</label>
-            <input type="text" id="metaNamaPemilik" class="meta-input" placeholder="Nama Pemilik Rekening" />
-          </div>
-          <div>
-            <label class="meta-label" for="metaNoRekening">Nomor Rekening</label>
-            <input type="text" id="metaNoRekening" class="meta-input" placeholder="Nomor Rekening" />
-          </div>
-          <div>
-            <label class="meta-label" for="metaPeriode">Periode Buku Bank</label>
-            <input type="text" id="metaPeriode" list="periodeOptions" class="meta-input" placeholder="Pilih atau ketik periode..." />
-            <datalist id="periodeOptions">
-              <option value="Januari"></option>
-              <option value="Februari"></option>
-              <option value="Maret"></option>
-              <option value="April"></option>
-              <option value="Mei"></option>
-              <option value="Juni"></option>
-              <option value="Juli"></option>
-              <option value="Agustus"></option>
-              <option value="September"></option>
-              <option value="Oktober"></option>
-              <option value="November"></option>
-              <option value="Desember"></option>
-            </datalist>
-          </div>
-        </div>
-
-        <!-- 5 Summary Cards -->
-        <div class="summary-cards-grid">
-          <div class="summary-stat-card">
-            <div class="stat-card-label">Total Transaksi</div>
-            <div class="stat-card-value big-count" id="statTotalTx">0</div>
+        <!-- Success Scan Content -->
+        <div id="scanSuccessBody">
+          <!-- Accuracy Disclaimer Banner -->
+          <div class="accuracy-notice">
+            <span class="material-symbols-rounded ms-sm">info</span>
+            <span>Data Hasil Pemindaian Mungkin Tidak Sepenuhnya Akurat. Mohon Periksa Kembali Dan Pastikan Seluruh Data Telah Sesuai Sebelum Melanjutkan.</span>
           </div>
 
-          <div class="summary-stat-card">
-            <div class="stat-card-label">Saldo Awal</div>
-            <div class="stat-card-value" id="statSaldoAwal">Rp 0</div>
+          <!-- Editable Account Metadata -->
+          <div class="meta-form-grid">
+            <div>
+              <label class="meta-label" for="metaNamaPemilik">Nama Pemilik Rekening</label>
+              <input type="text" id="metaNamaPemilik" class="meta-input" placeholder="Nama Pemilik Rekening" />
+            </div>
+            <div>
+              <label class="meta-label" for="metaNoRekening">Nomor Rekening</label>
+              <input type="text" id="metaNoRekening" class="meta-input" placeholder="Nomor Rekening" />
+            </div>
+            <div>
+              <label class="meta-label" for="metaPeriode">Periode Buku Bank</label>
+              <input type="text" id="metaPeriode" list="periodeOptions" class="meta-input" placeholder="Pilih atau ketik periode..." />
+              <datalist id="periodeOptions">
+                <option value="Januari"></option>
+                <option value="Februari"></option>
+                <option value="Maret"></option>
+                <option value="April"></option>
+                <option value="Mei"></option>
+                <option value="Juni"></option>
+                <option value="Juli"></option>
+                <option value="Agustus"></option>
+                <option value="September"></option>
+                <option value="Oktober"></option>
+                <option value="November"></option>
+                <option value="Desember"></option>
+              </datalist>
+            </div>
           </div>
 
-          <div class="summary-stat-card">
-            <div class="stat-card-label">Total Debit (Uang Masuk)</div>
-            <div class="stat-card-value val-green" id="statTotalMasuk">Rp 0</div>
+          <!-- 5 Summary Cards -->
+          <div class="summary-cards-grid">
+            <div class="summary-stat-card">
+              <div class="stat-card-label">Total Transaksi</div>
+              <div class="stat-card-value big-count" id="statTotalTx">0</div>
+            </div>
+
+            <div class="summary-stat-card">
+              <div class="stat-card-label">Saldo Awal</div>
+              <div class="stat-card-value" id="statSaldoAwal">Rp 0</div>
+            </div>
+
+            <div class="summary-stat-card">
+              <div class="stat-card-label">Total Debit (Uang Masuk)</div>
+              <div class="stat-card-value val-green" id="statTotalMasuk">Rp 0</div>
+            </div>
+
+            <div class="summary-stat-card">
+              <div class="stat-card-label">Total Kredit (Uang Keluar)</div>
+              <div class="stat-card-value val-red" id="statTotalKeluar">Rp 0</div>
+            </div>
+
+            <div class="summary-stat-card">
+              <div class="stat-card-label">Saldo Akhir</div>
+              <div class="stat-card-value" id="statSaldoAkhir">Rp 0</div>
+              <div id="statReconStatus"></div>
+            </div>
           </div>
 
-          <div class="summary-stat-card">
-            <div class="stat-card-label">Total Kredit (Uang Keluar)</div>
-            <div class="stat-card-value val-red" id="statTotalKeluar">Rp 0</div>
+          <!-- Filter Checkboxes & Search -->
+          <div class="table-filter-toolbar">
+            <div class="checkbox-filter-group">
+              <label class="filter-check-pill">
+                <input type="checkbox" id="chkFilterDebit" checked onchange="renderTable()" />
+                <span>Debit / Uang Masuk</span>
+                <span class="count-badge-green" id="cntIn">0</span>
+              </label>
+
+              <label class="filter-check-pill">
+                <input type="checkbox" id="chkFilterKredit" checked onchange="renderTable()" />
+                <span>Kredit Uang Keluar</span>
+                <span class="count-badge-red" id="cntOut">0</span>
+              </label>
+            </div>
+
+            <div class="table-search-wrap">
+              <span class="material-symbols-rounded ms-sm">search</span>
+              <input type="text" id="searchInput" class="table-search-input" placeholder="Cari remark / keterangan" oninput="renderTable()" />
+            </div>
           </div>
 
-          <div class="summary-stat-card">
-            <div class="stat-card-label">Saldo Akhir</div>
-            <div class="stat-card-value" id="statSaldoAkhir">Rp 0</div>
-            <div id="statReconStatus"></div>
+          <!-- Data Table -->
+          <div class="tx-table-wrap">
+            <table class="tx-table">
+              <thead>
+                <tr>
+                  <th style="width: 55px;">NO</th>
+                  <th style="width: 80px;">TGL</th>
+                  <th style="min-width: 240px;">REMARK</th>
+                  <th style="width: 120px;">ACC NO.</th>
+                  <th style="width: 150px;">DEBIT</th>
+                  <th style="width: 150px;">KREDIT</th>
+                  <th style="width: 155px;">SALDO</th>
+                  <th style="min-width: 230px;">KETERANGAN</th>
+                </tr>
+              </thead>
+              <tbody id="txTableBody"></tbody>
+            </table>
           </div>
-        </div>
-
-        <!-- Filter Checkboxes & Search -->
-        <div class="table-filter-toolbar">
-          <div class="checkbox-filter-group">
-            <label class="filter-check-pill">
-              <input type="checkbox" id="chkFilterDebit" checked onchange="renderTable()" />
-              <span>Debit / Uang Masuk</span>
-              <span class="count-badge-green" id="cntIn">0</span>
-            </label>
-
-            <label class="filter-check-pill">
-              <input type="checkbox" id="chkFilterKredit" checked onchange="renderTable()" />
-              <span>Kredit Uang Keluar</span>
-              <span class="count-badge-red" id="cntOut">0</span>
-            </label>
-          </div>
-
-          <div class="table-search-wrap">
-            <span class="material-symbols-rounded ms-sm">search</span>
-            <input type="text" id="searchInput" class="table-search-input" placeholder="Cari remark / keterangan" oninput="renderTable()" />
-          </div>
-        </div>
-
-        <!-- Data Table -->
-        <div class="tx-table-wrap">
-          <table class="tx-table">
-            <thead>
-              <tr>
-                <th style="width: 55px;">NO</th>
-                <th style="width: 80px;">TGL</th>
-                <th style="min-width: 240px;">REMARK</th>
-                <th style="width: 120px;">ACC NO.</th>
-                <th style="width: 150px;">DEBIT</th>
-                <th style="width: 150px;">KREDIT</th>
-                <th style="width: 155px;">SALDO</th>
-                <th style="min-width: 230px;">KETERANGAN</th>
-              </tr>
-            </thead>
-            <tbody id="txTableBody"></tbody>
-          </table>
         </div>
 
       </div>
@@ -1564,7 +1667,7 @@
   <!-- Brand Loading Overlay -->
   <div class="brand-loader-backdrop" id="brandLoaderOverlay">
     <div class="brand-loader-card">
-      <img src="{{ url_for('static', filename='img/arthayando-logo.png') }}" alt="Arthayando x J&T Cargo" />
+      <img src="{{ url_for('static', filename='img/arthayando-logo.png') }}" alt="Arthayando" />
       <div class="brand-loader-track"><div class="brand-loader-fill"></div></div>
       <div style="font-size:13.5px; font-weight:700; color:#0f172a;" id="loaderTitle">Mengekstrak &amp; Merekonsiliasi PDF...</div>
       <div style="font-size:11.5px; color:#64748b;" id="loaderSub">Mohon tunggu sebentar</div>
@@ -1572,25 +1675,26 @@
   </div>
 
 <script>
+  const IS_ADMIN = {{ 'true' if (user and (user.role | lower) == 'admin') else 'false' }};
+
   let parsedData = null;
   let currentFile = null;
   let currentFileUrl = null;
+  let userNotifications = [];
+  const BASE_PAGE_TITLE = document.title;
 
   const dropzone = document.getElementById("dropzone");
   const pdfInput = document.getElementById("pdfInput");
   const btnProcess = document.getElementById("btnProcess");
-  const btnReset = document.getElementById("btnReset");
-  const errorBox = document.getElementById("errorBox");
   const uploadSection = document.getElementById("uploadSection");
   const resultSection = document.getElementById("resultSection");
 
   const NAV_SERVICES = [
     { label: "Board Pekerjaan", desc: "Daftar card & progres klien", href: "/dashboard" },
     { label: "Konverter Buku Bank", desc: "Olah mutasi rekening koran ke Excel", href: "/buku-bank" },
-    { label: "Kalkulator PPh 21", desc: "Simulasi perhitungan pajak karyawan", href: "/kalkulator-pph21" },
     { label: "Operasional J&T", desc: "Transaksi JFS, resi & setoran logistik", href: "/jfs-transaksi" },
     { label: "Master Data — Perusahaan", desc: "Database klien & masa kontrak", href: "/master-data/perusahaan" },
-    { label: "Master Data — Pengguna", desc: "Akun tim & hak akses menu", href: "/master-data/pengguna" },
+    ...(IS_ADMIN ? [{ label: "Master Data — Pengguna", desc: "Akun tim & hak akses menu", href: "/master-data/pengguna" }] : []),
   ];
 
   const formatNum = (val) => Number(val || 0).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1626,7 +1730,7 @@
     document.getElementById("brandLoaderOverlay").classList.remove("active");
   }
 
-  // --- Navbar Shortcuts & Dropdowns ---
+  // --- Navbar Shortcuts, Dropdowns & Notifications ---
   document.addEventListener("keydown", function (e) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
@@ -1653,11 +1757,78 @@
   function toggleNotifMenu() {
     document.getElementById("masterDataPopover").style.display = "none";
     const menu = document.getElementById("notifMenu");
-    menu.style.display = menu.style.display === "block" ? "none" : "block";
+    const willOpen = menu.style.display !== "block";
+    menu.style.display = willOpen ? "block" : "none";
+    if (willOpen) syncNotifications();
   }
 
-  function markAllNotificationsRead() {
-    document.getElementById("notifUnreadBadge").style.display = "none";
+  function renderNotifications(unreadCount) {
+    document.title = unreadCount > 0 ? `(${unreadCount}) ${BASE_PAGE_TITLE}` : BASE_PAGE_TITLE;
+
+    const badge = document.getElementById("notifUnreadBadge");
+    if (badge) {
+      if (unreadCount > 0) {
+        badge.style.display = "inline-flex";
+        badge.innerText = unreadCount > 9 ? "9+" : String(unreadCount);
+      } else {
+        badge.style.display = "none";
+      }
+    }
+
+    const list = document.getElementById("notifList");
+    if (!list) return;
+
+    if (!userNotifications.length) {
+      list.innerHTML = `<div class="notif-empty">Belum ada notifikasi perubahan pada pekerjaan yang di-assign ke Anda.</div>`;
+      return;
+    }
+
+    list.innerHTML = userNotifications.map(n => `
+      <div class="notif-item ${n.is_read ? "" : "unread"}" onclick="openNotificationItem(${n.notif_id})">
+        <span class="notif-status-dot"></span>
+        <div style="flex:1;">
+          <div class="notif-msg">${escapeHtml(n.message)}</div>
+          <div class="notif-time">${escapeHtml(n.created_at || "")}</div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  async function syncNotifications() {
+    try {
+      const res = await fetch("/api/board-sync", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.status === "ok") {
+        userNotifications = data.notifications || [];
+        renderNotifications(data.unread_count || 0);
+      }
+    } catch (_) {}
+  }
+
+  async function openNotificationItem(notifId) {
+    document.getElementById("notifMenu").style.display = "none";
+    try {
+      await fetch("/api/notifications/read", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ notif_id: notifId }),
+      });
+    } catch (_) {}
+    window.location.href = "/dashboard";
+  }
+
+  async function markAllNotificationsRead() {
+    try {
+      await fetch("/api/notifications/read", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      await syncNotifications();
+    } catch (_) {
+      document.getElementById("notifUnreadBadge").style.display = "none";
+    }
   }
 
   document.addEventListener("click", (e) => {
@@ -1708,13 +1879,34 @@
     document.getElementById("crumbRoot").classList.remove("muted");
   }
 
-  function showResultView() {
+  function showResultView(isSuccess) {
     uploadSection.style.display = "none";
     resultSection.style.display = "block";
-    document.getElementById("btnDownloadExcel").style.display = "inline-flex";
+
+    const btnDl = document.getElementById("btnDownloadExcel");
+    btnDl.style.display = "inline-flex";
+    btnDl.disabled = !isSuccess;
+
     document.getElementById("crumbResultSep").style.display = "inline";
     document.getElementById("crumbResultText").style.display = "inline";
     document.getElementById("crumbRoot").classList.add("muted");
+  }
+
+  function showFailedScanView(errorMsg) {
+    parsedData = null;
+
+    document.getElementById("scannedFileName").textContent = currentFile ? currentFile.name : "dokumen";
+    document.getElementById("scannedFileSize").textContent = currentFile ? formatFileSize(currentFile.size) : "-";
+
+    document.getElementById("scanDoneStatus").style.display = "none";
+    document.getElementById("scanFailStatus").style.display = "inline-flex";
+
+    document.getElementById("scanErrorText").textContent =
+      errorMsg || "Pastikan Dokumen Yang Digunakan Berbentuk .Pdf";
+    document.getElementById("scanErrorNotice").style.display = "flex";
+    document.getElementById("scanSuccessBody").style.display = "none";
+
+    showResultView(false);
   }
 
   function openOriginalPdf() {
@@ -1734,52 +1926,60 @@
     e.preventDefault();
     dropzone.classList.remove("dragover");
     if (e.dataTransfer.files.length) {
-      pdfInput.files = e.dataTransfer.files;
-      handleFileSelected();
+      applySelectedFile(e.dataTransfer.files[0]);
     }
   });
-  pdfInput.addEventListener("change", handleFileSelected);
-
-  function handleFileSelected() {
-    errorBox.style.display = "none";
+  pdfInput.addEventListener("change", () => {
     if (pdfInput.files.length > 0) {
-      currentFile = pdfInput.files[0];
-      if (currentFileUrl) URL.revokeObjectURL(currentFileUrl);
-      currentFileUrl = URL.createObjectURL(currentFile);
-
-      document.getElementById("dropzoneDefaultContent").style.display = "none";
-      document.getElementById("selectedFilePreview").style.display = "inline-flex";
-      document.getElementById("selectedFileName").textContent = currentFile.name;
-      document.getElementById("selectedFileSize").textContent = `${formatFileSize(currentFile.size)} • Siap dikonversi`;
-      dropzone.classList.add("has-file");
-      btnProcess.disabled = false;
+      applySelectedFile(pdfInput.files[0]);
     }
+  });
+
+  function applySelectedFile(file) {
+    if (!file) return;
+    currentFile = file;
+    if (currentFileUrl) URL.revokeObjectURL(currentFileUrl);
+    currentFileUrl = URL.createObjectURL(currentFile);
+
+    document.getElementById("uploadedFileName").textContent = currentFile.name;
+    document.getElementById("uploadedFileSize").textContent = formatFileSize(currentFile.size);
+    document.getElementById("uploadedFileCard").style.display = "flex";
+    btnProcess.disabled = false;
   }
 
-  btnReset.addEventListener("click", () => {
+  function resetSelectedFile() {
     pdfInput.value = "";
     currentFile = null;
     if (currentFileUrl) {
       URL.revokeObjectURL(currentFileUrl);
       currentFileUrl = null;
     }
-    document.getElementById("dropzoneDefaultContent").style.display = "block";
-    document.getElementById("selectedFilePreview").style.display = "none";
-    dropzone.classList.remove("has-file");
+    document.getElementById("uploadedFileCard").style.display = "none";
     btnProcess.disabled = true;
-    errorBox.style.display = "none";
     parsedData = null;
-  });
+  }
 
   // --- Convert PDF Preview ---
   btnProcess.addEventListener("click", async () => {
-    if (!pdfInput.files.length) return;
-    errorBox.style.display = "none";
+    if (!currentFile) return;
+
+    const isPdf = currentFile.name.toLowerCase().endsWith(".pdf") || currentFile.type === "application/pdf";
+    if (!isPdf) {
+      showFailedScanView("Pastikan Dokumen Yang Digunakan Berbentuk .Pdf");
+      return;
+    }
+
+    const maxBytes = 200 * 1024 * 1024;
+    if (currentFile.size > maxBytes) {
+      showFailedScanView("Ukuran dokumen melebihi batas maksimal 200 MB.");
+      return;
+    }
+
     btnProcess.disabled = true;
     showLoader("Memindai & Merekonsiliasi Rekening Koran...", "Mengekstrak mutasi DEBIT, KREDIT & SALDO dari PDF");
 
     const formData = new FormData();
-    formData.append("file", pdfInput.files[0]);
+    formData.append("file", currentFile);
 
     try {
       const res = await fetch("/api/buku-bank/preview", { method: "POST", body: formData });
@@ -1788,10 +1988,9 @@
 
       parsedData = data;
       renderPreview();
-      showResultView();
+      showResultView(true);
     } catch (err) {
-      errorBox.textContent = err.message;
-      errorBox.style.display = "block";
+      showFailedScanView(err.message);
     } finally {
       hideLoader();
       btnProcess.disabled = false;
@@ -1812,9 +2011,13 @@
   function renderPreview() {
     const { meta, transactions } = parsedData;
 
-    // Scanned File Strip
+    // Scanned File Strip (Success State)
     document.getElementById("scannedFileName").textContent = currentFile ? currentFile.name : "rekening_koran.pdf";
     document.getElementById("scannedFileSize").textContent = currentFile ? formatFileSize(currentFile.size) : "-";
+    document.getElementById("scanDoneStatus").style.display = "inline-flex";
+    document.getElementById("scanFailStatus").style.display = "none";
+    document.getElementById("scanErrorNotice").style.display = "none";
+    document.getElementById("scanSuccessBody").style.display = "block";
 
     // Editable Metadata Fields
     document.getElementById("metaNamaPemilik").value = meta.nama_pemilik || "";
@@ -1961,6 +2164,8 @@
       btn.disabled = false;
     }
   });
+
+  syncNotifications();
 </script>
 </body>
 </html>

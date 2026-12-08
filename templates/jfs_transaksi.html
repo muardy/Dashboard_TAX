@@ -6,7 +6,7 @@
   <title>Transaksi JFS — Operasional J&amp;T | Arthayando</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0" rel="stylesheet" />
   <style>
     :root {
@@ -25,11 +25,12 @@
 
     * {
       box-sizing: border-box;
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-family: 'Poppins', 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
 
     body {
       margin: 0;
+      padding: 0;
       background: var(--bg-page);
       color: var(--text-main);
       -webkit-font-smoothing: antialiased;
@@ -45,131 +46,139 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      vertical-align: middle;
       white-space: nowrap;
       user-select: none;
+      -webkit-font-smoothing: antialiased;
       font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 20;
     }
     .ms-fill { font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 20; }
     .ms-xs { font-size: 14px; }
-    .ms-sm { font-size: 18px; }
-    .ms-md { font-size: 22px; }
+    .ms-sm { font-size: 17px; }
+    .ms-md { font-size: 20px; }
 
     /* =========================================================
-       ENTERPRISE TWO-TIER NAVBAR (IDENTIK KONVERTER BUKU BANK)
+       TOP ENTERPRISE NAVBAR (FLOATING ROUNDED — SEJAJAR CONTAINER)
        ========================================================= */
-    .enterprise-navbar {
-      background: #ffffff;
-      border-bottom: 1px solid var(--border);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    .navbar-shell {
       position: sticky;
       top: 0;
-      z-index: 60;
-    }
-    .navbar-inner {
+      z-index: 45;
       max-width: 1360px;
       margin: 0 auto;
-      padding: 0 24px;
+      padding: 16px 24px 0;
+      background: linear-gradient(to bottom, #f3f5f9 82%, rgba(243, 245, 249, 0));
     }
+    .enterprise-navbar {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .navbar-inner {
+      padding: 0 20px;
+    }
+
     .navbar-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 20px;
-      height: 64px;
+      padding: 12px 0;
       border-bottom: 1px solid #f1f5f9;
     }
+
     .brand-group {
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
       text-decoration: none;
-      color: inherit;
       flex-shrink: 0;
     }
     .brand-logo-img {
       height: 30px;
       width: auto;
+      display: block;
       object-fit: contain;
     }
     .brand-divider {
       width: 1px;
-      height: 28px;
-      background: #e2e8f0;
+      height: 26px;
+      background: #cbd5e1;
     }
     .brand-portal-badge {
       display: flex;
       flex-direction: column;
+      line-height: 1.15;
     }
     .brand-portal-title {
       font-size: 13px;
       font-weight: 800;
       letter-spacing: 0.4px;
-      color: #1e3a8a;
-      line-height: 1.2;
+      color: #3F64D3;
     }
     .brand-portal-title span {
-      color: #16a34a;
+      color: #04A548;
     }
     .brand-portal-sub {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--text-muted);
-      line-height: 1.2;
-      margin-top: 1px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #64748b;
     }
 
-    /* Global Search */
+    /* Global Search Bar (Ctrl + K) */
     .global-search-wrapper {
       position: relative;
       flex: 1;
-      max-width: 400px;
+      max-width: 440px;
     }
     .global-search-box {
       display: flex;
       align-items: center;
-      gap: 8px;
-      height: 38px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: #f1f5f9;
+      border: 1px solid transparent;
       border-radius: 10px;
       padding: 0 12px;
-      color: #64748b;
-      transition: all 0.15s;
+      height: 40px;
+      transition: all 0.15s ease;
     }
     .global-search-box:focus-within {
       background: #ffffff;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(59, 97, 209, 0.1);
+      box-shadow: 0 0 0 3px rgba(59, 97, 209, 0.12);
+    }
+    .global-search-box svg {
+      color: #64748b;
+      flex-shrink: 0;
     }
     .global-search-input {
       border: none;
       background: transparent;
+      outline: none;
       width: 100%;
-      font-size: 12.5px;
-      font-weight: 500;
-      color: var(--text-main);
+      padding: 0 10px;
+      font-size: 13.5px;
+      color: #0f172a;
     }
     .global-search-input::placeholder {
-      color: #94a3b8;
-    }
-    .global-search-input:focus {
-      outline: none;
+      color: #64748b;
     }
     .kbd-group {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
       flex-shrink: 0;
     }
     .kbd-key {
-      font-size: 10px;
-      font-weight: 700;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 5px;
-      padding: 1px 5px;
+      background: #e2e8f0;
       color: #475569;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      line-height: 1.2;
     }
+
     .quick-search-dropdown {
       display: none;
       position: absolute;
@@ -179,39 +188,45 @@
       background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 12px;
-      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.12);
-      padding: 6px;
-      z-index: 80;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+      padding: 8px;
+      z-index: 60;
+      max-height: 340px;
+      overflow-y: auto;
     }
     .qs-section-label {
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 700;
-      color: var(--text-muted);
-      padding: 6px 10px 4px;
+      color: #94a3b8;
       text-transform: uppercase;
+      padding: 6px 10px 4px;
+      letter-spacing: 0.4px;
     }
     .qs-item {
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
       padding: 8px 10px;
       border-radius: 8px;
       text-decoration: none;
-      color: var(--text-main);
-      font-size: 12.5px;
+      color: #1e293b;
+      font-size: 13px;
       font-weight: 600;
+      cursor: pointer;
     }
     .qs-item:hover {
-      background: #f8fafc;
+      background: #eff6ff;
+      color: #1d4ed8;
     }
     .qs-item-sub {
       font-size: 11px;
-      font-weight: 400;
-      color: var(--text-muted);
+      color: #64748b;
+      font-weight: 500;
     }
 
     /* Right Utilities */
     .navbar-right {
-      display: inline-flex;
+      display: flex;
       align-items: center;
       gap: 10px;
       flex-shrink: 0;
@@ -220,92 +235,153 @@
       position: relative;
     }
     .nav-icon-btn {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: #ffffff;
-      color: #475569;
+      color: #334155;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       position: relative;
-      transition: background 0.15s;
+      transition: all 0.15s;
     }
     .nav-icon-btn:hover {
       background: #f8fafc;
+      border-color: #cbd5e1;
+      color: #0f172a;
     }
     .notif-badge {
-      display: none;
       position: absolute;
-      top: -4px;
-      right: -4px;
+      top: -5px;
+      right: -5px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 99px;
       background: #ef4444;
       color: #ffffff;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 1px 5px;
-      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffffff;
     }
+
     .notif-menu {
       display: none;
       position: absolute;
       right: 0;
       top: calc(100% + 8px);
-      width: 300px;
+      width: 360px;
+      max-width: 92vw;
       background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
-      z-index: 85;
+      border-radius: 14px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
+      z-index: 65;
       overflow: hidden;
     }
     .notif-menu-header {
-      padding: 10px 14px;
+      padding: 12px 16px;
       border-bottom: 1px solid #f1f5f9;
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
     }
     .notif-menu-title {
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0f172a;
     }
     .btn-mark-read {
       background: none;
       border: none;
-      color: var(--primary);
-      font-size: 11px;
-      font-weight: 600;
+      color: #2563eb;
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .btn-mark-read:hover {
+      background: #eff6ff;
+    }
+    .notif-list {
+      max-height: 340px;
+      overflow-y: auto;
+    }
+    .notif-item {
+      padding: 12px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: background 0.15s;
+    }
+    .notif-item:hover {
+      background: #f8fafc;
+    }
+    .notif-item.unread {
+      background: #eff6ff;
+    }
+    .notif-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+      background: transparent;
+    }
+    .notif-item.unread .notif-status-dot {
+      background: #2563eb;
+    }
+    .notif-msg {
+      font-size: 13px;
+      color: #1e293b;
+      line-height: 1.4;
+      font-weight: 500;
+    }
+    .notif-item.unread .notif-msg {
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .notif-time {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 4px;
     }
     .notif-empty {
-      padding: 20px;
+      padding: 28px 16px;
       text-align: center;
-      font-size: 12px;
-      color: var(--text-muted);
+      color: #94a3b8;
+      font-size: 13px;
     }
 
     .user-profile-pill {
-      display: inline-flex;
+      display: flex;
       align-items: center;
       gap: 10px;
-      height: 42px;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 4px 10px 4px 6px;
       background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px 10px 5px 8px;
+      text-align: left;
     }
     .user-hex-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
       background: #dbeafe;
       color: #1d4ed8;
-      font-weight: 800;
       font-size: 13px;
-      display: inline-flex;
+      font-weight: 800;
+      display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
@@ -313,79 +389,107 @@
     .user-meta-text {
       display: flex;
       flex-direction: column;
-      line-height: 1.25;
+      max-width: 175px;
     }
     .user-role-line {
-      font-size: 10px;
-      font-weight: 500;
-      color: var(--text-muted);
+      font-size: 10.5px;
+      color: #64748b;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .user-name-line {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f172a;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .btn-quick-logout {
-      color: #ef4444;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 28px;
-      height: 28px;
-      border-radius: 7px;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      color: #ef4444;
       text-decoration: none;
       transition: background 0.15s;
+      flex-shrink: 0;
     }
     .btn-quick-logout:hover {
       background: #fef2f2;
     }
 
-    /* Tier 2 Menu Bar */
+    /* Tier 2: Evenly Spaced Navigation Menu Bar (4 Tabs) */
     .navbar-menu-bar {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 28px;
-      height: 44px;
+      justify-content: space-between;
+      width: 100%;
+      gap: 8px;
       overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .navbar-menu-bar::-webkit-scrollbar {
+      display: none;
     }
     .menu-link {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      height: 100%;
-      padding: 0 4px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-sub);
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 12px;
       text-decoration: none;
-      background: none;
-      border: none;
-      border-bottom: 2.5px solid transparent;
-      cursor: pointer;
+      color: #475569;
+      font-size: 13.5px;
+      font-weight: 600;
       white-space: nowrap;
-      transition: all 0.15s;
+      border-bottom: 3px solid transparent;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
     .menu-link:hover {
-      color: var(--primary);
+      color: #2563eb;
+      background: #f8fafc;
     }
     .menu-link.active {
-      color: var(--primary);
-      border-bottom-color: var(--primary);
+      color: #2563eb;
+      font-weight: 700;
+      border-bottom-color: #2563eb;
     }
-    .menu-nav-icon {
-      width: 17px;
-      height: 17px;
+    .menu-nav-img {
+      width: 19px;
+      height: 19px;
       object-fit: contain;
+      display: block;
+      flex-shrink: 0;
+    }
+    .menu-icon-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
     .nav-admin-pill {
       font-size: 10px;
       font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: #dcfce7;
-      color: #15803d;
+      color: #16a34a;
+      background: #f0fdf4;
       border: 1px solid #86efac;
+      padding: 1px 7px;
+      border-radius: 999px;
+      line-height: 1.3;
     }
 
     .master-data-popover {
@@ -395,7 +499,7 @@
       background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 12px;
-      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
       padding: 6px;
       z-index: 90;
     }
@@ -403,30 +507,27 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 9px 10px;
+      padding: 10px 12px;
       border-radius: 8px;
       text-decoration: none;
-      color: var(--text-main);
-      font-size: 12.5px;
+      color: #1e293b;
+      font-size: 13px;
       font-weight: 600;
+      transition: background 0.15s;
     }
     .md-item:hover {
-      background: #f8fafc;
-    }
-    .menu-icon-badge {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      background: #eff6ff;
+      color: #1d4ed8;
     }
     .md-item-desc {
       display: block;
-      font-size: 10.5px;
-      font-weight: 400;
-      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 500;
+      color: #64748b;
+    }
+
+    @media (max-width: 820px) {
+      .global-search-wrapper { display: none; }
     }
 
     /* =========================================================
@@ -434,16 +535,21 @@
        ========================================================= */
     .container {
       max-width: 1360px;
-      margin: 22px auto 48px;
-      padding: 0 24px;
+      margin: 0 auto;
+      padding: 16px 24px 48px;
     }
+    @media (max-width: 640px) {
+      .navbar-shell { padding: 12px 14px 0; }
+      .container { padding: 14px 14px 36px; }
+    }
+
     .board-window {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 20px 22px;
       margin-bottom: 20px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
 
     /* Breadcrumb / Address Bar */
@@ -456,18 +562,21 @@
     .btn-back-nav {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      color: var(--text-main);
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #334155;
       border-radius: 10px;
-      padding: 7px 13px;
-      font-size: 12.5px;
+      padding: 8px 14px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s;
     }
     .btn-back-nav:hover {
-      background: #f8fafc;
+      background: #f1f5f9;
+      border-color: #94a3b8;
     }
     .address-bar {
       flex: 1;
@@ -475,15 +584,16 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      background: #f8fafc;
+      background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px 14px;
+      padding: 8px 15px;
       font-size: 13px;
+      min-height: 38px;
     }
     .crumb-link {
-      color: var(--text-muted);
-      font-weight: 500;
+      color: #94a3b8;
+      font-weight: 600;
       cursor: pointer;
     }
     .crumb-link:hover {
@@ -498,16 +608,19 @@
       cursor: pointer;
     }
     .crumb-active.muted {
-      color: var(--text-muted);
-      font-weight: 500;
+      color: #94a3b8;
+      font-weight: 600;
     }
 
     .info-tooltip-trigger {
       position: relative;
       display: inline-flex;
       align-items: center;
-      color: var(--text-muted);
+      color: var(--primary);
       cursor: pointer;
+    }
+    .crumb-active.muted .info-tooltip-trigger {
+      color: #94a3b8;
     }
     .info-popover {
       display: none;
@@ -515,6 +628,7 @@
       top: calc(100% + 8px);
       left: 0;
       width: 340px;
+      max-width: 85vw;
       background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -533,10 +647,11 @@
 
     .more-menu-wrap {
       position: relative;
+      flex-shrink: 0;
     }
     .btn-more-dots {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: #ffffff;
@@ -545,16 +660,18 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      transition: all 0.15s;
     }
     .btn-more-dots:hover {
       background: #f8fafc;
+      border-color: #cbd5e1;
     }
     .more-popover {
       display: none;
       position: absolute;
       right: 0;
       top: calc(100% + 6px);
-      width: 185px;
+      width: 195px;
       background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -848,6 +965,7 @@
     }
     .input-status-icon.ok { display: inline-flex; color: var(--green); }
     .input-status-icon.err { display: inline-flex; color: var(--red); }
+    .input-status-icon.wait { display: inline-flex; color: #94a3b8; }
 
     .payment-panel-box {
       background: #f8fafc;
@@ -956,6 +1074,41 @@
     }
     .btn-secondary:hover {
       background: #f8fafc;
+    }
+
+    /* =========================================================
+       INLINE COLLECTIVE PAYMENT VIEW (SESUAI DESAIN)
+       ========================================================= */
+    .collective-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+    @media (max-width: 640px) {
+      .collective-kpi-grid { grid-template-columns: 1fr; }
+    }
+    .collective-kpi-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 92px;
+    }
+    .collective-kpi-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .collective-kpi-val {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
     }
 
     /* =========================================================
@@ -1071,7 +1224,7 @@
     table.jfs-table thead th {
       background: #f8fafc;
       color: var(--text-sub);
-      font-weight: 600;
+      font-weight: 700;
       font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.3px;
@@ -1096,13 +1249,14 @@
       height: 15px;
       accent-color: var(--primary);
       cursor: pointer;
+      margin: 0;
     }
     .row-cb:disabled { opacity: 0.35; cursor: not-allowed; }
 
     .row-act-group {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
     }
     .act-icon-btn {
       background: none;
@@ -1114,29 +1268,26 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      transition: all 0.15s;
     }
-    .act-icon-btn:hover { background: #eff6ff; color: #2563eb; }
+    .act-icon-btn:hover:not(:disabled) { background: #eff6ff; color: #2563eb; }
+    .act-icon-btn:disabled { opacity: 0.35; cursor: default; }
     .act-icon-btn.del { color: #ef4444; }
     .act-icon-btn.del:hover { background: #fef2f2; color: var(--red); }
 
-    .status-pill {
+    .file-cell-inline {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 92px;
+      max-width: 125px;
     }
-    .status-pill.lunas {
-      background: #dcfce7;
-      color: #15803d;
-      border: 1px solid #86efac;
-    }
-    .status-pill.tempo {
-      background: #fef3c7;
-      color: #b45309;
-      border: 1px solid #fde68a;
+    .file-cell-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #475569;
     }
 
     .table-footer-bar {
@@ -1196,7 +1347,7 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       width: 100%;
-      max-width: 780px;
+      max-width: 720px;
       max-height: 90vh;
       display: flex;
       flex-direction: column;
@@ -1228,6 +1379,26 @@
       display: flex;
       justify-content: flex-end;
       gap: 10px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .status-pill.lunas {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+    }
+    .status-pill.tempo {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fde68a;
     }
 
     .toast-banner {
@@ -1298,126 +1469,173 @@
 <body>
 
   <!-- =========================================================
-       ENTERPRISE TWO-TIER NAVBAR (IDENTIK KONVERTER BUKU BANK)
+       ENTERPRISE TWO-TIER NAVBAR (FLOATING ROUNDED — SEJAJAR CONTAINER)
        ========================================================= -->
-  <header class="enterprise-navbar">
-    <div class="navbar-inner">
-      <div class="navbar-top">
-        <a href="/dashboard" class="brand-group" title="Kembali ke Board Utama">
-          <img
-            src="{{ url_for('static', filename='img/arthayando-logo.png') }}"
-            alt="Arthayando x J&T Cargo"
-            class="brand-logo-img"
-            onerror="this.style.display='none'; document.getElementById('arthayandoSvgFallback').style.display='inline-flex';"
-          />
-          <span id="arthayandoSvgFallback" style="display:none; align-items:center; gap:6px; font-weight:800; font-size:18px; color:#3b61d1;">
-            Arthayando <span style="color:#16a34a;">x J&amp;T Cargo</span>
-          </span>
-          <span class="brand-divider"></span>
-          <div class="brand-portal-badge">
-            <span class="brand-portal-title">TAX &amp; <span>WORKSPACE</span></span>
-            <span class="brand-portal-sub">Portal Internal Terintegrasi</span>
-          </div>
-        </a>
-
-        <!-- Global Search (Ctrl + K) -->
-        <div class="global-search-wrapper" id="globalSearchWrapper">
-          <div class="global-search-box">
-            <span class="material-symbols-rounded ms-sm">search</span>
-            <input
-              type="text"
-              id="globalQuickSearch"
-              class="global-search-input"
-              placeholder="Cari layanan atau lainnya..."
-              autocomplete="off"
-              oninput="handleGlobalSearch(this.value)"
-              onfocus="handleGlobalSearch(this.value)"
+  <div class="navbar-shell">
+    <header class="enterprise-navbar">
+      <div class="navbar-inner">
+        <!-- TIER 1: LOGO + PORTAL TITLE + GLOBAL SEARCH + NOTIF BELL + ACCOUNT PILL -->
+        <div class="navbar-top">
+          <a href="/dashboard" class="brand-group" title="Kembali ke Board Utama">
+            <img
+              src="{{ url_for('static', filename='img/arthayando-logo.png') }}"
+              alt="Arthayando"
+              class="brand-logo-img"
+              onerror="this.style.display='none'; document.getElementById('arthayandoSvgFallback').style.display='inline-flex';"
             />
-            <span class="kbd-group">
-              <span class="kbd-key">Ctrl</span>
-              <span class="kbd-key">K</span>
+            <span id="arthayandoSvgFallback" style="display:none; align-items:center; gap:4px;">
+              <svg width="168" height="32" viewBox="0 0 280 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="arthaGrad" x1="2" y1="46" x2="26" y2="20" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#6EE7B7"/>
+                    <stop offset="100%" stop-color="#3B61D1"/>
+                  </linearGradient>
+                </defs>
+                <path d="M2 46L9 31H17L10 46H2Z" fill="#6EE7B7"/>
+                <path d="M12 22H20L32 46H24L12 22Z" fill="url(#arthaGrad)"/>
+                <path d="M21 8H29L48 46H40L21 8Z" fill="#3B61D1"/>
+                <text x="53" y="42" fill="#3B61D1" font-family="'Poppins', 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="35" letter-spacing="-0.8">rthayando</text>
+              </svg>
             </span>
-          </div>
-          <div class="quick-search-dropdown" id="quickSearchDropdown"></div>
-        </div>
 
-        <!-- Right Utilities -->
-        <div class="navbar-right">
-          <div class="notif-dropdown-wrap" id="notifDropdownWrap">
-            <button type="button" class="nav-icon-btn" title="Notifikasi Tugas" onclick="toggleNotifMenu()">
-              <span class="material-symbols-rounded ms-sm">notifications</span>
-              <span class="notif-badge" id="notifUnreadBadge">0</span>
-            </button>
-            <div class="notif-menu" id="notifMenu">
-              <div class="notif-menu-header">
-                <span class="notif-menu-title">Notifikasi Pekerjaan</span>
-                <button type="button" class="btn-mark-read" onclick="markAllNotificationsRead()">Tandai dibaca</button>
+            <span class="brand-divider"></span>
+
+            <div class="brand-portal-badge">
+              <span class="brand-portal-title">TAX &amp; <span>WORKSPACE</span></span>
+              <span class="brand-portal-sub">Portal Internal Terintegrasi</span>
+            </div>
+          </a>
+
+          <!-- Global Search Bar (Ctrl + K) -->
+          <div class="global-search-wrapper" id="globalSearchWrapper">
+            <div class="global-search-box">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                type="text"
+                id="globalQuickSearch"
+                class="global-search-input"
+                placeholder="Cari layanan atau lainnya..."
+                autocomplete="off"
+                oninput="handleGlobalSearch(this.value)"
+                onfocus="handleGlobalSearch(this.value)"
+              />
+              <span class="kbd-group">
+                <span class="kbd-key">Ctrl</span>
+                <span class="kbd-key">K</span>
+              </span>
+            </div>
+            <div class="quick-search-dropdown" id="quickSearchDropdown"></div>
+          </div>
+
+          <!-- Right Utilities -->
+          <div class="navbar-right">
+            <div class="notif-dropdown-wrap" id="notifDropdownWrap">
+              <button type="button" class="nav-icon-btn" id="notifBellBtn" title="Notifikasi Tugas Anda" onclick="toggleNotifMenu()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <span class="notif-badge" id="notifUnreadBadge">0</span>
+              </button>
+
+              <div class="notif-menu" id="notifMenu">
+                <div class="notif-menu-header">
+                  <span class="notif-menu-title">🔔 Notifikasi Pekerjaan</span>
+                  <button type="button" class="btn-mark-read" onclick="markAllNotificationsRead()">Tandai semua dibaca</button>
+                </div>
+                <div class="notif-list" id="notifList">
+                  <div class="notif-empty">Belum ada notifikasi pekerjaan.</div>
+                </div>
               </div>
-              <div class="notif-empty">Belum ada notifikasi pekerjaan.</div>
             </div>
-          </div>
 
-          <div class="user-profile-pill">
-            <div class="user-hex-icon">{{ (user.nama[0] if user and user.nama else 'A') | upper }}</div>
-            <div class="user-meta-text">
-              <span class="user-role-line">{{ user.role if user else 'Admin' }} • {{ user.email if user else '' }}</span>
-              <span class="user-name-line">{{ user.nama if user else 'Admin' }}</span>
+            <div class="user-profile-pill">
+              <div class="user-hex-icon">
+                {{ (user.nama[0] if user and user.nama else 'U') | upper }}
+              </div>
+              <div class="user-meta-text">
+                <span class="user-role-line">{{ user.role if user else 'User' }} • {{ user.email if user else '' }}</span>
+                <span class="user-name-line">{{ user.nama if user else 'User' }}</span>
+              </div>
+              <a href="/logout" class="btn-quick-logout" title="Logout / Keluar">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                  <polyline points="16 17 21 12 16 7"></polyline>
+                  <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+              </a>
             </div>
-            <a href="/logout" class="btn-quick-logout" title="Logout / Keluar">
-              <span class="material-symbols-rounded ms-sm">logout</span>
-            </a>
           </div>
         </div>
+
+        <!-- TIER 2: HORIZONTAL NAVIGATION MENU LINKS (4 TAB UTAMA) -->
+        <nav class="navbar-menu-bar" aria-label="Menu Utama">
+          <a href="/dashboard" class="menu-link">
+            <img src="{{ url_for('static', filename='img/icons=board.png') }}" alt="" class="menu-nav-img" onerror="this.style.display='none'" />
+            <span>Board Pekerjaan</span>
+          </a>
+
+          <a href="/buku-bank" class="menu-link">
+            <img src="{{ url_for('static', filename='img/icons=convert.png') }}" alt="" class="menu-nav-img" onerror="this.style.display='none'" />
+            <span>Konverter Buku Bank</span>
+          </a>
+
+          <a href="/jfs-transaksi" class="menu-link active">
+            <img src="{{ url_for('static', filename='img/icons=transaction.png') }}" alt="" class="menu-nav-img" onerror="this.style.display='none'" />
+            <span>Operasional J&amp;T</span>
+          </a>
+
+          <button type="button" class="menu-link" id="masterDataMenuBtn" onclick="toggleMasterDataMenu(event)">
+            <img src="{{ url_for('static', filename='img/icons=database.png') }}" alt="" class="menu-nav-img" onerror="this.style.display='none'" />
+            <span>Master Data</span>
+            <span class="nav-admin-pill">{{ user.role if user else 'User' }}</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+        </nav>
       </div>
+    </header>
+  </div>
 
-      <!-- TIER 2: NAVIGATION MENU BAR -->
-      <nav class="navbar-menu-bar" aria-label="Menu Utama">
-        <a href="/dashboard" class="menu-link">
-          <img src="{{ url_for('static', filename='img/icons=board.png') }}" alt="" class="menu-nav-icon" onerror="this.style.display='none'" />
-          <span>Board Pekerjaan</span>
-        </a>
-        <a href="/buku-bank" class="menu-link">
-          <img src="{{ url_for('static', filename='img/icons=convert.png') }}" alt="" class="menu-nav-icon" onerror="this.style.display='none'" />
-          <span>Konverter Buku Bank</span>
-        </a>
-        <a href="/kalkulator-pph21" class="menu-link">
-          <img src="{{ url_for('static', filename='img/icons=calculate.png') }}" alt="" class="menu-nav-icon" onerror="this.style.display='none'" />
-          <span>Kalkulator PPh 21</span>
-        </a>
-        <a href="/jfs-transaksi" class="menu-link active">
-          <img src="{{ url_for('static', filename='img/icons=transaction.png') }}" alt="" class="menu-nav-icon" onerror="this.style.display='none'" />
-          <span>Operasional J&amp;T</span>
-        </a>
-        <button type="button" class="menu-link" id="masterDataMenuBtn" onclick="toggleMasterDataMenu(event)">
-          <img src="{{ url_for('static', filename='img/icons=database.png') }}" alt="" class="menu-nav-icon" onerror="this.style.display='none'" />
-          <span>Master Data</span>
-          <span class="nav-admin-pill">{{ user.role if user else 'Admin' }}</span>
-          <span class="material-symbols-rounded ms-xs">expand_more</span>
-        </button>
-      </nav>
-    </div>
-  </header>
-
-  <!-- Dropdown Master Data -->
+  <!-- Dropdown Master Data (Perusahaan + Pengguna Khusus Admin) -->
   <div class="master-data-popover" id="masterDataPopover">
     <a href="/master-data/perusahaan" class="md-item">
       <span class="menu-icon-badge" style="background:#eff6ff; color:#2563eb;">
-        <span class="material-symbols-rounded ms-sm">apartment</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
+          <path d="M9 22v-4h6v4"></path>
+          <path d="M8 6h.01"></path><path d="M16 6h.01"></path><path d="M12 6h.01"></path>
+          <path d="M12 10h.01"></path><path d="M12 14h.01"></path>
+          <path d="M16 10h.01"></path><path d="M16 14h.01"></path>
+          <path d="M8 10h.01"></path><path d="M8 14h.01"></path>
+        </svg>
       </span>
       <div>
         <span>Perusahaan</span>
         <span class="md-item-desc">Database klien &amp; masa kontrak</span>
       </div>
     </a>
+
+    {% if user and (user.role | lower) == 'admin' %}
     <a href="/master-data/pengguna" class="md-item">
       <span class="menu-icon-badge" style="background:#dcfce7; color:#16a34a;">
-        <span class="material-symbols-rounded ms-sm">group</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
       </span>
       <div>
         <span>Pengguna</span>
         <span class="md-item-desc">Akun tim &amp; hak akses menu</span>
       </div>
     </a>
+    {% endif %}
   </div>
 
   <!-- =========================================================
@@ -1428,7 +1646,7 @@
     <!-- CARD 1: FORM INPUT / DETAIL / EDIT TRANSAKSI JFS -->
     <div class="board-window" id="formCardWindow">
       <div class="board-toolbar">
-        <button type="button" class="btn-back-nav" id="btnFormBack" style="display:none;" onclick="resetToCreateMode()">
+        <button type="button" class="btn-back-nav" id="btnFormBack" onclick="handleTopBackButton()">
           <span class="material-symbols-rounded ms-sm">arrow_back</span>
           <span>Kembali</span>
         </button>
@@ -1443,7 +1661,7 @@
               <div class="info-popover">
                 <div style="font-weight:700; color:#0f172a; margin-bottom:4px;">Buku Kas &amp; Mutasi Dompet JFS (J&amp;T Cargo)</div>
                 <div>
-                  Catat seluruh transaksi masuk (<b>Debit</b>) dan keluar (<b>Kredit</b>) dompet JFS. Khusus transaksi <b>Penjualan</b>, sistem menghitung otomatis Jumlah Resi, Perkiraan Omzet (5/3 Kredit), Perkiraan Pendapatan, Jumlah Tagihan, serta status pelunasan individual maupun kolektif.
+                  Catat seluruh transaksi masuk (<b>Debit</b>) dan keluar (<b>Kredit</b>) dompet JFS. Khusus transaksi <b>Penjualan</b>, sistem menghitung otomatis Jumlah Resi (Ongkir + Penambahan Ongkir + Asuransi), Perkiraan Omzet (5/3 Kredit), Perkiraan Pendapatan, Jumlah Tagihan, serta status pelunasan individual maupun kolektif.
                 </div>
                 <div style="margin-top:8px; padding-top:8px; border-top:1px solid #f1f5f9; display:flex; align-items:center; justify-content:space-between;">
                   <span id="gdriveStatusHint" style="font-size:11px; color:#64748b;">Sinkronisasi Google Sheets aktif</span>
@@ -1460,16 +1678,24 @@
           <span id="crumbEditTitle" style="display:none; color:#3b61d1; font-weight:700;">Edit Transaksi</span>
         </div>
 
-        <div class="more-menu-wrap" id="moreMenuWrap" style="display:none;">
-          <button type="button" class="btn-more-dots" onclick="toggleMoreMenu(event)" title="Opsi Transaksi">
+        <div class="more-menu-wrap" id="moreMenuWrap">
+          <button type="button" class="btn-more-dots" onclick="toggleMoreMenu(event)" title="Opsi Lainnya">
             <span class="material-symbols-rounded ms-md">more_vert</span>
           </button>
           <div class="more-popover" id="morePopover">
-            <button type="button" class="more-item" id="btnMoreEdit" onclick="switchDetailToEdit()">
+            <button type="button" class="more-item" id="btnMoreReset" onclick="document.getElementById('morePopover').style.display='none'; resetToCreateMode();">
+              <span class="material-symbols-rounded ms-sm">restart_alt</span>
+              <span>Bersihkan Form</span>
+            </button>
+            <button type="button" class="more-item" id="btnMoreRefresh" onclick="document.getElementById('morePopover').style.display='none'; loadMonthData(true);">
+              <span class="material-symbols-rounded ms-sm">refresh</span>
+              <span>Muat Ulang Data</span>
+            </button>
+            <button type="button" class="more-item" id="btnMoreEdit" style="display:none;" onclick="switchDetailToEdit()">
               <span class="material-symbols-rounded ms-sm">edit</span>
               <span>Edit Transaksi</span>
             </button>
-            <button type="button" class="more-item danger" onclick="deleteCurrentRow()">
+            <button type="button" class="more-item danger" id="btnMoreDelete" style="display:none;" onclick="deleteCurrentRow()">
               <span class="material-symbols-rounded ms-sm">delete</span>
               <span>Hapus Transaksi</span>
             </button>
@@ -1607,7 +1833,7 @@
           <div class="form-kpi-card">
             <div class="form-kpi-label">
               <span>Jumlah Tagihan</span>
-              <span class="material-symbols-rounded ms-xs" style="color:#64748b;" title="Jumlah Resi + Penambahan Ongkir - Diskon Ongkir + Biaya Pengemasan">info</span>
+              <span class="material-symbols-rounded ms-xs" style="color:#64748b;" title="Jumlah Resi - Diskon Ongkir + Biaya Pengemasan">info</span>
             </div>
             <div class="form-kpi-val" id="kpiFormTagihan">-</div>
             <div class="tagihan-status-row" id="kpiTagihanStatus">
@@ -1682,7 +1908,7 @@
             <span class="material-symbols-rounded ms-sm" style="color:#475569;">info</span>
             <span id="collectiveStripText">
               Pembayaran Dilakukan Berbarengan Dengan Pembayaran Transaksi Penjualan Lainnya? Klik
-              <button type="button" class="collective-link" onclick="openCollectiveModal()">Konfirmasi Pembayaran Kolektif</button>
+              <button type="button" class="collective-link" onclick="openCollectiveView()">Konfirmasi Pembayaran Kolektif</button>
             </span>
           </div>
         </div>
@@ -1702,10 +1928,166 @@
       </form>
     </div>
 
-    <!-- CARD 2: REKAP 10 KPI & TABEL TRANSAKSI JFS (DISEMBUNYIKAN SAAT MODE EDIT) -->
+    <!-- CARD 1B: TAMPILAN KONFIRMASI PEMBAYARAN KOLEKTIF (INLINE SESUAI DESAIN) -->
+    <div class="board-window" id="collectiveCardWindow" style="display:none;">
+      <div class="board-toolbar">
+        <button type="button" class="btn-back-nav" onclick="closeCollectiveView()">
+          <span class="material-symbols-rounded ms-sm">arrow_back</span>
+          <span>Kembali</span>
+        </button>
+
+        <div class="address-bar">
+          <span class="crumb-link" onclick="closeCollectiveView()">Operasional J&amp;T</span>
+          <span style="color:#94a3b8;">›</span>
+          <span class="crumb-active muted" onclick="closeCollectiveView()">
+            <span>Transaksi JFS</span>
+            <span class="info-tooltip-trigger" onclick="event.stopPropagation(); this.classList.toggle('open');">
+              <span class="material-symbols-rounded ms-sm">info</span>
+              <div class="info-popover">
+                <div style="font-weight:700; color:#0f172a; margin-bottom:4px;">Konfirmasi Pembayaran Kolektif</div>
+                <div>Gabungkan pelunasan beberapa transaksi penjualan sekaligus dalam satu bukti transfer atau pembayaran tunai.</div>
+              </div>
+            </span>
+          </span>
+          <span style="color:#94a3b8;">›</span>
+          <span id="colBreadcrumbTitle" style="color:#3b61d1; font-weight:700;">Konfirmasi Pembayaran Kolektif</span>
+        </div>
+
+        <button type="button" class="btn-primary" id="btnOpenPickerModal" onclick="openCollectivePickerModal()">
+          <span class="material-symbols-rounded ms-md">add</span>
+          <span>Tambah Transaksi</span>
+        </button>
+      </div>
+
+      <!-- Tabel Transaksi Terpilih untuk Pembayaran Kolektif -->
+      <div class="table-wrap">
+        <table class="jfs-table">
+          <thead>
+            <tr>
+              <th style="width: 112px;">
+                <div class="row-act-group">
+                  <input type="checkbox" id="chkColSelectAll" class="row-cb" checked title="Pilih semua" onchange="toggleAllCollectiveTable(this.checked)" />
+                  <button type="button" class="act-icon-btn" title="Refresh Daftar" onclick="renderCollectiveTable()">
+                    <span class="material-symbols-rounded ms-sm">refresh</span>
+                  </button>
+                  <button type="button" class="act-icon-btn" id="btnColBulkRemove" title="Hapus Terpilih dari Daftar" onclick="removeCheckedFromCollective()">
+                    <span class="material-symbols-rounded ms-sm">close</span>
+                  </button>
+                </div>
+              </th>
+              <th style="width: 52px;">NO</th>
+              <th style="width: 72px;">TGL</th>
+              <th style="min-width: 235px;">KETERANGAN TRANSAKSI</th>
+              <th style="width: 120px;">ONGKOS KIRIM</th>
+              <th style="width: 135px;">PENAMBAHAN ONGKIR</th>
+              <th style="width: 115px;">DISKON ONGKIR</th>
+              <th style="width: 105px;">ASURANSI</th>
+              <th style="width: 120px;">JUMLAH RESI</th>
+              <th style="width: 135px;">BIAYA PENGEMASAN</th>
+              <th style="width: 135px;">JUMLAH TAGIHAN</th>
+              <th style="width: 125px;">GAMBAR BARANG</th>
+            </tr>
+          </thead>
+          <tbody id="collectiveTableBody">
+            <tr>
+              <td colspan="12" style="text-align:center; color:#94a3b8; padding:26px;">Belum ada transaksi penjualan dipilih. Klik "+ Tambah Transaksi" untuk memilih.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 2 KPI Summary Cards (Total Transaksi & Total Tagihan) -->
+      <div class="collective-kpi-grid">
+        <div class="collective-kpi-card">
+          <div class="collective-kpi-label">Total Transaksi</div>
+          <div class="collective-kpi-val" id="colViewCount">0</div>
+        </div>
+
+        <div class="collective-kpi-card">
+          <div class="collective-kpi-label">Total Tagihan</div>
+          <div class="collective-kpi-val" id="colViewTotalTagihan">Rp0</div>
+          <div class="tagihan-status-row" id="colTagihanStatus">
+            <span class="material-symbols-rounded ms-fill ms-xs">help</span>
+            <span>Menunggu Input</span>
+            <span class="tagihan-diff-text">• Selisih 0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-Column Form Input Pembayaran Kolektif -->
+      <div id="colInputFieldsWrap">
+        <div class="payment-grid-5" style="margin-bottom: 0;">
+          <div class="f-group">
+            <label class="f-label" for="colTanggalBayar">Tanggal Pembayaran <span class="req">*</span></label>
+            <input type="date" id="colTanggalBayar" class="f-input" oninput="validateCollectiveForm()" onchange="validateCollectiveForm()" />
+          </div>
+
+          <div class="f-group">
+            <label class="f-label" for="colMetodeBayar">Metode Pembayaran <span class="req">*</span></label>
+            <select id="colMetodeBayar" class="f-select" onchange="validateCollectiveForm()">
+              <option value="">Pilih metode pembayaran</option>
+              <option value="Transfer BCA">Transfer BCA</option>
+              <option value="Transfer BRI">Transfer BRI</option>
+              <option value="Transfer Mandiri">Transfer Mandiri</option>
+              <option value="Kas Tunai">Kas Tunai</option>
+              <option value="QRIS">QRIS</option>
+            </select>
+          </div>
+
+          <div class="f-group">
+            <label class="f-label" for="colJumlahBayar">Jumlah Pembayaran <span class="req">*</span></label>
+            <div class="input-status-wrap">
+              <input type="text" id="colJumlahBayar" class="f-input num-input" placeholder="Contoh: 120.000" />
+              <span class="input-status-icon wait" id="colPayMatchIcon">
+                <span class="material-symbols-rounded ms-fill ms-sm">help</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="f-group">
+            <label class="f-label" for="colCatatanBayar">Catatan Tambahan <span class="req">*</span></label>
+            <input type="text" id="colCatatanBayar" class="f-input" placeholder="Contoh: a.n. Muardy" oninput="validateCollectiveForm()" />
+          </div>
+
+          <div class="f-group">
+            <label class="f-label">Bukti Pembayaran(.jpg, .png)</label>
+            <input type="file" id="colBuktiFile" accept="image/jpeg,image/png,image/*,.pdf" hidden />
+            <div class="file-upload-row">
+              <div id="colBuktiDrop" class="file-drop-mini" onclick="triggerFilePick('colBuktiFile')">
+                <span class="klik-link">Klik</span><span>/ tarik file ke sini</span>
+              </div>
+              <div id="colBuktiChip" class="file-chip-box">
+                <span class="file-chip-name" id="colBuktiName">-</span>
+                <button type="button" class="btn-clear-file" id="btnClearColBukti" onclick="clearColFile()" title="Hapus file">
+                  <span class="material-symbols-rounded ms-xs">close</span>
+                </button>
+              </div>
+              <button type="button" class="btn-file-eye" id="btnViewColBukti" onclick="previewColFile()" title="Lihat Bukti Pembayaran">
+                <span class="material-symbols-rounded ms-sm">visibility</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Bar -->
+      <div class="form-footer-bar" id="colFooterBar">
+        <div class="form-helper-note">
+          <span class="material-symbols-rounded ms-sm" style="color:#64748b;">info</span>
+          <span>Klik Simpan Untuk Menyimpan Konfirmasi Pembayaran</span>
+        </div>
+
+        <div class="form-btn-group">
+          <button type="button" class="btn-secondary" onclick="closeCollectiveView()">Batal</button>
+          <button type="button" class="btn-primary" id="btnSubmitCollective" disabled onclick="submitCollectivePayment()">Konfirmasi Pembayaran</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 2: REKAP 10 KPI & TABEL TRANSAKSI JFS -->
     <div class="board-window" id="ledgerCardWindow">
       <div class="ledger-toolbar">
-        <button type="button" class="btn-primary" id="btnCollectiveTop" disabled onclick="openCollectiveModal(true)">
+        <button type="button" class="btn-primary" id="btnCollectiveTop" disabled onclick="openCollectiveView(true)">
           Konfirmasi Pembayaran Kolektif
         </button>
 
@@ -1787,30 +2169,46 @@
         </div>
       </div>
 
-      <!-- TABEL TRANSAKSI -->
+      <!-- TABEL TRANSAKSI (KOLOM SESUAI DESAIN) -->
       <div class="table-wrap">
         <table class="jfs-table">
           <thead>
             <tr>
-              <th style="width: 38px; text-align:center;">
-                <input type="checkbox" id="chkSelectAllSales" class="row-cb" title="Pilih semua transaksi penjualan belum lunas" onchange="toggleSelectAllSales(this.checked)" />
+              <th style="width: 132px;">
+                <div class="row-act-group">
+                  <input type="checkbox" id="chkSelectAllRows" class="row-cb" title="Pilih semua transaksi di halaman ini" onchange="toggleSelectAllRows(this.checked)" />
+                  <button type="button" class="act-icon-btn" title="Refresh Data" onclick="loadMonthData(true)">
+                    <span class="material-symbols-rounded ms-sm">refresh</span>
+                  </button>
+                  <button type="button" class="act-icon-btn" title="Export CSV" onclick="exportJfsCsv()">
+                    <span class="material-symbols-rounded ms-sm">download</span>
+                  </button>
+                  <button type="button" class="act-icon-btn del" title="Hapus Transaksi Terpilih" onclick="bulkDeleteSelectedTx()">
+                    <span class="material-symbols-rounded ms-sm">delete</span>
+                  </button>
+                </div>
               </th>
-              <th style="width: 112px;">AKSI</th>
-              <th style="width: 52px;">NO</th>
-              <th style="width: 72px;">TGL</th>
+              <th style="width: 48px;">NO</th>
+              <th style="width: 68px;">TGL</th>
               <th style="min-width: 240px;">KETERANGAN TRANSAKSI</th>
-              <th style="width: 120px;">DEBIT</th>
-              <th style="width: 120px;">KREDIT</th>
-              <th style="width: 135px;">SALDO</th>
-              <th style="width: 135px;">PERKIRAAN OMZET</th>
+              <th style="width: 115px;">DEBIT</th>
+              <th style="width: 115px;">KREDIT</th>
+              <th style="width: 130px;">SALDO</th>
+              <th style="width: 130px;">PERKIRAAN OMZET</th>
               <th style="width: 145px;">PERKIRAAN PENDAPATAN</th>
-              <th style="width: 135px;">JUMLAH TAGIHAN</th>
-              <th style="width: 125px;">STATUS BAYAR</th>
+              <th style="width: 120px;">JUMLAH RESI</th>
+              <th style="width: 130px;">JUMLAH TAGIHAN</th>
+              <th style="width: 125px;">GAMBAR BARANG</th>
+              <th style="width: 95px;">TGL PEMB.</th>
+              <th style="width: 125px;">METODE PEMB.</th>
+              <th style="width: 130px;">JUMLAH PEMB.</th>
+              <th style="min-width: 140px;">CATATAN TAMBAHAN</th>
+              <th style="width: 125px;">BUKTI PEMB.</th>
             </tr>
           </thead>
           <tbody id="jfsTableBody">
             <tr>
-              <td colspan="12" style="text-align:center; color:#94a3b8; padding:30px;">Memuat data transaksi JFS...</td>
+              <td colspan="17" style="text-align:center; color:#94a3b8; padding:30px;">Memuat data transaksi JFS...</td>
             </tr>
           </tbody>
         </table>
@@ -1824,85 +2222,42 @@
   </div>
 
   <!-- =========================================================
-       MODAL 1: KONFIRMASI PEMBAYARAN KOLEKTIF
+       MODAL 1: PILIH TRANSAKSI PENJUALAN UNTUK KOLEKTIF
        ========================================================= -->
-  <div class="modal-backdrop" id="collectiveModal">
+  <div class="modal-backdrop" id="collectivePickerModal">
     <div class="modal-card">
       <div class="modal-header">
-        <div class="modal-title" id="collectiveModalTitle">Konfirmasi Pembayaran Kolektif</div>
-        <button type="button" class="modal-close-btn" onclick="closeCollectiveModal()">
+        <div class="modal-title">Pilih Transaksi Penjualan untuk Pembayaran Kolektif</div>
+        <button type="button" class="modal-close-btn" onclick="closeCollectivePickerModal()">
           <span class="material-symbols-rounded ms-md">close</span>
         </button>
       </div>
 
       <div class="modal-body">
-        <p style="font-size:12px; color:#64748b; margin:0 0 14px 0;" id="collectiveModalDesc">
-          Pilih transaksi penjualan yang dibayarkan secara bersamaan oleh customer, lalu lengkapi detail pembayarannya.
+        <p style="font-size:12px; color:#64748b; margin:0 0 14px 0;">
+          Centang transaksi penjualan yang dibayarkan bersamaan oleh customer pada periode bulan ini.
         </p>
 
-        <div class="table-wrap" style="max-height:240px; overflow-y:auto; margin-bottom:16px;">
+        <div class="table-wrap" style="max-height:320px; overflow-y:auto;">
           <table class="jfs-table">
             <thead>
               <tr>
-                <th style="width:38px; text-align:center;">PILIH</th>
+                <th style="width:42px; text-align:center;">PILIH</th>
                 <th>TGL</th>
-                <th>CUSTOMER / RESI</th>
-                <th>TAGIHAN</th>
+                <th>KETERANGAN TRANSAKSI</th>
+                <th>JUMLAH RESI</th>
+                <th>JUMLAH TAGIHAN</th>
                 <th>STATUS</th>
               </tr>
             </thead>
-            <tbody id="collectiveCandidatesBody"></tbody>
+            <tbody id="collectivePickerBody"></tbody>
           </table>
-        </div>
-
-        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <div>
-            <div style="font-size:11px; color:#64748b;">Total Transaksi Dipilih</div>
-            <div style="font-size:16px; font-weight:700; color:#0f172a;" id="colSelectedCount">0 Transaksi</div>
-          </div>
-          <div style="text-align:right;">
-            <div style="font-size:11px; color:#64748b;">Total Tagihan Gabungan</div>
-            <div style="font-size:17px; font-weight:700; color:#3b61d1;" id="colSelectedTotal">Rp 0</div>
-          </div>
-        </div>
-
-        <div id="collectiveInputSection">
-          <div style="display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:12px; margin-bottom:12px;">
-            <div class="f-group">
-              <label class="f-label">Tanggal Pembayaran <span class="req">*</span></label>
-              <input type="date" id="colTanggalBayar" class="f-input" />
-            </div>
-            <div class="f-group">
-              <label class="f-label">Metode Pembayaran <span class="req">*</span></label>
-              <select id="colMetodeBayar" class="f-select">
-                <option value="">Pilih metode pembayaran</option>
-                <option value="Transfer BCA">Transfer BCA</option>
-                <option value="Transfer BRI">Transfer BRI</option>
-                <option value="Transfer Mandiri">Transfer Mandiri</option>
-                <option value="Kas Tunai">Kas Tunai</option>
-                <option value="QRIS">QRIS</option>
-              </select>
-            </div>
-            <div class="f-group">
-              <label class="f-label">Jumlah Pembayaran Kolektif <span class="req">*</span></label>
-              <input type="text" id="colJumlahBayar" class="f-input num-input" placeholder="Contoh: 358.925" />
-            </div>
-            <div class="f-group">
-              <label class="f-label">Catatan Tambahan <span class="req">*</span></label>
-              <input type="text" id="colCatatanBayar" class="f-input" placeholder="Contoh: Pelunasan kolektif AZEA KIDS" />
-            </div>
-          </div>
-
-          <div class="f-group">
-            <label class="f-label">Bukti Pembayaran Kolektif (.jpg, .png, .pdf)</label>
-            <input type="file" id="colBuktiFile" accept="image/*,.pdf" class="f-input" style="padding-top:6px;" />
-          </div>
         </div>
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn-secondary" onclick="closeCollectiveModal()">Tutup</button>
-        <button type="button" class="btn-primary" id="btnSubmitCollective" onclick="submitCollectivePayment()">Simpan Pembayaran Kolektif</button>
+        <button type="button" class="btn-secondary" onclick="closeCollectivePickerModal()">Batal</button>
+        <button type="button" class="btn-primary" onclick="applyCollectivePickerSelection()">Terapkan Pilihan</button>
       </div>
     </div>
   </div>
@@ -1942,6 +2297,9 @@
   </div>
 
 <script>
+  const IS_ADMIN = {{ 'true' if (user and (user.role | lower) == 'admin') else 'false' }};
+  const BASE_PAGE_TITLE = document.title;
+
   const TRANSACTION_TYPES = {
     PENJUALAN:         { label: "Penjualan",                  side: "SALES" },
     FEE_INCOMING:      { label: "Fee Incoming",               side: "DEBIT" },
@@ -1959,10 +2317,9 @@
   const NAV_SERVICES = [
     { label: "Board Pekerjaan", desc: "Daftar card & progres klien", href: "/dashboard" },
     { label: "Konverter Buku Bank", desc: "Olah mutasi rekening koran ke Excel", href: "/buku-bank" },
-    { label: "Kalkulator PPh 21", desc: "Simulasi perhitungan pajak karyawan", href: "/kalkulator-pph21" },
     { label: "Operasional J&T", desc: "Transaksi JFS, resi & setoran logistik", href: "/jfs-transaksi" },
     { label: "Master Data — Perusahaan", desc: "Database klien & masa kontrak", href: "/master-data/perusahaan" },
-    { label: "Master Data — Pengguna", desc: "Akun tim & hak akses menu", href: "/master-data/pengguna" },
+    ...(IS_ADMIN ? [{ label: "Master Data — Pengguna", desc: "Akun tim & hak akses menu", href: "/master-data/pengguna" }] : []),
   ];
 
   let ledgerData = {
@@ -1978,9 +2335,13 @@
     transactions: [],
   };
 
-  let formMode = "create";
+  let userNotifications = [];
+  let formMode = "create"; // 'create' | 'view' | 'edit' | 'collective'
   let activeTx = null;
   let selectedRows = new Set();
+  let collectiveRows = new Set();
+  let collectiveCheckedInTable = new Set();
+  let collectiveReadOnlyHistory = false;
   let currentPage = 1;
   const PAGE_SIZE = 50;
 
@@ -1988,6 +2349,8 @@
     foto_barang: { file: null, url: "", name: "", cleared: false },
     bukti_transaksi: { file: null, url: "", name: "", cleared: false },
   };
+
+  let colBuktiState = { file: null, url: "", name: "" };
 
   function parseNum(val) {
     if (typeof val === "number") return isNaN(val) ? 0 : val;
@@ -2018,10 +2381,22 @@
     return "Rp " + formatIdNum(val, forceDecimals);
   }
 
+  function formatRpCompact(val, forceDecimals = false) {
+    return "Rp" + formatIdNum(val, forceDecimals);
+  }
+
   function formatShortDate(isoStr) {
-    if (!isoStr || !isoStr.includes("-")) return isoStr || "-";
-    const parts = isoStr.split("-");
-    return parts.length === 3 ? `${parts[2]}/${parts[1]}` : isoStr;
+    if (!isoStr) return "-";
+    const clean = String(isoStr).trim();
+    if (clean.includes("-")) {
+      const parts = clean.split("-");
+      return parts.length === 3 ? `${parts[2]}/${parts[1]}` : clean;
+    }
+    if (clean.includes("/")) {
+      const parts = clean.split("/");
+      return parts.length >= 2 ? `${parts[0].padStart(2, "0")}/${parts[1].padStart(2, "0")}` : clean;
+    }
+    return clean;
   }
 
   function escapeHtml(s) {
@@ -2185,6 +2560,9 @@
     }
   });
 
+  /* =========================================================
+     NAVBAR SHORTCUTS, DROPDOWNS & NOTIFICATIONS
+     ========================================================= */
   document.addEventListener("keydown", function (e) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
@@ -2195,7 +2573,7 @@
       document.getElementById("notifMenu").style.display = "none";
       document.getElementById("masterDataPopover").style.display = "none";
       document.getElementById("morePopover").style.display = "none";
-      closeCollectiveModal();
+      closeCollectivePickerModal();
       closePreviewModal();
     }
   });
@@ -2220,11 +2598,78 @@
   function toggleNotifMenu() {
     document.getElementById("masterDataPopover").style.display = "none";
     const menu = document.getElementById("notifMenu");
-    menu.style.display = menu.style.display === "block" ? "none" : "block";
+    const willOpen = menu.style.display !== "block";
+    menu.style.display = willOpen ? "block" : "none";
+    if (willOpen) syncNotifications();
   }
 
-  function markAllNotificationsRead() {
-    document.getElementById("notifUnreadBadge").style.display = "none";
+  function renderNotifications(unreadCount) {
+    document.title = unreadCount > 0 ? `(${unreadCount}) ${BASE_PAGE_TITLE}` : BASE_PAGE_TITLE;
+
+    const badge = document.getElementById("notifUnreadBadge");
+    if (badge) {
+      if (unreadCount > 0) {
+        badge.style.display = "inline-flex";
+        badge.innerText = unreadCount > 9 ? "9+" : String(unreadCount);
+      } else {
+        badge.style.display = "none";
+      }
+    }
+
+    const list = document.getElementById("notifList");
+    if (!list) return;
+
+    if (!userNotifications.length) {
+      list.innerHTML = `<div class="notif-empty">Belum ada notifikasi perubahan pada pekerjaan yang di-assign ke Anda.</div>`;
+      return;
+    }
+
+    list.innerHTML = userNotifications.map(n => `
+      <div class="notif-item ${n.is_read ? "" : "unread"}" onclick="openNotificationItem(${n.notif_id})">
+        <span class="notif-status-dot"></span>
+        <div style="flex:1;">
+          <div class="notif-msg">${escapeHtml(n.message)}</div>
+          <div class="notif-time">${escapeHtml(n.created_at || "")}</div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  async function syncNotifications() {
+    try {
+      const res = await fetch("/api/board-sync", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.status === "ok") {
+        userNotifications = data.notifications || [];
+        renderNotifications(data.unread_count || 0);
+      }
+    } catch (_) {}
+  }
+
+  async function openNotificationItem(notifId) {
+    document.getElementById("notifMenu").style.display = "none";
+    try {
+      await fetch("/api/notifications/read", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ notif_id: notifId }),
+      });
+    } catch (_) {}
+    window.location.href = "/dashboard";
+  }
+
+  async function markAllNotificationsRead() {
+    try {
+      await fetch("/api/notifications/read", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      await syncNotifications();
+    } catch (_) {
+      document.getElementById("notifUnreadBadge").style.display = "none";
+    }
   }
 
   document.addEventListener("click", (e) => {
@@ -2259,6 +2704,9 @@
     dd.style.display = "block";
   }
 
+  /* =========================================================
+     FILE UPLOAD & PREVIEW HANDLERS
+     ========================================================= */
   function triggerFilePick(inputId) {
     const inp = document.getElementById(inputId);
     if (!inp.disabled) inp.click();
@@ -2322,7 +2770,40 @@
     });
   });
 
-  function openPreviewModal(title, url, isLocalBlob) {
+  // Collective File Slot
+  document.getElementById("colBuktiFile").addEventListener("change", function () {
+    if (this.files && this.files.length > 0) {
+      const f = this.files[0];
+      colBuktiState = {
+        file: f,
+        url: URL.createObjectURL(f),
+        name: f.name,
+      };
+      document.getElementById("colBuktiDrop").style.display = "none";
+      document.getElementById("colBuktiChip").style.display = "flex";
+      document.getElementById("colBuktiName").textContent = f.name;
+      document.getElementById("btnViewColBukti").style.display = "inline-flex";
+    }
+  });
+
+  function clearColFile() {
+    const inp = document.getElementById("colBuktiFile");
+    inp.value = "";
+    if (colBuktiState.file && colBuktiState.url) {
+      URL.revokeObjectURL(colBuktiState.url);
+    }
+    colBuktiState = { file: null, url: "", name: "" };
+    document.getElementById("colBuktiDrop").style.display = "flex";
+    document.getElementById("colBuktiChip").style.display = "none";
+    document.getElementById("btnViewColBukti").style.display = "none";
+  }
+
+  function previewColFile() {
+    if (!colBuktiState.url) return;
+    openPreviewModal(colBuktiState.name || "Bukti Pembayaran Kolektif", colBuktiState.url, !!colBuktiState.file);
+  }
+
+  function openPreviewModal(title, url, isLocalBlob = false) {
     document.getElementById("previewModalTitle").textContent = title;
     const img = document.getElementById("previewModalImg");
     const fb = document.getElementById("previewModalFallback");
@@ -2344,6 +2825,23 @@
     document.getElementById("previewModal").classList.remove("open");
   }
 
+  /* =========================================================
+     LIVE CALCULATION METRICS (ONGKIR + PENAMBAHAN ONGKIR + ASURANSI)
+     ========================================================= */
+  function getTxJumlahResi(tx) {
+    const d = tx.detail || {};
+    if (tx.jumlah_resi !== undefined && tx.jumlah_resi !== null && Number(tx.jumlah_resi) > 0) {
+      return Number(tx.jumlah_resi);
+    }
+    if (d.jumlah_resi !== undefined && d.jumlah_resi !== null && parseNum(d.jumlah_resi) > 0) {
+      return parseNum(d.jumlah_resi);
+    }
+    const o = parseNum(d.ongkos_kirim);
+    const po = parseNum(d.penambahan_ongkir);
+    const asu = parseNum(d.asuransi);
+    return o + po + asu;
+  }
+
   function calculateSalesMetrics() {
     const jenis = document.getElementById("jenis_transaksi").value;
     const isSales = jenis === "PENJUALAN";
@@ -2356,10 +2854,10 @@
     const debit = parseNum(document.getElementById("debit_input").value);
     const kredit = parseNum(document.getElementById("kredit_input").value);
 
-    // 1. Jumlah Resi = Ongkos Kirim + Asuransi
-    const jumlahResi = ongkir + asuransi;
+    // 1. Jumlah Resi = Ongkos Kirim + Penambahan Ongkos Kirim + Asuransi
+    const jumlahResi = ongkir + tambahOngkir + asuransi;
     const jmlResiEl = document.getElementById("jumlah_resi");
-    if (isSales && (ongkir > 0 || asuransi > 0)) {
+    if (isSales && (ongkir > 0 || tambahOngkir > 0 || asuransi > 0)) {
       jmlResiEl.value = formatIdNum(jumlahResi);
       jmlResiEl.classList.add("active-val");
     } else {
@@ -2372,6 +2870,8 @@
     let displaySaldo = baseSaldo;
     if (formMode === "create" && jenis) {
       displaySaldo = baseSaldo + debit - kredit;
+    } else if ((formMode === "view" || formMode === "edit") && activeTx) {
+      displaySaldo = Number(activeTx.saldo || baseSaldo);
     }
     document.getElementById("kpiFormSaldo").textContent =
       (ledgerData.transactions.length > 0 || ledgerData.saldo_awal > 0 || jenis)
@@ -2385,7 +2885,7 @@
     document.getElementById("kpiFormOmzet").textContent = isSales && kredit > 0 ? formatRp(omzet) : "-";
     document.getElementById("kpiFormPendapatan").textContent = isSales && kredit > 0 ? formatRp(pendapatan) : "-";
 
-    // 4. Jumlah Tagihan = Jumlah Resi + Penambahan Ongkir - Diskon Ongkir + Biaya Pengemasan
+    // 4. Jumlah Tagihan = Jumlah Resi - Diskon Ongkir + Biaya Pengemasan
     const totalOngkirBeforeDisc = ongkir + tambahOngkir;
     let diskonRp = 0;
     if (diskonRaw) {
@@ -2397,11 +2897,11 @@
       }
     }
     const jumlahTagihan = isSales
-      ? Math.max(0, Math.round(totalOngkirBeforeDisc - diskonRp + asuransi + packing))
+      ? Math.max(0, Math.round(jumlahResi - diskonRp + packing))
       : 0;
 
     document.getElementById("kpiFormTagihan").textContent =
-      isSales && (jumlahTagihan > 0 || ongkir > 0) ? formatRp(jumlahTagihan) : "-";
+      isSales && (jumlahTagihan > 0 || ongkir > 0 || tambahOngkir > 0) ? formatRp(jumlahTagihan) : "-";
 
     const isLunas = document.getElementById("is_lunas").checked;
     const payInput = document.getElementById("jumlah_pembayaran");
@@ -2514,7 +3014,7 @@
   }
 
   function validateFormReady() {
-    if (formMode === "view") return;
+    if (formMode === "view" || formMode === "collective") return;
     const btn = document.getElementById("btnPrimaryForm");
     const tgl = document.getElementById("tanggal").value;
     const jenis = document.getElementById("jenis_transaksi").value;
@@ -2554,7 +3054,11 @@
     inp.addEventListener("input", () => {
       if (inp.id === "jumlah_pembayaran") inp.dataset.manual = "1";
       formatLiveNumericInput(inp);
-      calculateSalesMetrics();
+      if (inp.id === "colJumlahBayar") {
+        validateCollectiveForm();
+      } else {
+        calculateSalesMetrics();
+      }
     });
     inp.addEventListener("blur", () => {
       const v = parseNum(inp.value);
@@ -2585,20 +3089,38 @@
     document.getElementById(id).addEventListener("change", calculateSalesMetrics);
   });
 
+  /* =========================================================
+     MODE SWITCHING: CREATE / VIEW / EDIT / COLLECTIVE
+     ========================================================= */
+  function handleTopBackButton() {
+    if (formMode === "view" || formMode === "edit") {
+      resetToCreateMode();
+    } else {
+      window.location.href = "/dashboard";
+    }
+  }
+
   function resetToCreateMode() {
     formMode = "create";
     activeTx = null;
 
-    document.getElementById("btnFormBack").style.display = "none";
-    document.getElementById("moreMenuWrap").style.display = "none";
+    document.getElementById("collectiveCardWindow").style.display = "none";
+    document.getElementById("formCardWindow").style.display = "block";
+    document.getElementById("ledgerCardWindow").style.display = "block";
+
+    // Kembali di pojok kiri & Titik tiga di pojok kanan tetap tampil di tampilan awal
+    document.getElementById("btnFormBack").style.display = "inline-flex";
+    document.getElementById("moreMenuWrap").style.display = "inline-block";
+    document.getElementById("btnMoreReset").style.display = "flex";
+    document.getElementById("btnMoreRefresh").style.display = "flex";
+    document.getElementById("btnMoreEdit").style.display = "none";
+    document.getElementById("btnMoreDelete").style.display = "none";
+
     document.getElementById("crumbMainMenu").classList.remove("muted");
     document.getElementById("crumbItemSep").style.display = "none";
     document.getElementById("crumbItemTitle").style.display = "none";
     document.getElementById("crumbEditSep").style.display = "none";
     document.getElementById("crumbEditTitle").style.display = "none";
-
-    // Tampilkan kembali card tabel daftar transaksi
-    document.getElementById("ledgerCardWindow").style.display = "block";
 
     document.getElementById("jfsForm").reset();
     prevDiskonVal = "";
@@ -2613,7 +3135,7 @@
     cStrip.className = "collective-strip";
     document.getElementById("collectiveStripText").innerHTML = `
       Pembayaran Dilakukan Berbarengan Dengan Pembayaran Transaksi Penjualan Lainnya? Klik
-      <button type="button" class="collective-link" onclick="openCollectiveModal()">Konfirmasi Pembayaran Kolektif</button>
+      <button type="button" class="collective-link" onclick="openCollectiveView()">Konfirmasi Pembayaran Kolektif</button>
     `;
 
     document.getElementById("formFooterBar").style.display = "flex";
@@ -2677,13 +3199,13 @@
       cStrip.className = "collective-strip active-collective";
       document.getElementById("collectiveStripText").innerHTML = `
         Pembayaran Ini Dilakukan Secara Kolektif. Klik
-        <button type="button" class="collective-link" onclick="openCollectiveHistory('${escapeHtml(d.kolektif_id)}')">Lihat Riwayat Pembayaran Kolektif</button>
+        <button type="button" class="collective-link" onclick="openCollectiveHistoryView('${escapeHtml(d.kolektif_id)}')">Lihat Riwayat Pembayaran Kolektif</button>
       `;
     } else {
       cStrip.className = "collective-strip";
       document.getElementById("collectiveStripText").innerHTML = `
         Pembayaran Dilakukan Berbarengan Dengan Pembayaran Transaksi Penjualan Lainnya? Klik
-        <button type="button" class="collective-link" onclick="openCollectiveModal()">Konfirmasi Pembayaran Kolektif</button>
+        <button type="button" class="collective-link" onclick="openCollectiveView()">Konfirmasi Pembayaran Kolektif</button>
       `;
     }
   }
@@ -2695,12 +3217,17 @@
     formMode = "view";
     populateFormFromTx(tx);
 
-    // Tampilkan kembali card tabel daftar transaksi pada mode detail
+    document.getElementById("collectiveCardWindow").style.display = "none";
+    document.getElementById("formCardWindow").style.display = "block";
     document.getElementById("ledgerCardWindow").style.display = "block";
 
     document.getElementById("btnFormBack").style.display = "inline-flex";
     document.getElementById("moreMenuWrap").style.display = "inline-block";
+    document.getElementById("btnMoreReset").style.display = "none";
+    document.getElementById("btnMoreRefresh").style.display = "none";
     document.getElementById("btnMoreEdit").style.display = "flex";
+    document.getElementById("btnMoreDelete").style.display = "flex";
+
     document.getElementById("crumbMainMenu").classList.add("muted");
     document.getElementById("crumbItemSep").style.display = "inline";
     document.getElementById("crumbItemTitle").style.display = "inline";
@@ -2720,12 +3247,17 @@
     formMode = "edit";
     populateFormFromTx(tx);
 
-    // Sembunyikan card tabel daftar transaksi & footer-nya agar fokus penuh saat edit
+    document.getElementById("collectiveCardWindow").style.display = "none";
+    document.getElementById("formCardWindow").style.display = "block";
     document.getElementById("ledgerCardWindow").style.display = "none";
 
     document.getElementById("btnFormBack").style.display = "inline-flex";
     document.getElementById("moreMenuWrap").style.display = "inline-block";
+    document.getElementById("btnMoreReset").style.display = "none";
+    document.getElementById("btnMoreRefresh").style.display = "none";
     document.getElementById("btnMoreEdit").style.display = "none";
+    document.getElementById("btnMoreDelete").style.display = "flex";
+
     document.getElementById("crumbMainMenu").classList.add("muted");
     document.getElementById("crumbItemSep").style.display = "inline";
     document.getElementById("crumbItemTitle").style.display = "inline";
@@ -2755,9 +3287,12 @@
     }
   }
 
+  /* =========================================================
+     SUBMIT CREATE / UPDATE SINGLE TRANSACTION
+     ========================================================= */
   document.getElementById("jfsForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (formMode === "view") return;
+    if (formMode === "view" || formMode === "collective") return;
 
     const jenis = document.getElementById("jenis_transaksi").value;
     const meta = TRANSACTION_TYPES[jenis];
@@ -2846,6 +3381,9 @@
     }
   });
 
+  /* =========================================================
+     DELETE & BULK DELETE & EXPORT CSV
+     ========================================================= */
   async function deleteTxRow(rowId) {
     const tx = ledgerData.transactions.find((t) => t.row === rowId);
     const label = tx ? tx.display_title : `Baris #${rowId}`;
@@ -2877,11 +3415,104 @@
     }
   }
 
+  async function bulkDeleteSelectedTx() {
+    if (selectedRows.size === 0) {
+      alert("Centang minimal satu transaksi pada tabel terlebih dahulu untuk dihapus.");
+      return;
+    }
+    if (!confirm(`Yakin ingin menghapus ${selectedRows.size} transaksi terpilih? Saldo JFS akan otomatis dihitung ulang.`)) {
+      return;
+    }
+
+    const month = parseInt(document.getElementById("filterMonthSelect").value, 10);
+    const year = parseInt(document.getElementById("filterYearSelect").value, 10);
+    const sortedDesc = Array.from(selectedRows).sort((a, b) => b - a);
+
+    showLoader("Menghapus Transaksi Terpilih...", `Memproses ${sortedDesc.length} transaksi`);
+    try {
+      let lastData = null;
+      for (const rowId of sortedDesc) {
+        const res = await fetch("/api/jfs/delete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ row: rowId, month, year }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `Gagal menghapus baris #${rowId}`);
+        lastData = data;
+      }
+      selectedRows.clear();
+      if (lastData) applyLedgerResponse(lastData);
+      showToast(`${sortedDesc.length} transaksi berhasil dihapus!`, true);
+    } catch (err) {
+      showToast(err.message, false);
+    } finally {
+      hideLoader();
+    }
+  }
+
   function deleteCurrentRow() {
     document.getElementById("morePopover").style.display = "none";
     if (activeTx) deleteTxRow(activeTx.row);
   }
 
+  function exportJfsCsv() {
+    const list = selectedRows.size > 0
+      ? ledgerData.transactions.filter(t => selectedRows.has(t.row))
+      : ledgerData.transactions;
+
+    if (!list.length) {
+      alert("Tidak ada data transaksi untuk diexport.");
+      return;
+    }
+
+    const headers = [
+      "No", "Tanggal", "Keterangan Transaksi", "Debit", "Kredit", "Saldo",
+      "Perkiraan Omzet", "Perkiraan Pendapatan", "Jumlah Resi", "Jumlah Tagihan",
+      "Tgl Pembayaran", "Metode Pembayaran", "Jumlah Pembayaran", "Catatan Tambahan"
+    ];
+
+    const rows = list.map((tx, idx) => {
+      const d = tx.detail || {};
+      const jmlResi = tx.jenis_transaksi === "PENJUALAN" ? getTxJumlahResi(tx) : 0;
+      const tglBayar = d.tanggal_pembayaran || tx.tanggal_paid || "";
+      const metBayar = d.metode_pembayaran || tx.metode_bayar || "";
+      const jmlBayar = parseNum(d.jumlah_pembayaran) || Number(tx.paid || 0);
+      const catBayar = d.catatan_pembayaran || tx.ket_bayar || "";
+
+      return [
+        idx + 1,
+        `"${tx.tanggal || ""}"`,
+        `"${(tx.display_title || tx.keterangan || "").replace(/"/g, '""')}"`,
+        tx.debet || 0,
+        tx.kredit || 0,
+        tx.saldo || 0,
+        tx.omzet || 0,
+        tx.komisi || 0,
+        jmlResi || 0,
+        tx.jumlah_tagihan || 0,
+        `"${tglBayar}"`,
+        `"${metBayar.replace(/"/g, '""')}"`,
+        jmlBayar || 0,
+        `"${catBayar.replace(/"/g, '""')}"`
+      ];
+    });
+
+    const csv = "\uFEFF" + [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    const m = document.getElementById("filterMonthSelect").value.padStart(2, "0");
+    const y = document.getElementById("filterYearSelect").value;
+    a.download = `Transaksi_JFS_${y}_${m}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  /* =========================================================
+     LOAD & RENDER LEDGER TABLE
+     ========================================================= */
   function initPeriodSelectors() {
     const now = new Date();
     const mSel = document.getElementById("filterMonthSelect");
@@ -2901,13 +3532,14 @@
   function onFilterPeriodChange() {
     selectedRows.clear();
     currentPage = 1;
-    loadMonthData();
+    loadMonthData(false);
   }
 
-  async function loadMonthData() {
+  async function loadMonthData(showSpinner = false) {
     const month = parseInt(document.getElementById("filterMonthSelect").value, 10);
     const year = parseInt(document.getElementById("filterYearSelect").value, 10);
 
+    if (showSpinner) showLoader("Memuat Transaksi JFS...", "Sinkronisasi data dari Google Sheets");
     try {
       const res = await fetch(`/api/jfs/list?month=${month}&year=${year}`, { cache: "no-store" });
       const data = await res.json();
@@ -2915,8 +3547,10 @@
       applyLedgerResponse(data);
     } catch (err) {
       document.getElementById("jfsTableBody").innerHTML = `
-        <tr><td colspan="12" style="text-align:center; color:#dc2626; padding:26px;">${escapeHtml(err.message)}</td></tr>
+        <tr><td colspan="17" style="text-align:center; color:#dc2626; padding:26px;">${escapeHtml(err.message)}</td></tr>
       `;
+    } finally {
+      if (showSpinner) hideLoader();
     }
   }
 
@@ -2961,8 +3595,8 @@
     const q = document.getElementById("searchTxInput").value.trim().toLowerCase();
     const filtered = ledgerData.transactions.filter((tx) => {
       if (!q) return true;
-      const ketDetail = (tx.detail && tx.detail.keterangan) ? tx.detail.keterangan : "";
-      const hay = `${tx.display_title || ""} ${tx.keterangan || ""} ${ketDetail} ${tx.tanggal || ""} ${tx.ket_bayar || ""}`.toLowerCase();
+      const d = tx.detail || {};
+      const hay = `${tx.display_title || ""} ${tx.keterangan || ""} ${d.keterangan || ""} ${tx.tanggal || ""} ${d.metode_pembayaran || ""} ${d.catatan_pembayaran || ""}`.toLowerCase();
       return hay.includes(q);
     });
 
@@ -2974,42 +3608,70 @@
     const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
 
     const tbody = document.getElementById("jfsTableBody");
+    const chkAll = document.getElementById("chkSelectAllRows");
+
     if (!pageItems.length) {
+      if (chkAll) chkAll.checked = false;
       tbody.innerHTML = `
         <tr>
-          <td colspan="12" style="text-align:center; color:#94a3b8; padding:32px;">
+          <td colspan="17" style="text-align:center; color:#94a3b8; padding:32px;">
             Belum ada transaksi JFS pada periode ini.
           </td>
         </tr>
       `;
     } else {
+      if (chkAll) {
+        chkAll.checked = pageItems.every(t => selectedRows.has(t.row));
+      }
+
       tbody.innerHTML = pageItems.map((tx, idx) => {
         const noUrut = startIdx + idx + 1;
         const isSales = tx.jenis_transaksi === "PENJUALAN";
         const isChecked = selectedRows.has(tx.row);
+        const d = tx.detail || {};
 
-        let statusHtml = `<span style="color:#94a3b8;">-</span>`;
-        if (isSales) {
-          if (tx.status_bayar === "LUNAS" || tx.paid > 0) {
-            statusHtml = `<span class="status-pill lunas">Lunas</span>`;
-          } else {
-            statusHtml = `<span class="status-pill tempo">Belum Lunas</span>`;
-          }
-        }
+        const jmlResi = isSales ? getTxJumlahResi(tx) : 0;
+
+        // Gambar Barang cell
+        const fotoName = tx.foto_url ? (d.gambar_barang_name || "Gambar.jpg") : "-";
+        const fotoCellHtml = `
+          <div class="file-cell-inline">
+            <span class="file-cell-text" title="${escapeHtml(fotoName)}">${escapeHtml(fotoName)}</span>
+            <button type="button" class="act-icon-btn" ${tx.foto_url ? "" : "disabled"} onclick="openPreviewModal('${escapeHtml(fotoName)}', '${escapeHtml(tx.foto_url || "")}', false)" title="Lihat Gambar Barang">
+              <span class="material-symbols-rounded ms-sm">visibility</span>
+            </button>
+          </div>
+        `;
+
+        // Payment columns
+        const rawTglBayar = d.tanggal_pembayaran || tx.tanggal_paid || "";
+        const tglBayarDisp = rawTglBayar ? formatShortDate(rawTglBayar) : "-";
+        const metodeDisp = d.metode_pembayaran || tx.metode_bayar || "-";
+        const jmlBayarVal = parseNum(d.jumlah_pembayaran) || Number(tx.paid || 0);
+        const jmlBayarDisp = jmlBayarVal > 0 ? formatIdNum(jmlBayarVal) : "-";
+        const catatanDisp = d.catatan_pembayaran || tx.ket_bayar || "-";
+
+        // Bukti Pembayaran cell
+        const buktiName = tx.bukti_url ? (d.bukti_pembayaran_name || "Bukti.png") : "-";
+        const buktiCellHtml = `
+          <div class="file-cell-inline">
+            <span class="file-cell-text" title="${escapeHtml(buktiName)}">${escapeHtml(buktiName)}</span>
+            <button type="button" class="act-icon-btn" ${tx.bukti_url ? "" : "disabled"} onclick="openPreviewModal('${escapeHtml(buktiName)}', '${escapeHtml(tx.bukti_url || "")}', false)" title="Lihat Bukti Pembayaran">
+              <span class="material-symbols-rounded ms-sm">visibility</span>
+            </button>
+          </div>
+        `;
 
         return `
           <tr class="${isChecked ? "selected-row" : ""}">
-            <td style="text-align:center;">
-              <input
-                type="checkbox"
-                class="row-cb"
-                ${isChecked ? "checked" : ""}
-                ${!isSales ? "disabled" : ""}
-                onchange="toggleRowSelect(${tx.row}, this.checked)"
-              />
-            </td>
             <td>
               <div class="row-act-group">
+                <input
+                  type="checkbox"
+                  class="row-cb"
+                  ${isChecked ? "checked" : ""}
+                  onchange="toggleRowSelect(${tx.row}, this.checked)"
+                />
                 <button type="button" class="act-icon-btn" title="Edit Transaksi" onclick="openTxEdit(${tx.row})">
                   <span class="material-symbols-rounded ms-sm">edit</span>
                 </button>
@@ -3033,8 +3695,14 @@
             <td style="font-weight:600; color:#0f172a;">${formatIdNum(tx.saldo, true)}</td>
             <td>${tx.omzet > 0 ? formatIdNum(tx.omzet) : "-"}</td>
             <td>${tx.komisi > 0 ? formatIdNum(tx.komisi) : "-"}</td>
-            <td>${tx.jumlah_tagihan > 0 ? formatIdNum(tx.jumlah_tagihan) : "-"}</td>
-            <td>${statusHtml}</td>
+            <td>${jmlResi > 0 ? formatIdNum(jmlResi) : "-"}</td>
+            <td style="font-weight:700; color:#0f172a;">${tx.jumlah_tagihan > 0 ? formatIdNum(tx.jumlah_tagihan) : "-"}</td>
+            <td>${fotoCellHtml}</td>
+            <td>${escapeHtml(tglBayarDisp)}</td>
+            <td>${escapeHtml(metodeDisp)}</td>
+            <td>${escapeHtml(jmlBayarDisp)}</td>
+            <td>${escapeHtml(catatanDisp)}</td>
+            <td>${buktiCellHtml}</td>
           </tr>
         `;
       }).join("");
@@ -3084,114 +3752,341 @@
     renderTransactionsTable();
   }
 
-  function toggleSelectAllSales(checked) {
+  function toggleSelectAllRows(checked) {
     ledgerData.transactions.forEach((tx) => {
-      if (tx.jenis_transaksi === "PENJUALAN" && tx.status_bayar !== "LUNAS") {
-        if (checked) selectedRows.add(tx.row);
-        else selectedRows.delete(tx.row);
-      }
+      if (checked) selectedRows.add(tx.row);
+      else selectedRows.delete(tx.row);
     });
     renderTransactionsTable();
   }
 
   function updateCollectiveTopBtn() {
-    document.getElementById("btnCollectiveTop").disabled = selectedRows.size === 0;
+    const selectedSalesCount = Array.from(selectedRows).filter(rowId => {
+      const tx = ledgerData.transactions.find(t => t.row === rowId);
+      return tx && tx.jenis_transaksi === "PENJUALAN";
+    }).length;
+    document.getElementById("btnCollectiveTop").disabled = selectedSalesCount === 0;
   }
 
-  function openCollectiveModal(fromCheckedRows = false) {
-    document.getElementById("collectiveModalTitle").textContent = "Konfirmasi Pembayaran Kolektif";
-    document.getElementById("collectiveModalDesc").textContent =
-      "Pilih transaksi penjualan yang dibayarkan secara bersamaan oleh customer, lalu lengkapi detail pembayarannya.";
-    document.getElementById("collectiveInputSection").style.display = "block";
-    document.getElementById("btnSubmitCollective").style.display = "inline-flex";
+  /* =========================================================
+     INLINE COLLECTIVE PAYMENT VIEW (SESUAI DESAIN)
+     ========================================================= */
+  function openCollectiveView(fromSelectedRows = false) {
+    formMode = "collective";
+    collectiveReadOnlyHistory = false;
+    collectiveRows.clear();
 
+    if (fromSelectedRows && selectedRows.size > 0) {
+      selectedRows.forEach(rowId => {
+        const tx = ledgerData.transactions.find(t => t.row === rowId);
+        if (tx && tx.jenis_transaksi === "PENJUALAN") {
+          collectiveRows.add(rowId);
+        }
+      });
+    }
+
+    collectiveCheckedInTable = new Set(collectiveRows);
+
+    document.getElementById("formCardWindow").style.display = "none";
+    document.getElementById("ledgerCardWindow").style.display = "none";
+    document.getElementById("collectiveCardWindow").style.display = "block";
+
+    document.getElementById("colBreadcrumbTitle").textContent = "Konfirmasi Pembayaran Kolektif";
+    document.getElementById("btnOpenPickerModal").style.display = "inline-flex";
+    document.getElementById("colFooterBar").style.display = "flex";
+
+    document.getElementById("colTanggalBayar").disabled = false;
+    document.getElementById("colMetodeBayar").disabled = false;
+    document.getElementById("colJumlahBayar").disabled = false;
+    document.getElementById("colCatatanBayar").disabled = false;
+    document.getElementById("colBuktiFile").disabled = false;
+    document.getElementById("colBuktiDrop").classList.remove("disabled");
+
+    document.getElementById("colTanggalBayar").value = new Date().toISOString().split("T")[0];
+    document.getElementById("colMetodeBayar").value = "";
+    document.getElementById("colJumlahBayar").value = "";
+    document.getElementById("colCatatanBayar").value = "";
+    clearColFile();
+
+    renderCollectiveTable();
+    document.getElementById("collectiveCardWindow").scrollIntoView({ behavior: "smooth", block: "start" });
+
+    // Jika dibuka saat belum ada baris dipilih, otomatis buka modal pilih transaksi
+    if (collectiveRows.size === 0) {
+      openCollectivePickerModal();
+    }
+  }
+
+  function openCollectiveHistoryView(kolektifId) {
+    formMode = "collective";
+    collectiveReadOnlyHistory = true;
+    collectiveRows.clear();
+
+    const group = ledgerData.transactions.filter(
+      (tx) => tx.detail && tx.detail.kolektif_id === kolektifId
+    );
+    group.forEach(tx => collectiveRows.add(tx.row));
+    collectiveCheckedInTable = new Set(collectiveRows);
+
+    document.getElementById("formCardWindow").style.display = "none";
+    document.getElementById("ledgerCardWindow").style.display = "none";
+    document.getElementById("collectiveCardWindow").style.display = "block";
+
+    document.getElementById("colBreadcrumbTitle").textContent = "Riwayat Pembayaran Kolektif";
+    document.getElementById("btnOpenPickerModal").style.display = "none";
+    document.getElementById("colFooterBar").style.display = "none";
+
+    const sample = group[0] || {};
+    const d = sample.detail || {};
+
+    document.getElementById("colTanggalBayar").value = d.tanggal_pembayaran || sample.tanggal_paid || "";
+    document.getElementById("colMetodeBayar").value = d.metode_pembayaran || sample.metode_bayar || "";
+    const totalPay = parseNum(d.jumlah_pembayaran) || group.reduce((acc, t) => acc + (t.jumlah_tagihan || 0), 0);
+    document.getElementById("colJumlahBayar").value = totalPay > 0 ? formatIdNum(totalPay) : "";
+    document.getElementById("colCatatanBayar").value = d.catatan_pembayaran || sample.ket_bayar || "-";
+
+    document.getElementById("colTanggalBayar").disabled = true;
+    document.getElementById("colMetodeBayar").disabled = true;
+    document.getElementById("colJumlahBayar").disabled = true;
+    document.getElementById("colCatatanBayar").disabled = true;
+    document.getElementById("colBuktiFile").disabled = true;
+    document.getElementById("colBuktiDrop").classList.add("disabled");
+
+    if (sample.bukti_url) {
+      colBuktiState = {
+        file: null,
+        url: sample.bukti_url,
+        name: d.bukti_pembayaran_name || "Bukti_Pembayaran_Kolektif.png",
+      };
+      document.getElementById("colBuktiDrop").style.display = "none";
+      document.getElementById("colBuktiChip").style.display = "flex";
+      document.getElementById("colBuktiName").textContent = colBuktiState.name;
+      document.getElementById("btnClearColBukti").disabled = true;
+      document.getElementById("btnViewColBukti").style.display = "inline-flex";
+    } else {
+      clearColFile();
+    }
+
+    renderCollectiveTable();
+    document.getElementById("collectiveCardWindow").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function closeCollectiveView() {
+    resetToCreateMode();
+  }
+
+  function renderCollectiveTable() {
+    const items = ledgerData.transactions.filter(t => collectiveRows.has(t.row));
+    const tbody = document.getElementById("collectiveTableBody");
+    const chkAll = document.getElementById("chkColSelectAll");
+
+    let totalTagihan = 0;
+    items.forEach(tx => {
+      totalTagihan += Number(tx.jumlah_tagihan || tx.omzet || 0);
+    });
+
+    document.getElementById("colViewCount").textContent = String(items.length);
+    document.getElementById("colViewTotalTagihan").textContent = formatRpCompact(totalTagihan);
+
+    if (!items.length) {
+      if (chkAll) chkAll.checked = false;
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="12" style="text-align:center; color:#94a3b8; padding:26px;">
+            Belum ada transaksi penjualan dipilih. Klik "+ Tambah Transaksi" untuk memilih.
+          </td>
+        </tr>
+      `;
+    } else {
+      if (chkAll) {
+        chkAll.checked = items.every(t => collectiveCheckedInTable.has(t.row));
+      }
+
+      tbody.innerHTML = items.map((tx, idx) => {
+        const d = tx.detail || {};
+        const ongkir = parseNum(d.ongkos_kirim);
+        const tambahOngkir = parseNum(d.penambahan_ongkir);
+        const diskon = String(d.diskon_ongkir || "-");
+        const asuransi = parseNum(d.asuransi);
+        const jmlResi = getTxJumlahResi(tx);
+        const packing = parseNum(d.biaya_pengemasan);
+        const tagihan = Number(tx.jumlah_tagihan || tx.omzet || 0);
+        const fotoName = tx.foto_url ? (d.gambar_barang_name || "Gambar.jpg") : "-";
+        const isChecked = collectiveCheckedInTable.has(tx.row);
+
+        return `
+          <tr>
+            <td>
+              <div class="row-act-group">
+                <input
+                  type="checkbox"
+                  class="row-cb"
+                  ${isChecked ? "checked" : ""}
+                  onchange="toggleCollectiveRowCheck(${tx.row}, this.checked)"
+                />
+                <button type="button" class="act-icon-btn" ${tx.foto_url ? "" : "disabled"} onclick="openPreviewModal('${escapeHtml(fotoName)}', '${escapeHtml(tx.foto_url || "")}', false)" title="Lihat Lampiran">
+                  <span class="material-symbols-rounded ms-sm">visibility</span>
+                </button>
+                ${collectiveReadOnlyHistory ? "" : `
+                  <button type="button" class="act-icon-btn" onclick="removeSingleFromCollective(${tx.row})" title="Keluarkan dari daftar kolektif">
+                    <span class="material-symbols-rounded ms-sm">close</span>
+                  </button>
+                `}
+              </div>
+            </td>
+            <td style="font-weight:500; color:#475569;">${idx + 1}</td>
+            <td style="font-weight:500;">${formatShortDate(tx.tanggal)}</td>
+            <td style="font-weight:600; color:#0f172a;">${escapeHtml(tx.display_title || tx.keterangan)}</td>
+            <td>${ongkir > 0 ? formatIdNum(ongkir) : "-"}</td>
+            <td>${tambahOngkir > 0 ? formatIdNum(tambahOngkir) : "-"}</td>
+            <td>${escapeHtml(diskon)}</td>
+            <td>${asuransi > 0 ? formatIdNum(asuransi) : "-"}</td>
+            <td>${jmlResi > 0 ? formatIdNum(jmlResi) : "-"}</td>
+            <td>${packing > 0 ? formatIdNum(packing) : "-"}</td>
+            <td style="font-weight:700; color:#0f172a;">${tagihan > 0 ? formatIdNum(tagihan) : "-"}</td>
+            <td>
+              <div class="file-cell-inline">
+                <span class="file-cell-text">${escapeHtml(fotoName)}</span>
+                <button type="button" class="act-icon-btn" ${tx.foto_url ? "" : "disabled"} onclick="openPreviewModal('${escapeHtml(fotoName)}', '${escapeHtml(tx.foto_url || "")}', false)">
+                  <span class="material-symbols-rounded ms-sm">visibility</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    validateCollectiveForm();
+  }
+
+  function toggleCollectiveRowCheck(rowId, checked) {
+    if (checked) collectiveCheckedInTable.add(rowId);
+    else collectiveCheckedInTable.delete(rowId);
+    renderCollectiveTable();
+  }
+
+  function toggleAllCollectiveTable(checked) {
+    collectiveRows.forEach(rowId => {
+      if (checked) collectiveCheckedInTable.add(rowId);
+      else collectiveCheckedInTable.delete(rowId);
+    });
+    renderCollectiveTable();
+  }
+
+  function removeSingleFromCollective(rowId) {
+    collectiveRows.delete(rowId);
+    collectiveCheckedInTable.delete(rowId);
+    renderCollectiveTable();
+  }
+
+  function removeCheckedFromCollective() {
+    if (collectiveReadOnlyHistory) return;
+    if (collectiveCheckedInTable.size === 0) return;
+    collectiveCheckedInTable.forEach(rowId => collectiveRows.delete(rowId));
+    collectiveCheckedInTable.clear();
+    renderCollectiveTable();
+  }
+
+  function validateCollectiveForm() {
+    const items = ledgerData.transactions.filter(t => collectiveRows.has(t.row));
+    let totalTagihan = 0;
+    items.forEach(tx => {
+      totalTagihan += Number(tx.jumlah_tagihan || tx.omzet || 0);
+    });
+
+    const payInp = document.getElementById("colJumlahBayar");
+    const payVal = parseNum(payInp.value);
+    const statusRow = document.getElementById("colTagihanStatus");
+    const iconWrap = document.getElementById("colPayMatchIcon");
+
+    if (!payInp.value.trim()) {
+      statusRow.className = "tagihan-status-row";
+      statusRow.innerHTML = `
+        <span class="material-symbols-rounded ms-fill ms-xs">help</span>
+        <span>Menunggu Input</span>
+        <span class="tagihan-diff-text">• Selisih 0</span>
+      `;
+      iconWrap.className = "input-status-icon wait";
+      iconWrap.innerHTML = `<span class="material-symbols-rounded ms-fill ms-sm">help</span>`;
+    } else {
+      const diff = Math.abs(totalTagihan - payVal);
+      if (diff < 1) {
+        statusRow.className = "tagihan-status-row ok";
+        statusRow.innerHTML = `
+          <span class="material-symbols-rounded ms-fill ms-xs">check_circle</span>
+          <span>Sesuai</span>
+          <span class="tagihan-diff-text">• Selisih 0</span>
+        `;
+        iconWrap.className = "input-status-icon ok";
+        iconWrap.innerHTML = `<span class="material-symbols-rounded ms-fill ms-sm">check_circle</span>`;
+      } else {
+        statusRow.className = "tagihan-status-row err";
+        statusRow.innerHTML = `
+          <span class="material-symbols-rounded ms-fill ms-xs">cancel</span>
+          <span>Belum Sesuai</span>
+          <span class="tagihan-diff-text">• Selisih ${formatIdNum(diff)}</span>
+        `;
+        iconWrap.className = "input-status-icon err";
+        iconWrap.innerHTML = `<span class="material-symbols-rounded ms-fill ms-sm">cancel</span>`;
+      }
+    }
+
+    const tgl = document.getElementById("colTanggalBayar").value;
+    const met = document.getElementById("colMetodeBayar").value;
+    const cat = document.getElementById("colCatatanBayar").value.trim();
+
+    const ready = items.length > 0 && Boolean(tgl && met && payVal > 0 && cat);
+    document.getElementById("btnSubmitCollective").disabled = !ready;
+  }
+
+  function openCollectivePickerModal() {
     const candidates = ledgerData.transactions.filter(
-      (tx) => tx.jenis_transaksi === "PENJUALAN" && (tx.status_bayar !== "LUNAS" || selectedRows.has(tx.row))
+      (tx) => tx.jenis_transaksi === "PENJUALAN" && (tx.status_bayar !== "LUNAS" || collectiveRows.has(tx.row))
     );
 
-    const tbody = document.getElementById("collectiveCandidatesBody");
+    const tbody = document.getElementById("collectivePickerBody");
     if (!candidates.length) {
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#94a3b8; padding:20px;">Tidak ada transaksi penjualan belum lunas pada bulan ini.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#94a3b8; padding:24px;">Tidak ada transaksi penjualan belum lunas pada bulan ini.</td></tr>`;
     } else {
       tbody.innerHTML = candidates.map((tx) => {
-        const checked = selectedRows.has(tx.row) ? "checked" : "";
+        const checked = collectiveRows.has(tx.row) ? "checked" : "";
+        const jmlResi = getTxJumlahResi(tx);
         const tagihan = tx.jumlah_tagihan || tx.omzet || 0;
         return `
           <tr>
             <td style="text-align:center;">
-              <input type="checkbox" class="row-cb col-cand-cb" data-row="${tx.row}" data-tagihan="${tagihan}" ${checked} onchange="recalcCollectiveSummary()" />
+              <input type="checkbox" class="row-cb col-picker-cb" data-row="${tx.row}" ${checked} />
             </td>
             <td>${formatShortDate(tx.tanggal)}</td>
             <td style="font-weight:600;">${escapeHtml(tx.display_title)}</td>
-            <td style="font-weight:600; color:#3b61d1;">${formatRp(tagihan)}</td>
+            <td>${formatRp(jmlResi)}</td>
+            <td style="font-weight:700; color:#3b61d1;">${formatRp(tagihan)}</td>
             <td><span class="status-pill ${tx.status_bayar === "LUNAS" ? "lunas" : "tempo"}">${tx.status_bayar === "LUNAS" ? "Lunas" : "Belum Lunas"}</span></td>
           </tr>
         `;
       }).join("");
     }
 
-    document.getElementById("colTanggalBayar").value = new Date().toISOString().split("T")[0];
-    document.getElementById("colMetodeBayar").value = "";
-    document.getElementById("colCatatanBayar").value = "";
-    document.getElementById("colBuktiFile").value = "";
-    recalcCollectiveSummary();
-
-    document.getElementById("collectiveModal").classList.add("open");
+    document.getElementById("collectivePickerModal").classList.add("open");
   }
 
-  function openCollectiveHistory(kolektifId) {
-    document.getElementById("collectiveModalTitle").textContent = "Riwayat Pembayaran Kolektif";
-    document.getElementById("collectiveModalDesc").textContent =
-      `Daftar transaksi penjualan yang dilunasi bersama dalam satu pembayaran kolektif (ID: ${kolektifId}).`;
-    document.getElementById("collectiveInputSection").style.display = "none";
-    document.getElementById("btnSubmitCollective").style.display = "none";
-
-    const group = ledgerData.transactions.filter(
-      (tx) => tx.detail && tx.detail.kolektif_id === kolektifId
-    );
-    let totalTag = 0;
-    const tbody = document.getElementById("collectiveCandidatesBody");
-    tbody.innerHTML = group.map((tx) => {
-      const tag = tx.jumlah_tagihan || tx.omzet || 0;
-      totalTag += tag;
-      return `
-        <tr>
-          <td style="text-align:center;"><span class="material-symbols-rounded ms-fill ms-sm" style="color:#16a34a;">check_circle</span></td>
-          <td>${formatShortDate(tx.tanggal)}</td>
-          <td style="font-weight:600;">${escapeHtml(tx.display_title)}</td>
-          <td style="font-weight:600; color:#3b61d1;">${formatRp(tag)}</td>
-          <td><span class="status-pill lunas">Lunas Kolektif</span></td>
-        </tr>
-      `;
-    }).join("");
-
-    document.getElementById("colSelectedCount").textContent = `${group.length} Transaksi`;
-    document.getElementById("colSelectedTotal").textContent = formatRp(totalTag);
-    document.getElementById("collectiveModal").classList.add("open");
+  function closeCollectivePickerModal() {
+    document.getElementById("collectivePickerModal").classList.remove("open");
   }
 
-  function recalcCollectiveSummary() {
-    let count = 0;
-    let total = 0;
-    document.querySelectorAll(".col-cand-cb:checked").forEach((cb) => {
-      count += 1;
-      total += Number(cb.dataset.tagihan || 0);
+  function applyCollectivePickerSelection() {
+    collectiveRows.clear();
+    document.querySelectorAll(".col-picker-cb:checked").forEach(cb => {
+      collectiveRows.add(Number(cb.dataset.row));
     });
-    document.getElementById("colSelectedCount").textContent = `${count} Transaksi`;
-    document.getElementById("colSelectedTotal").textContent = formatRp(total);
-    document.getElementById("colJumlahBayar").value = total > 0 ? formatIdNum(total) : "";
-  }
-
-  function closeCollectiveModal() {
-    document.getElementById("collectiveModal").classList.remove("open");
+    collectiveCheckedInTable = new Set(collectiveRows);
+    closeCollectivePickerModal();
+    renderCollectiveTable();
   }
 
   async function submitCollectivePayment() {
-    const rows = [];
-    document.querySelectorAll(".col-cand-cb:checked").forEach((cb) => {
-      rows.push(Number(cb.dataset.row));
-    });
-
+    const rows = Array.from(collectiveRows);
     const tglBayar = document.getElementById("colTanggalBayar").value;
     const metodeBayar = document.getElementById("colMetodeBayar").value;
     const jumlahBayar = parseNum(document.getElementById("colJumlahBayar").value);
@@ -3223,7 +4118,6 @@
       fd.append("bukti_transaksi", fileInp.files[0]);
     }
 
-    closeCollectiveModal();
     showLoader("Menyimpan Pembayaran Kolektif...", `Memperbarui ${rows.length} transaksi penjualan`);
 
     try {
@@ -3232,8 +4126,10 @@
       if (!res.ok) throw new Error(data.error || "Gagal menyimpan pembayaran kolektif.");
 
       selectedRows.clear();
+      collectiveRows.clear();
       applyLedgerResponse(data);
       showToast(`Pembayaran kolektif untuk ${rows.length} transaksi berhasil disimpan!`, true);
+      closeCollectiveView();
     } catch (err) {
       showToast(err.message, false);
     } finally {
@@ -3241,9 +4137,11 @@
     }
   }
 
+  // Init halaman
   initPeriodSelectors();
   resetToCreateMode();
-  loadMonthData();
+  loadMonthData(false);
+  syncNotifications();
 </script>
 </body>
 </html>

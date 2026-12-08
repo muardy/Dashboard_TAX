@@ -37,20 +37,25 @@
     .material-symbols-rounded.ms-md { font-size: 19px; }
 
     /* =========================================================
-       TOP ENTERPRISE NAVBAR (FULL WIDTH MENU + MASTER DATA)
+       TOP ENTERPRISE NAVBAR (SEJAJAR CONTAINER BAWAH)
        ========================================================= */
-    .enterprise-navbar {
-      background: #ffffff;
-      border-bottom: 1px solid #e2e8f0;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    .navbar-shell {
       position: sticky;
       top: 0;
       z-index: 40;
-    }
-    .navbar-inner {
       max-width: 1240px;
       margin: 0 auto;
-      padding: 0 24px;
+      padding: 16px 24px 0;
+      background: linear-gradient(to bottom, #f3f5f9 82%, rgba(243, 245, 249, 0));
+    }
+    .enterprise-navbar {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .navbar-inner {
+      padding: 0 20px;
     }
 
     /* Tier 1: Brand Logo + Global Search Ctrl+K + Bell & Profile Pill */
@@ -405,7 +410,7 @@
       background: #fef2f2;
     }
 
-    /* Tier 2: Full-Width Evenly Spaced Navigation Menu Bar */
+    /* Tier 2: Evenly Spaced Navigation Menu Bar */
     .navbar-menu-bar {
       display: flex;
       align-items: center;
@@ -423,7 +428,7 @@
       align-items: center;
       justify-content: center;
       gap: 9px;
-      padding: 13px 14px;
+      padding: 13px 12px;
       text-decoration: none;
       color: #475569;
       font-size: 13.5px;
@@ -512,7 +517,7 @@
     /* =========================================================
        MAIN CONTENT CONTAINER
        ========================================================= */
-    .container { max-width: 1240px; margin: 0 auto; padding: 22px 24px 44px; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 16px 24px 44px; }
 
     .board-window {
       background: #ffffff;
@@ -520,6 +525,11 @@
       border: 1px solid #e2e8f0;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
       padding: 20px;
+    }
+
+    @media (max-width: 640px) {
+      .navbar-shell { padding: 12px 14px 0; }
+      .container { padding: 14px 14px 36px; }
     }
 
     /* Top Bar Inside Window */
@@ -1476,140 +1486,137 @@
 <body>
 
   <!-- =========================================================
-       ENTERPRISE TWO-TIER NAVBAR (FULL WIDTH + MASTER DATA)
+       ENTERPRISE TWO-TIER NAVBAR (ALIGNED WITH CONTAINER)
        ========================================================= -->
-  <header class="enterprise-navbar">
-    <div class="navbar-inner">
-      <!-- TIER 1: LOGO + PORTAL TITLE + GLOBAL SEARCH + NOTIF BELL + ACCOUNT PILL -->
-      <div class="navbar-top">
-        <a href="/dashboard" class="brand-group" title="Kembali ke Board Utama">
-          <img
-            src="{{ url_for('static', filename='img/arthayando-logo.png') }}"
-            alt="Arthayando"
-            class="brand-logo-img"
-            onerror="this.style.display='none'; document.getElementById('arthayandoSvgFallback').style.display='inline-flex';"
-          />
-          <span id="arthayandoSvgFallback" style="display:none; align-items:center; gap:4px;">
-            <svg width="168" height="32" viewBox="0 0 280 54" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="arthaGrad" x1="2" y1="46" x2="26" y2="20" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#6EE7B7"/>
-                  <stop offset="100%" stop-color="#3B61D1"/>
-                </linearGradient>
-              </defs>
-              <path d="M2 46L9 31H17L10 46H2Z" fill="#6EE7B7"/>
-              <path d="M12 22H20L32 46H24L12 22Z" fill="url(#arthaGrad)"/>
-              <path d="M21 8H29L48 46H40L21 8Z" fill="#3B61D1"/>
-              <text x="53" y="42" fill="#3B61D1" font-family="'Segoe UI', Arial, sans-serif" font-weight="800" font-size="35" letter-spacing="-0.8">rthayando</text>
-            </svg>
-          </span>
-
-          <span class="brand-divider"></span>
-
-          <div class="brand-portal-badge">
-            <span class="brand-portal-title">TAX &amp; <span>WORKSPACE</span></span>
-            <span class="brand-portal-sub">Portal Internal Terintegrasi</span>
-          </div>
-        </a>
-
-        <!-- Global Search Bar (Ctrl + K) -->
-        <div class="global-search-wrapper" id="globalSearchWrapper">
-          <div class="global-search-box">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input
-              type="text"
-              id="globalQuickSearch"
-              class="global-search-input"
-              placeholder="Cari layanan atau nama klien..."
-              autocomplete="off"
-              oninput="handleGlobalSearch(this.value)"
-              onfocus="handleGlobalSearch(this.value)"
+  <div class="navbar-shell">
+    <header class="enterprise-navbar">
+      <div class="navbar-inner">
+        <!-- TIER 1: LOGO + PORTAL TITLE + GLOBAL SEARCH + NOTIF BELL + ACCOUNT PILL -->
+        <div class="navbar-top">
+          <a href="/dashboard" class="brand-group" title="Kembali ke Board Utama">
+            <img
+              src="{{ url_for('static', filename='img/arthayando-logo.png') }}"
+              alt="Arthayando"
+              class="brand-logo-img"
+              onerror="this.style.display='none'; document.getElementById('arthayandoSvgFallback').style.display='inline-flex';"
             />
-            <span class="kbd-group">
-              <span class="kbd-key">Ctrl</span>
-              <span class="kbd-key">K</span>
+            <span id="arthayandoSvgFallback" style="display:none; align-items:center; gap:4px;">
+              <svg width="168" height="32" viewBox="0 0 280 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="arthaGrad" x1="2" y1="46" x2="26" y2="20" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#6EE7B7"/>
+                    <stop offset="100%" stop-color="#3B61D1"/>
+                  </linearGradient>
+                </defs>
+                <path d="M2 46L9 31H17L10 46H2Z" fill="#6EE7B7"/>
+                <path d="M12 22H20L32 46H24L12 22Z" fill="url(#arthaGrad)"/>
+                <path d="M21 8H29L48 46H40L21 8Z" fill="#3B61D1"/>
+                <text x="53" y="42" fill="#3B61D1" font-family="'Segoe UI', Arial, sans-serif" font-weight="800" font-size="35" letter-spacing="-0.8">rthayando</text>
+              </svg>
             </span>
-          </div>
-          <div class="quick-search-dropdown" id="quickSearchDropdown"></div>
-        </div>
 
-        <!-- Right Utilities: Notification Bell & Direct User Profile Pill -->
-        <div class="navbar-right">
-          <div class="notif-dropdown-wrap" id="notifDropdownWrap">
-            <button type="button" class="nav-icon-btn" id="notifBellBtn" title="Notifikasi Tugas Anda" onclick="toggleNotifMenu()">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-              </svg>
-              <span class="notif-badge" id="notifUnreadBadge">0</span>
-            </button>
+            <span class="brand-divider"></span>
 
-            <div class="notif-menu" id="notifMenu">
-              <div class="notif-menu-header">
-                <span class="notif-menu-title">🔔 Notifikasi Pekerjaan</span>
-                <button type="button" class="btn-mark-read" onclick="markAllNotificationsRead()">Tandai semua dibaca</button>
-              </div>
-              <div class="notif-list" id="notifList">
-                <div class="notif-empty">Memuat notifikasi...</div>
-              </div>
+            <div class="brand-portal-badge">
+              <span class="brand-portal-title">TAX &amp; <span>WORKSPACE</span></span>
+              <span class="brand-portal-sub">Portal Internal Terintegrasi</span>
             </div>
-          </div>
+          </a>
 
-          <div class="user-profile-pill">
-            <div class="user-hex-icon">
-              {{ (user.nama[0] if user and user.nama else 'U') | upper }}
-            </div>
-            <div class="user-meta-text">
-              <span class="user-role-line">{{ user.role if user else 'User' }} • {{ user.email if user else '' }}</span>
-              <span class="user-name-line">{{ user.nama if user else 'User' }}</span>
-            </div>
-            <a href="/logout" class="btn-quick-logout" title="Logout / Keluar">
+          <!-- Global Search Bar (Ctrl + K) -->
+          <div class="global-search-wrapper" id="globalSearchWrapper">
+            <div class="global-search-box">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                <polyline points="16 17 21 12 16 7"></polyline>
-                <line x1="21" y1="12" x2="9" y2="12"></line>
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
               </svg>
-            </a>
+              <input
+                type="text"
+                id="globalQuickSearch"
+                class="global-search-input"
+                placeholder="Cari layanan atau nama klien..."
+                autocomplete="off"
+                oninput="handleGlobalSearch(this.value)"
+                onfocus="handleGlobalSearch(this.value)"
+              />
+              <span class="kbd-group">
+                <span class="kbd-key">Ctrl</span>
+                <span class="kbd-key">K</span>
+              </span>
+            </div>
+            <div class="quick-search-dropdown" id="quickSearchDropdown"></div>
+          </div>
+
+          <!-- Right Utilities: Notification Bell & Direct User Profile Pill -->
+          <div class="navbar-right">
+            <div class="notif-dropdown-wrap" id="notifDropdownWrap">
+              <button type="button" class="nav-icon-btn" id="notifBellBtn" title="Notifikasi Tugas Anda" onclick="toggleNotifMenu()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <span class="notif-badge" id="notifUnreadBadge">0</span>
+              </button>
+
+              <div class="notif-menu" id="notifMenu">
+                <div class="notif-menu-header">
+                  <span class="notif-menu-title">🔔 Notifikasi Pekerjaan</span>
+                  <button type="button" class="btn-mark-read" onclick="markAllNotificationsRead()">Tandai semua dibaca</button>
+                </div>
+                <div class="notif-list" id="notifList">
+                  <div class="notif-empty">Memuat notifikasi...</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="user-profile-pill">
+              <div class="user-hex-icon">
+                {{ (user.nama[0] if user and user.nama else 'U') | upper }}
+              </div>
+              <div class="user-meta-text">
+                <span class="user-role-line">{{ user.role if user else 'User' }} • {{ user.email if user else '' }}</span>
+                <span class="user-name-line">{{ user.nama if user else 'User' }}</span>
+              </div>
+              <a href="/logout" class="btn-quick-logout" title="Logout / Keluar">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                  <polyline points="16 17 21 12 16 7"></polyline>
+                  <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+              </a>
+            </div>
           </div>
         </div>
+
+        <!-- TIER 2: HORIZONTAL NAVIGATION MENU LINKS (CUSTOM PNG ICONS) -->
+        <nav class="navbar-menu-bar" aria-label="Menu Utama">
+          <a href="/dashboard" class="menu-link active">
+            <img src="{{ url_for('static', filename='img/icons=board.png') }}" alt="" class="menu-nav-img" />
+            <span>Board Pekerjaan</span>
+          </a>
+
+          <a href="/buku-bank" class="menu-link">
+            <img src="{{ url_for('static', filename='img/icons=convert.png') }}" alt="" class="menu-nav-img" />
+            <span>Konverter Buku Bank</span>
+          </a>
+
+          <a href="/jfs-transaksi" class="menu-link">
+            <img src="{{ url_for('static', filename='img/icons=transaction.png') }}" alt="" class="menu-nav-img" />
+            <span>Operasional J&amp;T</span>
+          </a>
+
+          <button type="button" class="menu-link" id="masterDataMenuBtn" onclick="toggleMasterDataMenu(event)">
+            <img src="{{ url_for('static', filename='img/icons=database.png') }}" alt="" class="menu-nav-img" />
+            <span>Master Data</span>
+            <span class="nav-admin-pill">{{ user.role if user else 'User' }}</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+        </nav>
       </div>
-
-      <!-- TIER 2: FULL-WIDTH HORIZONTAL NAVIGATION MENU LINKS (CUSTOM PNG ICONS) -->
-      <nav class="navbar-menu-bar" aria-label="Menu Utama">
-        <a href="/dashboard" class="menu-link active">
-          <img src="{{ url_for('static', filename='img/icons=board.png') }}" alt="" class="menu-nav-img" />
-          <span>Board Pekerjaan</span>
-        </a>
-
-        <a href="/buku-bank" class="menu-link">
-          <img src="{{ url_for('static', filename='img/icons=convert.png') }}" alt="" class="menu-nav-img" />
-          <span>Konverter Buku Bank</span>
-        </a>
-
-        <a href="/kalkulator-pph21" class="menu-link">
-          <img src="{{ url_for('static', filename='img/icons=calculate.png') }}" alt="" class="menu-nav-img" />
-          <span>Kalkulator PPh 21</span>
-        </a>
-
-        <a href="/jfs-transaksi" class="menu-link">
-          <img src="{{ url_for('static', filename='img/icons=transaction.png') }}" alt="" class="menu-nav-img" />
-          <span>Operasional J&amp;T</span>
-        </a>
-
-        <button type="button" class="menu-link" id="masterDataMenuBtn" onclick="toggleMasterDataMenu(event)">
-          <img src="{{ url_for('static', filename='img/icons=database.png') }}" alt="" class="menu-nav-img" />
-          <span>Master Data</span>
-          <span class="nav-admin-pill">{{ user.role if user else 'User' }}</span>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
-            <polyline points="6 9 12 15 18 9"></polyline>
-          </svg>
-        </button>
-      </nav>
-    </div>
-  </header>
+    </header>
+  </div>
 
   <!-- Dropdown Master Data (Perusahaan + Pengguna Khusus Admin) -->
   <div class="master-data-popover" id="masterDataPopover">
@@ -2020,7 +2027,6 @@
   const NAV_SERVICES = [
     { label: "Board Pekerjaan", desc: "Daftar card & progres klien", href: "/dashboard" },
     { label: "Konverter Buku Bank", desc: "Olah mutasi rekening koran ke Excel", href: "/buku-bank" },
-    { label: "Kalkulator PPh 21 (TER & Pasal 17)", desc: "Simulasi perhitungan pajak karyawan", href: "/kalkulator-pph21" },
     { label: "Operasional J&T", desc: "Transaksi JFS, resi & setoran logistik", href: "/jfs-transaksi" },
     { label: "Master Data — Perusahaan", desc: "Database klien & masa kontrak", href: "/master-data/perusahaan" },
     ...(IS_ADMIN ? [{ label: "Master Data — Pengguna", desc: "Akun tim & hak akses menu", href: "/master-data/pengguna" }] : []),
