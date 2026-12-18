@@ -49,15 +49,23 @@ MONTH_NAMES_ID = {
 TRANSACTION_TYPES = {
     "PENJUALAN": {"label": "Penjualan", "side": "SALES"},
     "FEE_INCOMING": {"label": "Fee Incoming", "side": "DEBIT"},
+    "KOREKSI_FEE_INCOMING": {"label": "Koreksi Fee Incoming", "side": "KREDIT"},
     "CASHBACK_LEVEL_A": {"label": "Cashback Level A", "side": "DEBIT"},
-    "BIAYA_ADMIN_TOPUP": {"label": "Biaya Administrasi Top Up", "side": "KREDIT"},
     "COD_FEE": {"label": "COD Fee", "side": "DEBIT"},
-    "DEBET_JFS_COD": {"label": "Debet JFS COD", "side": "KREDIT"},
+    "DEBET_JFS_COD": {"label": "Debet JFS Payment COD", "side": "KREDIT"},
+    "BONUS_COD": {"label": "Bonus / Koreksi COD", "side": "DEBIT"},
     "DFOD_INCOMING": {"label": "DFOD Incoming", "side": "KREDIT"},
+    "EWAYBILL_UTAMA": {"label": "E-Waybill Utama", "side": "KREDIT"},
+    "SUB_EWAYBILL": {"label": "Sub E-Waybill", "side": "KREDIT"},
+    "SUBSIDI": {"label": "Subsidi", "side": "DEBIT"},
+    "NETWORK_INCENTIVE": {"label": "Network Incentive", "side": "DEBIT"},
     "DENDA": {"label": "Denda", "side": "KREDIT"},
     "KOREKSI_DENDA": {"label": "Koreksi Denda", "side": "DEBIT"},
-    "MATERIAL_FEE": {"label": "Material Fee", "side": "KREDIT"},
+    "BIAYA_ADMIN_TOPUP": {"label": "Biaya Admin (Top Up)", "side": "KREDIT"},
+    "MATERIAL_FEE": {"label": "Pembelian Material", "side": "KREDIT"},
     "TOP_UP": {"label": "Top Up Saldo JFS", "side": "DEBIT"},
+    "LAINNYA_DEBIT": {"label": "Lainnya (Debit / Masuk)", "side": "DEBIT"},
+    "LAINNYA_KREDIT": {"label": "Lainnya (Kredit / Keluar)", "side": "KREDIT"},
 }
 
 DATA_START_ROW = 8
@@ -502,6 +510,29 @@ def _rebuild_and_sync_sheet(
     total_pembayaran_masuk = 0.0
     total_pendapatan_riil = 0.0
     total_pengemasan = 0.0
+    category_summary: Dict[str, float] = {
+        "cashback_level_a": 0.0,
+        "cod_fee": 0.0,
+        "debet_jfs_cod": 0.0,
+        "bonus_cod": 0.0,
+        "dfod_incoming": 0.0,
+        "fee_incoming": 0.0,
+        "koreksi_fee_incoming": 0.0,
+        "ewaybill_utama": 0.0,
+        "sub_ewaybill": 0.0,
+        "subsidi": 0.0,
+        "network_incentive": 0.0,
+        "denda": 0.0,
+        "koreksi_denda": 0.0,
+        "biaya_admin": 0.0,
+        "pembelian_material": 0.0,
+        "penjualan_bayar_masuk": 0.0,
+        "penjualan_kredit": 0.0,
+        "asuransi": 0.0,
+        "pendapatan_pengemasan": 0.0,
+        "lainnya_debit": 0.0,
+        "lainnya_kredit": 0.0,
+    }
 
     updated_sheet_rows: List[List[Any]] = []
     transactions_out: List[Dict[str, Any]] = []
@@ -548,6 +579,49 @@ def _rebuild_and_sync_sheet(
 
         total_debet += debet
         total_kredit += kredit
+
+        if jenis == "CASHBACK_LEVEL_A":
+            category_summary["cashback_level_a"] += debet
+        elif jenis == "COD_FEE":
+            category_summary["cod_fee"] += debet
+        elif jenis == "DEBET_JFS_COD":
+            category_summary["debet_jfs_cod"] += kredit
+        elif jenis == "BONUS_COD":
+            category_summary["bonus_cod"] += debet
+        elif jenis == "DFOD_INCOMING":
+            category_summary["dfod_incoming"] += kredit
+        elif jenis == "FEE_INCOMING":
+            category_summary["fee_incoming"] += debet
+        elif jenis == "KOREKSI_FEE_INCOMING":
+            category_summary["koreksi_fee_incoming"] += kredit
+        elif jenis == "EWAYBILL_UTAMA":
+            category_summary["ewaybill_utama"] += kredit
+        elif jenis == "SUB_EWAYBILL":
+            category_summary["sub_ewaybill"] += kredit
+        elif jenis == "SUBSIDI":
+            category_summary["subsidi"] += debet
+        elif jenis == "NETWORK_INCENTIVE":
+            category_summary["network_incentive"] += debet
+        elif jenis == "DENDA":
+            category_summary["denda"] += kredit
+        elif jenis == "KOREKSI_DENDA":
+            category_summary["koreksi_denda"] += debet
+        elif jenis == "BIAYA_ADMIN_TOPUP":
+            category_summary["biaya_admin"] += kredit
+        elif jenis == "MATERIAL_FEE":
+            category_summary["pembelian_material"] += kredit
+        elif jenis == "PENJUALAN":
+            category_summary["penjualan_bayar_masuk"] += paid
+            category_summary["penjualan_kredit"] += kredit
+            category_summary["asuransi"] += _parse_num(detail.get("asuransi"))
+            category_summary["pendapatan_pengemasan"] += _parse_num(detail.get("biaya_pengemasan"))
+        elif jenis in ("TOP_UP", "LAINNYA_DEBIT"):
+            category_summary["lainnya_debit"] += debet
+        elif jenis == "LAINNYA_KREDIT":
+            category_summary["lainnya_kredit"] += kredit
+        else:
+            category_summary["lainnya_debit"] += debet
+            category_summary["lainnya_kredit"] += kredit
 
         detail_json_str = json.dumps(detail, ensure_ascii=False)
         sheet_row = [
@@ -671,6 +745,7 @@ def _rebuild_and_sync_sheet(
         "total_pendapatan_riil": round(total_pendapatan_riil, 2),
         "total_komisi": round(total_pendapatan_riil, 2),
         "total_pengemasan": round(total_pengemasan, 2),
+        "category_summary": {k: round(v, 2) for k, v in category_summary.items()},
         "transactions": transactions_out,
     }
 

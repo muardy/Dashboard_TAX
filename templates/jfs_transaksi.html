@@ -1112,7 +1112,7 @@
     }
 
     /* =========================================================
-       BOTTOM CARD: 10 KPI SUMMARY CARDS & TRANSACTION TABLE
+       BOTTOM CARD: CATEGORY SUMMARY CARDS & TRANSACTION TABLE
        ========================================================= */
     .ledger-toolbar {
       display: flex;
@@ -1168,46 +1168,109 @@
       border-color: var(--primary);
     }
 
-    /* 10 Summary Cards (2 rows of 5) */
-    .summary-10-grid {
+    .txt-green { color: var(--green); }
+    .txt-red { color: var(--red); }
+
+    /* =========================================================
+       16 CATEGORY SUMMARY CARDS (6-COLUMN GRID)
+       ========================================================= */
+    .summary-cat-grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 12px;
       margin-bottom: 18px;
     }
-    @media (max-width: 1120px) {
-      .summary-10-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 1200px) {
+      .summary-cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     @media (max-width: 640px) {
-      .summary-10-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .summary-cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 460px) {
+      .summary-cat-grid { grid-template-columns: 1fr; }
     }
 
-    .kpi-mini-card {
+    .cat-summary-card {
       background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 13px 15px;
+      padding: 13px 13px;
       display: flex;
       flex-direction: column;
       justify-content: center;
+      min-width: 0;
       min-height: 82px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
+      transition: border-color 0.15s ease;
     }
-    .kpi-mini-label {
+    .cat-summary-card:hover {
+      border-color: #cbd5e1;
+    }
+    .cat-summary-card.span-2 {
+      grid-column: span 2;
+    }
+    @media (max-width: 460px) {
+      .cat-summary-card.span-2 { grid-column: span 1; }
+    }
+
+    .cat-summary-label {
       font-size: 11px;
       font-weight: 500;
       color: var(--text-muted);
-      margin-bottom: 5px;
+      line-height: 1.3;
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .kpi-mini-val {
-      font-size: 16px;
+
+    .cat-metric-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 6px;
+      min-width: 0;
+    }
+    .cat-metric-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .cat-metric-val {
+      font-size: clamp(12.5px, 1.05vw, 14.5px);
       font-weight: 700;
       color: var(--text-main);
       font-variant-numeric: tabular-nums;
-      word-break: break-word;
+      white-space: nowrap;
+      letter-spacing: -0.2px;
     }
-    .kpi-mini-val.big { font-size: 19px; }
-    .txt-green { color: var(--green); }
-    .txt-red { color: var(--red); }
+    .cat-metric-divider {
+      width: 1px;
+      height: 20px;
+      background: #cbd5e1;
+      margin: 0 8px;
+      flex-shrink: 0;
+    }
+    .cat-icon {
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .cat-sub-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      color: #475569;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .cat-sub-row.is-zero {
+      color: #94a3b8;
+    }
 
     /* Table */
     .table-wrap {
@@ -1717,15 +1780,23 @@
               <option value="">Pilih jenis transaksi</option>
               <option value="PENJUALAN">Penjualan</option>
               <option value="FEE_INCOMING">Fee Incoming</option>
+              <option value="KOREKSI_FEE_INCOMING">Koreksi Fee Incoming</option>
               <option value="CASHBACK_LEVEL_A">Cashback Level A</option>
-              <option value="BIAYA_ADMIN_TOPUP">Biaya Administrasi Top Up</option>
               <option value="COD_FEE">COD Fee</option>
-              <option value="DEBET_JFS_COD">Debet JFS COD</option>
+              <option value="DEBET_JFS_COD">Debet JFS Payment COD</option>
+              <option value="BONUS_COD">Bonus / Koreksi COD</option>
               <option value="DFOD_INCOMING">DFOD Incoming</option>
+              <option value="EWAYBILL_UTAMA">E-Waybill Utama</option>
+              <option value="SUB_EWAYBILL">Sub E-Waybill</option>
+              <option value="SUBSIDI">Subsidi</option>
+              <option value="NETWORK_INCENTIVE">Network Incentive</option>
               <option value="DENDA">Denda</option>
               <option value="KOREKSI_DENDA">Koreksi Denda</option>
-              <option value="MATERIAL_FEE">Material Fee</option>
+              <option value="BIAYA_ADMIN_TOPUP">Biaya Admin (Top Up)</option>
+              <option value="MATERIAL_FEE">Pembelian Material</option>
               <option value="TOP_UP">Top Up Saldo JFS</option>
+              <option value="LAINNYA_DEBIT">Lainnya (Debit / Masuk)</option>
+              <option value="LAINNYA_KREDIT">Lainnya (Kredit / Keluar)</option>
             </select>
           </div>
 
@@ -2084,7 +2155,7 @@
       </div>
     </div>
 
-    <!-- CARD 2: REKAP 10 KPI & TABEL TRANSAKSI JFS -->
+    <!-- CARD 2: REKAP KATEGORI & TABEL TRANSAKSI JFS -->
     <div class="board-window" id="ledgerCardWindow">
       <div class="ledger-toolbar">
         <button type="button" class="btn-primary" id="btnCollectiveTop" disabled onclick="openCollectiveView(true)">
@@ -2116,58 +2187,8 @@
         </div>
       </div>
 
-      <!-- 10 KPI SUMMARY CARDS (2 BARIS x 5 KARTU) -->
-      <div class="summary-10-grid">
-        <div class="kpi-mini-card">
-          <div class="kpi-mini-label">Total Transaksi</div>
-          <div class="kpi-mini-val big" id="sumTotalTx">0</div>
-        </div>
-
-        <div class="kpi-mini-card">
-          <div class="kpi-mini-label">Saldo Awal JFS</div>
-          <div class="kpi-mini-val" id="sumSaldoAwal">Rp 0</div>
-        </div>
-
-        <div class="kpi-mini-card">
-          <div class="kpi-mini-label">Total Debit</div>
-          <div class="kpi-mini-val txt-green" id="sumTotalDebit">Rp 0</div>
-        </div>
-
-        <div class="kpi-mini-card">
-          <div class="kpi-mini-label">Total Kredit</div>
-          <div class="kpi-mini-val txt-red" id="sumTotalKredit">Rp 0</div>
-        </div>
-
-        <div class="kpi-mini-card">
-          <div class="kpi-mini-label">Saldo Akhir JFS</div>
-          <div class="kpi-mini-val" id="sumSaldoAkhir">Rp 0</div>
-        </div>
-
-        <div class="kpi-mini-card">
-          <div class="kpi-mini-label">Total Tagihan</div>
-          <div class="kpi-mini-val" id="sumTotalTagihan">Rp 0</div>
-        </div>
-
-        <div class="kpi-mini-card">
-          <div class="kpi-mini-label">Total Piutang</div>
-          <div class="kpi-mini-val" id="sumTotalPiutang">Rp 0</div>
-        </div>
-
-        <div class="kpi-mini-card">
-          <div class="kpi-mini-label">Total Pembayaran Masuk</div>
-          <div class="kpi-mini-val" id="sumTotalBayarMasuk">Rp 0</div>
-        </div>
-
-        <div class="kpi-mini-card">
-          <div class="kpi-mini-label">Total Pendapatan Riil Penjualan</div>
-          <div class="kpi-mini-val" id="sumTotalPendapatanRiil">Rp 0</div>
-        </div>
-
-        <div class="kpi-mini-card">
-          <div class="kpi-mini-label">Total Pendapatan Pengemasan</div>
-          <div class="kpi-mini-val" id="sumTotalPengemasan">Rp 0</div>
-        </div>
-      </div>
+      <!-- 16 CATEGORY SUMMARY CARDS (6-COLUMN GRID) -->
+      <div class="summary-cat-grid" id="summaryCategoryGrid"></div>
 
       <!-- TABEL TRANSAKSI (KOLOM SESUAI DESAIN) -->
       <div class="table-wrap">
@@ -2301,17 +2322,25 @@
   const BASE_PAGE_TITLE = document.title;
 
   const TRANSACTION_TYPES = {
-    PENJUALAN:         { label: "Penjualan",                  side: "SALES" },
-    FEE_INCOMING:      { label: "Fee Incoming",               side: "DEBIT" },
-    CASHBACK_LEVEL_A:  { label: "Cashback Level A",           side: "DEBIT" },
-    BIAYA_ADMIN_TOPUP: { label: "Biaya Administrasi Top Up",  side: "KREDIT" },
-    COD_FEE:           { label: "COD Fee",                    side: "DEBIT" },
-    DEBET_JFS_COD:     { label: "Debet JFS COD",              side: "KREDIT" },
-    DFOD_INCOMING:     { label: "DFOD Incoming",              side: "KREDIT" },
-    DENDA:             { label: "Denda",                      side: "KREDIT" },
-    KOREKSI_DENDA:     { label: "Koreksi Denda",              side: "DEBIT" },
-    MATERIAL_FEE:      { label: "Material Fee",               side: "KREDIT" },
-    TOP_UP:            { label: "Top Up Saldo JFS",           side: "DEBIT" },
+    PENJUALAN:            { label: "Penjualan",                  side: "SALES" },
+    FEE_INCOMING:         { label: "Fee Incoming",               side: "DEBIT" },
+    KOREKSI_FEE_INCOMING: { label: "Koreksi Fee Incoming",       side: "KREDIT" },
+    CASHBACK_LEVEL_A:     { label: "Cashback Level A",           side: "DEBIT" },
+    COD_FEE:              { label: "COD Fee",                    side: "DEBIT" },
+    DEBET_JFS_COD:        { label: "Debet JFS Payment COD",      side: "KREDIT" },
+    BONUS_COD:            { label: "Bonus / Koreksi COD",        side: "DEBIT" },
+    DFOD_INCOMING:        { label: "DFOD Incoming",              side: "KREDIT" },
+    EWAYBILL_UTAMA:       { label: "E-Waybill Utama",            side: "KREDIT" },
+    SUB_EWAYBILL:         { label: "Sub E-Waybill",              side: "KREDIT" },
+    SUBSIDI:              { label: "Subsidi",                    side: "DEBIT" },
+    NETWORK_INCENTIVE:    { label: "Network Incentive",          side: "DEBIT" },
+    DENDA:                { label: "Denda",                      side: "KREDIT" },
+    KOREKSI_DENDA:        { label: "Koreksi Denda",              side: "DEBIT" },
+    BIAYA_ADMIN_TOPUP:    { label: "Biaya Admin (Top Up)",       side: "KREDIT" },
+    MATERIAL_FEE:         { label: "Pembelian Material",         side: "KREDIT" },
+    TOP_UP:               { label: "Top Up Saldo JFS",           side: "DEBIT" },
+    LAINNYA_DEBIT:        { label: "Lainnya (Debit / Masuk)",    side: "DEBIT" },
+    LAINNYA_KREDIT:       { label: "Lainnya (Kredit / Keluar)",  side: "KREDIT" },
   };
 
   const NAV_SERVICES = [
@@ -2337,6 +2366,7 @@
 
   let userNotifications = [];
   let formMode = "create"; // 'create' | 'view' | 'edit' | 'collective'
+  let lastJenisTransaksi = "";
   let activeTx = null;
   let selectedRows = new Set();
   let collectiveRows = new Set();
@@ -2748,6 +2778,16 @@
     syncFileSlotUI(inputId);
   }
 
+  function resetFileSlotSilent(inputId) {
+    const inp = document.getElementById(inputId);
+    if (inp) inp.value = "";
+    if (fileState[inputId].file && fileState[inputId].url) {
+      URL.revokeObjectURL(fileState[inputId].url);
+    }
+    fileState[inputId] = { file: null, url: "", name: "", cleared: false };
+    syncFileSlotUI(inputId);
+  }
+
   function previewFileSlot(inputId) {
     const st = fileState[inputId];
     if (!st || !st.url) return;
@@ -2823,6 +2863,59 @@
 
   function closePreviewModal() {
     document.getElementById("previewModal").classList.remove("open");
+  }
+
+  /* =========================================================
+     RESET FIELD OTOMATIS SAAT JENIS TRANSAKSI BERUBAH
+     ========================================================= */
+  function resetFieldsOnJenisChange(prevJenis, nextJenis) {
+    const nextMeta = TRANSACTION_TYPES[nextJenis] || null;
+    const isNextSales = nextJenis === "PENJUALAN";
+    const wasPrevSales = prevJenis === "PENJUALAN";
+
+    // Kalau bukan Penjualan -> bersihkan semua field penjualan, gambar barang & panel pelunasan
+    if (!isNextSales) {
+      document.querySelectorAll(".sales-field").forEach((el) => {
+        el.value = "";
+      });
+      prevDiskonVal = "";
+
+      const jmlResiEl = document.getElementById("jumlah_resi");
+      jmlResiEl.value = "";
+      jmlResiEl.classList.remove("active-val");
+
+      resetFileSlotSilent("foto_barang");
+
+      document.getElementById("is_lunas").checked = false;
+      document.querySelectorAll(".pay-field").forEach((el) => {
+        el.value = "";
+      });
+      delete document.getElementById("jumlah_pembayaran").dataset.manual;
+
+      resetFileSlotSilent("bukti_transaksi");
+    }
+
+    // Kalau dropdown dikembalikan ke kosong -> bersihkan Debit, Kredit & Keterangan
+    if (!nextMeta) {
+      document.getElementById("debit_input").value = "";
+      document.getElementById("kredit_input").value = "";
+      document.getElementById("keterangan").value = "";
+      return;
+    }
+
+    // Bersihkan sisi Debit/Kredit yang menjadi nonaktif
+    if (nextMeta.side === "DEBIT") {
+      document.getElementById("kredit_input").value = "";
+    } else {
+      document.getElementById("debit_input").value = "";
+    }
+
+    // Kalau berpindah dari/ke Penjualan -> bersihkan juga nominal & keterangan biar nggak nyangkut
+    if (wasPrevSales !== isNextSales) {
+      document.getElementById("debit_input").value = "";
+      document.getElementById("kredit_input").value = "";
+      document.getElementById("keterangan").value = "";
+    }
   }
 
   /* =========================================================
@@ -2976,6 +3069,11 @@
       debitInp.disabled = true;
       kreditInp.disabled = true;
       ketInp.disabled = true;
+      if (!meta && !isView) {
+        debitInp.value = "";
+        kreditInp.value = "";
+        ketInp.value = "";
+      }
     } else {
       ketInp.disabled = false;
       if (meta.side === "DEBIT") {
@@ -3066,8 +3164,12 @@
     });
   });
 
-  document.getElementById("jenis_transaksi").addEventListener("change", () => {
-    delete document.getElementById("jumlah_pembayaran").dataset.manual;
+  document.getElementById("jenis_transaksi").addEventListener("change", (e) => {
+    const nextJenis = e.target.value;
+    if (formMode === "create") {
+      resetFieldsOnJenisChange(lastJenisTransaksi, nextJenis);
+    }
+    lastJenisTransaksi = nextJenis;
     updateFieldLockStates();
   });
 
@@ -3102,6 +3204,7 @@
 
   function resetToCreateMode() {
     formMode = "create";
+    lastJenisTransaksi = "";
     activeTx = null;
 
     document.getElementById("collectiveCardWindow").style.display = "none";
@@ -3128,8 +3231,8 @@
     document.getElementById("tanggal").value = todayIso;
     delete document.getElementById("jumlah_pembayaran").dataset.manual;
 
-    fileState.foto_barang = { file: null, url: "", name: "", cleared: false };
-    fileState.bukti_transaksi = { file: null, url: "", name: "", cleared: false };
+    resetFileSlotSilent("foto_barang");
+    resetFileSlotSilent("bukti_transaksi");
 
     const cStrip = document.getElementById("collectiveStrip");
     cStrip.className = "collective-strip";
@@ -3152,7 +3255,9 @@
     const d = tx.detail || {};
 
     document.getElementById("tanggal").value = tx.tanggal || "";
-    document.getElementById("jenis_transaksi").value = tx.jenis_transaksi || "PENJUALAN";
+    const txJenis = tx.jenis_transaksi || "PENJUALAN";
+    document.getElementById("jenis_transaksi").value = txJenis;
+    lastJenisTransaksi = txJenis;
     document.getElementById("nama_pengirim").value = d.nama_pengirim || "";
     document.getElementById("no_resi").value = d.no_resi || "";
     document.getElementById("ongkos_kirim").value = d.ongkos_kirim ? formatIdNum(d.ongkos_kirim) : "";
@@ -3554,6 +3659,212 @@
     }
   }
 
+  const CAT_ICONS = {
+    inGreen: `
+      <svg class="cat-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M16.25 4.64A8.5 8.5 0 1 0 16.25 19.36" />
+        <path d="M13.35 6.98A5.2 5.2 0 1 0 13.35 17.02" />
+        <path d="M21 12H10.8" />
+        <path d="M13.6 9.2L10.8 12l2.8 2.8" />
+      </svg>`,
+    outRed: `
+      <svg class="cat-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M15.97 5.61A7.8 7.8 0 1 0 15.97 18.39" />
+        <path d="M10 12h10.5" />
+        <path d="M17.5 9l3 3-3 3" />
+      </svg>`,
+    cashGreen: `
+      <svg class="cat-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2.5" y="6" width="19" height="12" rx="2" />
+        <circle cx="12" cy="12" r="2.5" />
+        <path d="M6 12h.01M18 12h.01" />
+      </svg>`,
+    starGreen: `
+      <svg class="cat-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7.2l1.45 2.94 3.25.47-2.35 2.29.55 3.23L12 14.6l-2.9 1.53.55-3.23-2.35-2.29 3.25-.47L12 7.2z" />
+      </svg>`,
+    undoGreen: `
+      <svg class="cat-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 14L4 9l5-5" />
+        <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+      </svg>`,
+    undoRed: `
+      <svg class="cat-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 14L4 9l5-5" />
+        <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+      </svg>`,
+  };
+
+  function computeCategorySummaryFromTx(transactions) {
+    const s = {
+      cashback_level_a: 0,
+      cod_fee: 0,
+      debet_jfs_cod: 0,
+      bonus_cod: 0,
+      dfod_incoming: 0,
+      fee_incoming: 0,
+      koreksi_fee_incoming: 0,
+      ewaybill_utama: 0,
+      sub_ewaybill: 0,
+      subsidi: 0,
+      network_incentive: 0,
+      denda: 0,
+      koreksi_denda: 0,
+      biaya_admin: 0,
+      pembelian_material: 0,
+      penjualan_bayar_masuk: 0,
+      penjualan_kredit: 0,
+      asuransi: 0,
+      pendapatan_pengemasan: 0,
+      lainnya_debit: 0,
+      lainnya_kredit: 0,
+    };
+
+    (transactions || []).forEach((tx) => {
+      const jenis = String(tx.jenis_transaksi || "").toUpperCase();
+      const deb = Number(tx.debet || 0);
+      const kre = Number(tx.kredit || 0);
+      const d = tx.detail || {};
+
+      switch (jenis) {
+        case "CASHBACK_LEVEL_A":     s.cashback_level_a += deb; break;
+        case "COD_FEE":              s.cod_fee += deb; break;
+        case "DEBET_JFS_COD":        s.debet_jfs_cod += kre; break;
+        case "BONUS_COD":            s.bonus_cod += deb; break;
+        case "DFOD_INCOMING":        s.dfod_incoming += kre; break;
+        case "FEE_INCOMING":         s.fee_incoming += deb; break;
+        case "KOREKSI_FEE_INCOMING": s.koreksi_fee_incoming += kre; break;
+        case "EWAYBILL_UTAMA":       s.ewaybill_utama += kre; break;
+        case "SUB_EWAYBILL":         s.sub_ewaybill += kre; break;
+        case "SUBSIDI":              s.subsidi += deb; break;
+        case "NETWORK_INCENTIVE":    s.network_incentive += deb; break;
+        case "DENDA":                s.denda += kre; break;
+        case "KOREKSI_DENDA":        s.koreksi_denda += deb; break;
+        case "BIAYA_ADMIN_TOPUP":    s.biaya_admin += kre; break;
+        case "MATERIAL_FEE":         s.pembelian_material += kre; break;
+        case "PENJUALAN":
+          s.penjualan_bayar_masuk += Number(tx.paid || 0);
+          s.penjualan_kredit += kre;
+          s.asuransi += parseNum(d.asuransi);
+          s.pendapatan_pengemasan += parseNum(d.biaya_pengemasan);
+          break;
+        case "TOP_UP":
+        case "LAINNYA_DEBIT":
+          s.lainnya_debit += deb;
+          break;
+        case "LAINNYA_KREDIT":
+          s.lainnya_kredit += kre;
+          break;
+        default:
+          s.lainnya_debit += deb;
+          s.lainnya_kredit += kre;
+      }
+    });
+
+    return s;
+  }
+
+  function renderCategorySummaryCards(serverSummary) {
+    const grid = document.getElementById("summaryCategoryGrid");
+    if (!grid) return;
+
+    const c = serverSummary || computeCategorySummaryFromTx(ledgerData.transactions);
+
+    const cards = [
+      // Baris 1 (6 kolom)
+      { label: "Cashback Level A", icon: "inGreen", val: c.cashback_level_a },
+      { label: "COD Fee", icon: "inGreen", val: c.cod_fee },
+      {
+        label: "Debet JFS Payment COD",
+        icon: "outRed",
+        val: c.debet_jfs_cod,
+        sub: { icon: "starGreen", val: c.bonus_cod, title: "Bonus / Koreksi COD" },
+      },
+      { label: "DFOD Incoming", icon: "outRed", val: c.dfod_incoming },
+      {
+        label: "Fee Incoming",
+        icon: "inGreen",
+        val: c.fee_incoming,
+        sub: { icon: "undoRed", val: c.koreksi_fee_incoming, title: "Koreksi / Potongan Fee Incoming" },
+      },
+      { label: "E-Waybill Utama", icon: "outRed", val: c.ewaybill_utama },
+
+      // Baris 2 (6 kolom)
+      { label: "Sub E-Waybill", icon: "outRed", val: c.sub_ewaybill },
+      { label: "Subsidi", icon: "inGreen", val: c.subsidi },
+      { label: "Network Incentive", icon: "inGreen", val: c.network_incentive },
+      {
+        label: "Denda",
+        icon: "outRed",
+        val: c.denda,
+        sub: { icon: "undoGreen", val: c.koreksi_denda, title: "Koreksi Denda" },
+      },
+      { label: "Biaya Admin", icon: "outRed", val: c.biaya_admin },
+      { label: "Pembelian Material", icon: "outRed", val: c.pembelian_material },
+
+      // Baris 3 (span 2 + 1 + 1 + span 2 = 6 kolom)
+      {
+        label: "Penjualan",
+        span2: true,
+        dual: [
+          { icon: "cashGreen", val: c.penjualan_bayar_masuk, title: "Total Pembayaran Masuk Penjualan" },
+          { icon: "outRed", val: c.penjualan_kredit, title: "Total Kredit JFS Penjualan" },
+        ],
+      },
+      { label: "Asuransi", icon: "outRed", val: c.asuransi },
+      { label: "Pendapatan Pengemasan", icon: "inGreen", val: c.pendapatan_pengemasan },
+      {
+        label: "Lainnya",
+        span2: true,
+        dual: [
+          { icon: "inGreen", val: c.lainnya_debit, title: "Total Debit Lainnya (termasuk Top Up Saldo JFS)" },
+          { icon: "outRed", val: c.lainnya_kredit, title: "Total Kredit Lainnya" },
+        ],
+      },
+    ];
+
+    grid.innerHTML = cards.map((card) => {
+      const cls = `cat-summary-card${card.span2 ? " span-2" : ""}`;
+      if (card.dual) {
+        return `
+          <div class="${cls}">
+            <div class="cat-summary-label" title="${escapeHtml(card.label)}">${escapeHtml(card.label)}</div>
+            <div class="cat-metric-row">
+              <span class="cat-metric-pair" title="${escapeHtml(card.dual[0].title)}">
+                ${CAT_ICONS[card.dual[0].icon]}
+                <span class="cat-metric-val">${formatRp(card.dual[0].val)}</span>
+              </span>
+              <span class="cat-metric-divider"></span>
+              <span class="cat-metric-pair" title="${escapeHtml(card.dual[1].title)}">
+                ${CAT_ICONS[card.dual[1].icon]}
+                <span class="cat-metric-val">${formatRp(card.dual[1].val)}</span>
+              </span>
+            </div>
+          </div>
+        `;
+      }
+
+      const subHtml = card.sub
+        ? `<div class="cat-sub-row ${Number(card.sub.val || 0) === 0 ? "is-zero" : ""}" title="${escapeHtml(card.sub.title)}">
+             ${CAT_ICONS[card.sub.icon]}
+             <span>${formatRp(card.sub.val)}</span>
+           </div>`
+        : "";
+
+      return `
+        <div class="${cls}">
+          <div class="cat-summary-label" title="${escapeHtml(card.label)}">${escapeHtml(card.label)}</div>
+          <div class="cat-metric-row">
+            ${CAT_ICONS[card.icon]}
+            <span class="cat-metric-val">${formatRp(card.val)}</span>
+          </div>
+          ${subHtml}
+        </div>
+      `;
+    }).join("");
+  }
+
   function applyLedgerResponse(data) {
     ledgerData = {
       saldo_awal: Number(data.saldo_awal || 0),
@@ -3565,6 +3876,7 @@
       total_pembayaran_masuk: Number(data.total_pembayaran_masuk || 0),
       total_pendapatan_riil: Number(data.total_pendapatan_riil || data.total_komisi || 0),
       total_pengemasan: Number(data.total_pengemasan || 0),
+      category_summary: data.category_summary || null,
       transactions: data.transactions || [],
     };
 
@@ -3575,17 +3887,7 @@
       document.getElementById("gdriveStatusHint").textContent = `${data.spreadsheet_title} (${data.sheet})`;
     }
 
-    document.getElementById("sumTotalTx").textContent = ledgerData.transactions.length.toLocaleString("id-ID");
-    document.getElementById("sumSaldoAwal").textContent = formatRp(ledgerData.saldo_awal, true);
-    document.getElementById("sumTotalDebit").textContent = formatRp(ledgerData.total_debet);
-    document.getElementById("sumTotalKredit").textContent = formatRp(ledgerData.total_kredit);
-    document.getElementById("sumSaldoAkhir").textContent = formatRp(ledgerData.saldo_akhir, true);
-
-    document.getElementById("sumTotalTagihan").textContent = formatRp(ledgerData.total_tagihan);
-    document.getElementById("sumTotalPiutang").textContent = formatRp(ledgerData.total_piutang);
-    document.getElementById("sumTotalBayarMasuk").textContent = formatRp(ledgerData.total_pembayaran_masuk);
-    document.getElementById("sumTotalPendapatanRiil").textContent = formatRp(ledgerData.total_pendapatan_riil);
-    document.getElementById("sumTotalPengemasan").textContent = formatRp(ledgerData.total_pengemasan);
+    renderCategorySummaryCards(ledgerData.category_summary);
 
     calculateSalesMetrics();
     renderTransactionsTable();
@@ -4140,6 +4442,7 @@
   // Init halaman
   initPeriodSelectors();
   resetToCreateMode();
+  renderCategorySummaryCards(null);
   loadMonthData(false);
   syncNotifications();
 </script>
